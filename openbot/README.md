@@ -68,3 +68,24 @@ The OpenBot server needs a license to start, so I checked the package against th
 - Whether Bot ids in the API match the package ids. The provision script assumes `checker`.
 - The exact Composio tool names in the firm's connected toolkits.
 - That `@research` is enabled in the deployment.
+
+## Running it (Docker / Railway)
+
+`openbot/Dockerfile` builds OpenBot with this package inside. It runs OpenBot's single-user edition with its database included in the container, and is pinned to the OpenBot release it was tested against. On Railway it runs as a private service: it has no public address, and only the LedgerLoop app reaches it, over Railway's private network.
+
+**Required variables on the OpenBot service:**
+
+- `CPK_INTELLIGENCE_API_KEY`: the CopilotKit Intelligence project key.
+- `KEY_ENCRYPTION_KEY`: 32 random bytes in base64 (`openssl rand -base64 32`).
+- `OPENBOT_INSTALL_TOKEN`: a long random string. Every request has to carry it.
+- `ANTHROPIC_API_KEY`: the AI model key.
+- `AGENT_COMPUTER_POLICY`: the contents of `firm-config/boundaries.json`.
+- A volume mounted at `/var/lib/postgresql`. Mount that folder exactly; a volume on `/var/lib/postgresql/data` leaves the database uncreated.
+
+**On the LedgerLoop service:**
+
+- `OPENBOT_URL=http://<openbot private domain>:3001`
+- `OPENBOT_ORG_ID=default`
+- `OPENBOT_INSTALL_TOKEN`: the same value as on the OpenBot service.
+
+**Tested locally:** all 7 Bots and 27 skills load, OpenBot's engine accepts all 12 guardrails (and refuses a deliberately broken rule), and the assistant panel completes a full conversation (`tests/assistant.py`, 17/17 checks).

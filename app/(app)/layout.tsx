@@ -6,6 +6,7 @@ import { LeftRail, BottomBar } from "@/components/shell";
 import Providers from "@/components/Providers";
 import SearchPalette from "@/components/SearchPalette";
 import TrialBanner from "@/components/TrialBanner";
+import AssistantPanel from "@/components/AssistantPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <BottomBar />
       </div>
       <SearchPalette />
+      <AssistantPanel />
     </Providers>
   );
 }

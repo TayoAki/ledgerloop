@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Home, Workflow, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot } from "lucide-react";
+import { Home, Workflow, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
+import { useAssistant } from "@/components/AssistantPanel";
 import { cn } from "@/lib/cn";
 import { connections } from "@/data/firm";
 import { useStore } from "@/lib/store";
@@ -25,11 +26,16 @@ export function LeftRail() {
   const pending = useStore((s) => s.queue.filter((q) => q.status === "pending").length);
   const alerts = useStore((s) => s.queue.filter((q) => q.status === "pending" && (q.urgency === "now" || q.kind === "Fraud flag")).length);
   const openSearch = useSearch((s) => s.setOpen);
+  const assistantOpen = useAssistant((s) => s.open);
+  const toggleAssistant = useAssistant((s) => s.toggle);
   return (
     <nav className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-paper-line bg-paper-card py-3">
       <FirmSwitcher />
       <button type="button" title="Search (Ctrl/⌘ K)" onClick={() => openSearch(true)} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-sunk">
         <Search size={19} />
+      </button>
+      <button type="button" title="Assistant (Ctrl/⌘ J)" aria-label="Assistant" onClick={toggleAssistant} className={cn("flex h-10 w-10 items-center justify-center rounded-lg", assistantOpen ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk")}>
+        <Sparkles size={19} />
       </button>
       {nav.map(({ href, icon: Icon, label }) => {
         const active = href === "/" ? path === "/" : path.startsWith(href);
