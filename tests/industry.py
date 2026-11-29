@@ -26,7 +26,7 @@ async def main():
         await O.locator("main button.-mb-px", has_text="1.1 Answer rental").click(); await O.wait_for_timeout(1500)
         ok("board shows the applicant at Inquiry", await O.locator("[data-case='a-1']").count()==1 and await O.locator("[data-column]").count()==5)
         ok("board says which skill the Bot follows", await O.locator("main >> text=the skill written for it").count()>=1)
-        await O.locator("[data-case='a-1']").get_by_role("button", name="Run with Firm Ops").click()
+        await O.locator("[data-case='a-1']").get_by_role("button", name="Run with Assistant").click()
         for _ in range(20):
             await O.wait_for_timeout(1000)
             if prompts(): break

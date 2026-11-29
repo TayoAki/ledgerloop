@@ -2,6 +2,10 @@
 # tested against; bump the digest deliberately when upgrading.
 FROM ghcr.io/copilotkit/openbot@sha256:dc918677149efd478bd0761dd2ddee2db9b3ba2bbf521c0e9e5af91a045541f0
 COPY package /opt/ledgerloop
+# Bots a newer package no longer declares are retired at start (see image/retire-bots.sh).
+COPY firm-config/retired-bots.txt /opt/ledgerloop-retired-bots.txt
+COPY --chmod=755 image/retire-bots.sh /opt/ledgerloop-retire-bots.sh
+COPY --chmod=755 image/90-retire-bots /etc/cont-init.d/90-retire-bots
 ENV TENANT_PACKAGE_DIR=/opt/ledgerloop \
     PORT=3001 \
     SERVER_PORT=3001 \

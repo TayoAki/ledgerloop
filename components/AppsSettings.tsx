@@ -9,7 +9,7 @@ import { Card, Button, Badge } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useActiveFirm } from "@/lib/firm";
 
-export type AppStatus = { key: string; name: string; blurb: string; enabled: boolean; connected: boolean; connectedAt: string | null; bots: string[]; error: string | null };
+export type AppStatus = { key: string; name: string; blurb: string; enabled: boolean; connected: boolean; connectedAt: string | null; bots: string[]; missingBots?: string[]; error: string | null };
 type Resp = { apps: AppStatus[]; canManage: boolean; connected?: boolean };
 
 /** Shared so the bottom bar shows the same live status. */
@@ -27,7 +27,7 @@ export const useApps = create<{ firmId: string; data: Resp | null; state: "idle"
   },
 }));
 
-const BOT_NAMES: Record<string, string> = { "lead-desk": "Lead Desk", "sales-desk": "Sales Desk", "onboarding-desk": "Onboarding", "close-desk": "Close Desk", "year-end-desk": "Year-End", "firm-ops": "Firm Ops", checker: "Checker" };
+const BOT_NAMES: Record<string, string> = { assistant: "Assistant", checker: "Checker" };
 
 export default function AppsSettings() {
   const firm = useActiveFirm();
@@ -104,7 +104,7 @@ export default function AppsSettings() {
           {waitingFor === a.key && <div className="flex items-center gap-2 rounded-lg bg-brand-soft p-2.5 text-sm text-brand-deep"><Loader2 size={14} className="animate-spin" /> Finish signing in on the tab that opened. This updates by itself when you&apos;re done; if that tab ends on a page that won&apos;t load, just close it.</div>}
           {data.canManage ? (
             <div className="flex flex-wrap gap-2">
-              {(!a.enabled || a.bots.length === 0) && <Button variant="primary" disabled={!!busy} onClick={() => enable(a)}>{busy === a.key ? "Turning on…" : "Turn on for the Bots"}</Button>}
+              {(!a.enabled || (a.missingBots?.length ?? 0) > 0) && <Button variant="primary" disabled={!!busy} onClick={() => enable(a)}>{busy === a.key ? "Turning on…" : a.enabled ? `Give to ${a.missingBots!.map((b) => BOT_NAMES[b] ?? b).join(" and ")}` : "Turn on for the Bots"}</Button>}
               {a.enabled && !a.connected && <Button variant="primary" disabled={!!busy} onClick={() => connect(a)}><ExternalLink size={14} /> {waitingFor === a.key ? "Waiting…" : `Connect ${a.name}`}</Button>}
               {a.enabled && <Button disabled={!!busy} onClick={() => check(a)}>Check connection</Button>}
               {a.connected && <Button variant="ghost" disabled={!!busy} onClick={() => disconnect(a)}>Disconnect</Button>}

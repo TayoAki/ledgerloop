@@ -20,7 +20,7 @@ async def main():
             ok(f"{g}. {name}: 4 numbers and its {SIZES[g]} workflows", stats>=4 and rows==SIZES[g])
         await O.goto(B+"/categories/1"); await O.wait_for_timeout(1200)
         ok("Get clients shows open leads", await O.locator("main >> text=Verde Landscaping").count()>=1 and await O.locator("text=Where clients come from").count()==1)
-        ok("each workflow shows its Bot and skill", await O.locator("main >> text=Lead Desk").count()>=1 and await O.locator("main >> text=thumbtack-lead-response").count()==1)
+        ok("each workflow shows its Bot and skill", await O.locator("main >> text=Assistant").count()>=1 and await O.locator("main >> text=thumbtack-lead-response").count()==1)
         ok("each workflow shows the apps it uses with status", await O.locator("main span[title^='Gmail:']").count()>=3)
         await O.goto(B+"/categories/4"); await O.wait_for_timeout(1200)
         ok("Recurring delivery shows this month's closes", await O.locator("text=This month's closes").count()==1 and await O.locator("main >> text=Square statements missing").count()>=1)
@@ -28,7 +28,7 @@ async def main():
         ok("Running the firm shows recurring revenue and rates", await O.locator("text=Monthly recurring").count()==1 and await O.locator("text=Client profitability").count()==1)
         await O.goto(B+"/categories/4"); await O.wait_for_timeout(1200)
         await O.locator("tr", has_text="Weekly reconciliation").get_by_role("link", name="Run").click(); await O.wait_for_timeout(2500)
-        ok("Run from the dashboard opens Run now on the workflow", await O.locator("text=Run with Close Desk").count()==1)
+        ok("Run from the dashboard opens Run now on the workflow", await O.locator("text=Run with Assistant").count()==1)
         ok("Run now says which apps aren't ready", await O.locator("text=Not ready:").count()==1)
         await O.get_by_role("button", name="Start run").click()
         for _ in range(15):

@@ -1,127 +1,127 @@
 {
   "1099": {
     "skill": "w9-1099-and-w2",
-    "bot": "year-end-desk",
-    "botName": "Year-End Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "thumbtack-lead": {
     "skill": "thumbtack-lead-response",
-    "bot": "lead-desk",
-    "botName": "Lead Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "referral-partners": {
     "skill": "referral-partners",
-    "bot": "lead-desk",
-    "botName": "Lead Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "reviews-gbp": {
     "skill": "reviews-and-profile",
-    "bot": "lead-desk",
-    "botName": "Lead Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "content": {
     "skill": "content-and-visibility",
-    "bot": "lead-desk",
-    "botName": "Lead Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "intake": {
     "skill": "async-intake",
-    "bot": "sales-desk",
-    "botName": "Sales Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "proposal": {
     "skill": "proposal-and-engagement",
-    "bot": "sales-desk",
-    "botName": "Sales Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "diagnostic": {
     "skill": "cleanup-diagnostic",
-    "bot": "sales-desk",
-    "botName": "Sales Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "onboarding": {
     "skill": "onboarding",
-    "bot": "onboarding-desk",
-    "botName": "Onboarding Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "cleanup": {
     "skill": "cleanup-catch-up",
-    "bot": "onboarding-desk",
-    "botName": "Onboarding Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "weekly-recon": {
     "skill": "weekly-reconciliation",
-    "bot": "close-desk",
-    "botName": "Close Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "monthly-close": {
     "skill": "monthly-close",
-    "bot": "close-desk",
-    "botName": "Close Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "video-review": {
     "skill": "monthly-video-review",
-    "bot": "close-desk",
-    "botName": "Close Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "add-ons": {
     "skill": "add-on-services",
-    "bot": "close-desk",
-    "botName": "Close Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "year-end": {
     "skill": "year-end-and-cpa-handoff",
-    "bot": "year-end-desk",
-    "botName": "Year-End Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "quarterly": {
     "skill": "quarterly-reminders",
-    "bot": "year-end-desk",
-    "botName": "Year-End Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "price-review": {
     "skill": "annual-price-review",
-    "bot": "year-end-desk",
-    "botName": "Year-End Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "prior-year": {
     "skill": "prior-year-errors",
-    "bot": "year-end-desk",
-    "botName": "Year-End Desk"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "inbox": {
     "skill": "inbox-and-scope",
-    "bot": "firm-ops",
-    "botName": "Firm Ops"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "billing": {
     "skill": "billing-and-collections",
-    "bot": "firm-ops",
-    "botName": "Firm Ops"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "profitability": {
     "skill": "profitability",
-    "bot": "firm-ops",
-    "botName": "Firm Ops"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "offboarding": {
     "skill": "offboarding",
-    "bot": "firm-ops",
-    "botName": "Firm Ops"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "compliance": {
     "skill": "compliance-and-security",
-    "bot": "firm-ops",
-    "botName": "Firm Ops"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "firm-books": {
     "skill": "firm-books",
-    "bot": "firm-ops",
-    "botName": "Firm Ops"
+    "bot": "assistant",
+    "botName": "Assistant"
   },
   "sops-hiring": {
     "skill": "sops-and-training",
-    "bot": "firm-ops",
-    "botName": "Firm Ops"
+    "bot": "assistant",
+    "botName": "Assistant"
   }
 }

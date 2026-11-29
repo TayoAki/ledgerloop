@@ -20,7 +20,10 @@ export const setCustomLookup = (f: (id: string) => WfRef | undefined) => { custo
 
 export type SkillInfo = { title: string; summary: string; instructions: string; tools: string[] };
 type WfRef = string | { id: string; skill?: { title: string; instructions: string; tools: string[] }; botId?: string };
-export const BOT_NAMES: Record<string, string> = { "lead-desk": "Lead Desk", "sales-desk": "Sales Desk", "onboarding-desk": "Onboarding Desk", "close-desk": "Close Desk", "year-end-desk": "Year-End Desk", "firm-ops": "Firm Ops", checker: "Checker" };
+export const BOT_NAMES: Record<string, string> = { assistant: "Assistant", checker: "Checker" };
+/** The seven Bots of the first package were merged into the Assistant; old references still work. */
+const RETIRED = new Set(["lead-desk", "sales-desk", "onboarding-desk", "close-desk", "year-end-desk", "firm-ops"]);
+export const currentBot = (id?: string | null) => (!id || RETIRED.has(id) ? "assistant" : id);
 
 /** The skill and Bot behind a workflow: a built-in pack skill, or the one written for the workflow. */
 export const skillFor = (wf: WfRef): (SkillInfo & { slug: string; bot: string; botName: string; custom: boolean }) | null => {
@@ -30,7 +33,7 @@ export const skillFor = (wf: WfRef): (SkillInfo & { slug: string; bot: string; b
   const s = m && (skills as Record<string, SkillInfo>)[m.skill];
   if (s) return { ...s, slug: m.skill, bot: m.bot, botName: m.botName, custom: false };
   if (typeof wf !== "string" && wf.skill) {
-    const bot = wf.botId ?? "firm-ops";
+    const bot = currentBot(wf.botId);
     return { title: wf.skill.title, summary: "", instructions: wf.skill.instructions, tools: wf.skill.tools, slug: "written for this workflow", bot, botName: BOT_NAMES[bot] ?? bot, custom: true };
   }
   return null;

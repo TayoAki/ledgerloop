@@ -1,42 +1,7 @@
 {
   "composio-gmail": {
-    "close-desk": [
-      "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT",
-      "composio-gmail/GMAIL_FETCH_EMAILS",
-      "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
-      "composio-gmail/GMAIL_GET_ATTACHMENT",
-      "composio-gmail/GMAIL_UPDATE_DRAFT"
-    ],
-    "firm-ops": [
+    "assistant": [
       "composio-gmail/GMAIL_ADD_LABEL_TO_EMAIL",
-      "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT",
-      "composio-gmail/GMAIL_FETCH_EMAILS",
-      "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
-      "composio-gmail/GMAIL_GET_ATTACHMENT",
-      "composio-gmail/GMAIL_UPDATE_DRAFT"
-    ],
-    "lead-desk": [
-      "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT",
-      "composio-gmail/GMAIL_FETCH_EMAILS",
-      "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
-      "composio-gmail/GMAIL_GET_ATTACHMENT",
-      "composio-gmail/GMAIL_UPDATE_DRAFT"
-    ],
-    "onboarding-desk": [
-      "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT",
-      "composio-gmail/GMAIL_FETCH_EMAILS",
-      "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
-      "composio-gmail/GMAIL_GET_ATTACHMENT",
-      "composio-gmail/GMAIL_UPDATE_DRAFT"
-    ],
-    "sales-desk": [
-      "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT",
-      "composio-gmail/GMAIL_FETCH_EMAILS",
-      "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
-      "composio-gmail/GMAIL_GET_ATTACHMENT",
-      "composio-gmail/GMAIL_UPDATE_DRAFT"
-    ],
-    "year-end-desk": [
       "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT",
       "composio-gmail/GMAIL_FETCH_EMAILS",
       "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
@@ -45,6 +10,34 @@
     ]
   },
   "composio-quickbooks": {
+    "assistant": [
+      "composio-quickbooks/QUICKBOOKS_CREATE_BILL",
+      "composio-quickbooks/QUICKBOOKS_CREATE_INVOICE",
+      "composio-quickbooks/QUICKBOOKS_CREATE_JOURNAL_ENTRY",
+      "composio-quickbooks/QUICKBOOKS_GET_AGED_RECEIVABLES_REPORT",
+      "composio-quickbooks/QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
+      "composio-quickbooks/QUICKBOOKS_GET_BILL",
+      "composio-quickbooks/QUICKBOOKS_GET_CHANGED_ENTITIES",
+      "composio-quickbooks/QUICKBOOKS_GET_COMPANY_INFO",
+      "composio-quickbooks/QUICKBOOKS_GET_DEPOSIT",
+      "composio-quickbooks/QUICKBOOKS_GET_GENERAL_LEDGER_REPORT",
+      "composio-quickbooks/QUICKBOOKS_GET_JOURNAL_ENTRY",
+      "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT",
+      "composio-quickbooks/QUICKBOOKS_GET_REPORT_AGED_PAYABLES",
+      "composio-quickbooks/QUICKBOOKS_GET_REPORT_CASH_FLOW",
+      "composio-quickbooks/QUICKBOOKS_GET_REPORT_TRIAL_BALANCE",
+      "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
+      "composio-quickbooks/QUICKBOOKS_GET_TRANSFER",
+      "composio-quickbooks/QUICKBOOKS_GET_VENDOR_EXPENSES_REPORT",
+      "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
+      "composio-quickbooks/QUICKBOOKS_QUERY_ATTACHABLE",
+      "composio-quickbooks/QUICKBOOKS_QUERY_BILLS",
+      "composio-quickbooks/QUICKBOOKS_QUERY_INVOICES",
+      "composio-quickbooks/QUICKBOOKS_QUERY_PAYMENTS",
+      "composio-quickbooks/QUICKBOOKS_QUERY_VENDORS",
+      "composio-quickbooks/QUICKBOOKS_READ_VENDOR",
+      "composio-quickbooks/QUICKBOOKS_UPLOAD_ATTACHMENT"
+    ],
     "checker": [
       "composio-quickbooks/QUICKBOOKS_GET_ATTACHABLE",
       "composio-quickbooks/QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
@@ -57,83 +50,6 @@
       "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
       "composio-quickbooks/QUICKBOOKS_QUERY_ATTACHABLE",
       "composio-quickbooks/QUICKBOOKS_QUERY_VENDORS"
-    ],
-    "close-desk": [
-      "composio-quickbooks/QUICKBOOKS_CREATE_BILL",
-      "composio-quickbooks/QUICKBOOKS_CREATE_INVOICE",
-      "composio-quickbooks/QUICKBOOKS_CREATE_JOURNAL_ENTRY",
-      "composio-quickbooks/QUICKBOOKS_GET_AGED_RECEIVABLES_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_BILL",
-      "composio-quickbooks/QUICKBOOKS_GET_COMPANY_INFO",
-      "composio-quickbooks/QUICKBOOKS_GET_DEPOSIT",
-      "composio-quickbooks/QUICKBOOKS_GET_GENERAL_LEDGER_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_JOURNAL_ENTRY",
-      "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_AGED_PAYABLES",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_CASH_FLOW",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_TRIAL_BALANCE",
-      "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_TRANSFER",
-      "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_ATTACHABLE",
-      "composio-quickbooks/QUICKBOOKS_QUERY_BILLS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_INVOICES",
-      "composio-quickbooks/QUICKBOOKS_QUERY_PAYMENTS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_VENDORS",
-      "composio-quickbooks/QUICKBOOKS_UPLOAD_ATTACHMENT"
-    ],
-    "firm-ops": [
-      "composio-quickbooks/QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_COMPANY_INFO",
-      "composio-quickbooks/QUICKBOOKS_GET_GENERAL_LEDGER_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_TRIAL_BALANCE",
-      "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
-      "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_VENDORS"
-    ],
-    "onboarding-desk": [
-      "composio-quickbooks/QUICKBOOKS_CREATE_JOURNAL_ENTRY",
-      "composio-quickbooks/QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_CHANGED_ENTITIES",
-      "composio-quickbooks/QUICKBOOKS_GET_COMPANY_INFO",
-      "composio-quickbooks/QUICKBOOKS_GET_GENERAL_LEDGER_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_JOURNAL_ENTRY",
-      "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_TRIAL_BALANCE",
-      "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
-      "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_BILLS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_PAYMENTS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_VENDORS"
-    ],
-    "sales-desk": [
-      "composio-quickbooks/QUICKBOOKS_GET_AGED_RECEIVABLES_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_COMPANY_INFO",
-      "composio-quickbooks/QUICKBOOKS_GET_GENERAL_LEDGER_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_AGED_PAYABLES",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_TRIAL_BALANCE",
-      "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
-      "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_BILLS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_VENDORS"
-    ],
-    "year-end-desk": [
-      "composio-quickbooks/QUICKBOOKS_CREATE_JOURNAL_ENTRY",
-      "composio-quickbooks/QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_COMPANY_INFO",
-      "composio-quickbooks/QUICKBOOKS_GET_GENERAL_LEDGER_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_JOURNAL_ENTRY",
-      "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_REPORT_TRIAL_BALANCE",
-      "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
-      "composio-quickbooks/QUICKBOOKS_GET_VENDOR_EXPENSES_REPORT",
-      "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
-      "composio-quickbooks/QUICKBOOKS_QUERY_VENDORS",
-      "composio-quickbooks/QUICKBOOKS_READ_VENDOR"
     ]
   }
 }

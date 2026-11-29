@@ -1,10 +1,10 @@
 // A second industry, to prove the engine isn't bookkeeping-shaped: a small property manager.
-// Its workflows carry their own skills, so they run on the firm's general Bot.
+// Its workflows carry their own skills and run on the general Assistant.
 import type { Workflow } from "@/data/workflows";
 import type { Pack, GenericRecord } from "./types";
 
 const wf = (w: Omit<Workflow, "status" | "autonomy" | "acceptRate" | "runs7d" | "connects"> & Partial<Workflow>): Workflow =>
-  ({ status: "draft", autonomy: "L1", acceptRate: null, runs7d: 0, connects: ["Gmail"], botId: "firm-ops", ...w });
+  ({ status: "draft", autonomy: "L1", acceptRate: null, runs7d: 0, connects: ["Gmail"], botId: "assistant", ...w });
 
 const workflows: Workflow[] = [
   wf({ id: "pm-inquiry", code: "1.1", name: "Answer rental inquiries", group: 1, star: true,

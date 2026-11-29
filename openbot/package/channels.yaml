@@ -2,20 +2,10 @@ channels:
   - id: review-desk
     name: Review Desk
     description: Everything the Bots are waiting on you for. Approve, edit or reject here.
-    permitted_agents: [close-desk, checker, onboarding-desk, year-end-desk, firm-ops]
+    permitted_agents: [assistant, checker]
     allowed_groups: [all]
-  - id: new-business
-    name: New Business
-    description: Thumbtack leads, intake forms, proposals and engagement letters.
-    permitted_agents: [lead-desk, sales-desk]
-    allowed_groups: [all]
-  - id: client-work
-    name: Client Work
-    description: Reconciliations, closes, cleanups and client questions.
-    permitted_agents: [close-desk, onboarding-desk, checker]
-    allowed_groups: [all]
-  - id: firm-admin
-    name: Firm Admin
-    description: Billing, profitability, compliance, your own books and SOP changes.
-    permitted_agents: [firm-ops, year-end-desk]
+  - id: work
+    name: Work
+    description: Ask the Assistant to run a workflow or about anything it's working on.
+    permitted_agents: [assistant]
     allowed_groups: [all]

@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/lib/store";
 import { useWorkflowDef } from "@/lib/defs";
 import { useActiveFirm } from "@/lib/firm";
+import { currentBot } from "@/lib/connectors";
 
 export default function CustomSkillCard({ wfId }: { wfId: string }) {
   const wf = useWorkflowDef(wfId);
@@ -16,16 +17,16 @@ export default function CustomSkillCard({ wfId }: { wfId: string }) {
   const toast = useToast((s) => s.show);
   const router = useRouter();
   const [text, setText] = useState(wf?.skill?.instructions ?? "");
-  const [bot, setBot] = useState(wf?.botId ?? "firm-ops");
+  const [bot, setBot] = useState(currentBot(wf?.botId));
   const [bots, setBots] = useState<{ id: string; name: string }[]>([]);
-  useEffect(() => { setText(wf?.skill?.instructions ?? ""); setBot(wf?.botId ?? "firm-ops"); }, [wfId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setText(wf?.skill?.instructions ?? ""); setBot(currentBot(wf?.botId)); }, [wfId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!firm.id) return;
     fetch(`/api/assistant/${encodeURIComponent(firm.id)}`).then((r) => r.json()).then((s) => setBots((s.bots ?? []).filter((b: { id: string }) => b.id !== "checker"))).catch(() => {});
   }, [firm.id]);
   if (!wf?.skill) return null;
   const admin = firm.role !== "member";
-  const changed = text !== wf.skill.instructions || bot !== (wf.botId ?? "firm-ops");
+  const changed = text !== wf.skill.instructions || bot !== currentBot(wf.botId);
   return (
     <Card className="space-y-3">
       <SectionTitle>{wf.custom ? "Your skill for this workflow" : "This workflow's skill"}</SectionTitle>

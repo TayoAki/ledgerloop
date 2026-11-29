@@ -15,20 +15,22 @@ async def main():
         await O.goto(B+"/settings?section=Connections"); await O.wait_for_timeout(2500)
         ok("Connections lists Gmail and QuickBooks", await O.locator("main >> text=Gmail").count()>=1 and await O.locator("main >> text=QuickBooks Online").count()>=1)
         qb=O.locator("div.space-y-3", has_text="QuickBooks Online").first
-        if await qb.get_by_role("button", name="Turn on for the Bots").count():
-            await qb.get_by_role("button", name="Turn on for the Bots").click()
-            await O.wait_for_selector("div.space-y-3:has-text('QuickBooks Online') >> text=Used by:", timeout=90000); await O.wait_for_timeout(1500)
+        btn=qb.get_by_role("button", name=__import__("re").compile("Turn on for the Bots|Give to"))
+        if await btn.count():
+            await btn.click()
+            await O.wait_for_timeout(6000)
         fid=sql("select id from \"Firm\" where name='Your Firm'")
         st=await O.evaluate(f"fetch('/api/assistant/{fid}/apps').then(r=>r.json())")
         q=[a for a in st["apps"] if a["key"]=="quickbooks"][0]
-        ok(f"QuickBooks turned on and given to its Bots ({', '.join(q['bots'])})", q["enabled"] and set(q["bots"])>={"close-desk","checker","year-end-desk"} and "lead-desk" not in q["bots"])
+        ok(f"QuickBooks turned on and given to its Bots ({', '.join(q['bots'])})", q["enabled"] and set(q["bots"])=={"assistant","checker"})
         gm=O.locator("div.space-y-3", has_text="Gmail").first
-        if await gm.get_by_role("button", name="Turn on for the Bots").count():
-            await gm.get_by_role("button", name="Turn on for the Bots").click()
-            await O.wait_for_selector("div.space-y-3:has-text('Gmail') >> text=Used by:", timeout=90000); await O.wait_for_timeout(1000)
+        btn=gm.get_by_role("button", name=__import__("re").compile("Turn on for the Bots|Give to"))
+        if await btn.count():
+            await btn.click()
+            await O.wait_for_timeout(6000)
         st=await O.evaluate(f"fetch('/api/assistant/{fid}/apps').then(r=>r.json())")
         g=[a for a in st["apps"] if a["key"]=="gmail"][0]
-        ok(f"Gmail turned on and given to its Bots ({len(g['bots'])})", g["enabled"] and "checker" not in g["bots"] and "firm-ops" in g["bots"])
+        ok(f"Gmail turned on and given to its Bots ({len(g['bots'])})", g["enabled"] and g["bots"]==["assistant"])
         async with ctx.expect_page() as newp:
             await gm.get_by_role("button", name="Connect Gmail").click()
         tab=await newp.value; await tab.wait_for_load_state("domcontentloaded"); await O.wait_for_timeout(3000)

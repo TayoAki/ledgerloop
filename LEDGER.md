@@ -1,0 +1,152 @@
+# Ledger: what the app can and can't do
+
+The single source of truth for what works, what doesn't, and how we know. It lives in the
+repo, not in anyone's memory, and every change that adds, removes or breaks something updates it
+in the same commit (see `CLAUDE.md`).
+
+**Last updated:** 2026-11-29 · commit after `498013e` (Bots merged).
+**Status key:**
+- ✅ **Works:** tested and passing. The test that proves it is named.
+- 🟡 **Works, not yet proven live:** passes against stand-ins (mock model, stripe-mock, local OpenBot) but hasn't run against the real service.
+- ⛔ **Can't do yet.**
+- ⚠️ **Known risk or rough edge.**
+
+**Tests** live in `tests/`. They need the local setup (Postgres, stripe-mock, OpenBot, the stand-in model): run `/home/claude/up.sh app` in the dev workspace, or see `README.md`.
+
+| Suite | Checks |
+|---|---|
+| `e2e.py` | 30 |
+| `verify.py` | 28 |
+| `sweep.py` | 25 workflows |
+| `assistant.py` | 17 |
+| `apps.py` | 9 |
+| `runs.py` | 13 |
+| `dashboard.py` | 17 |
+| `generated.py` | 13 |
+| `industry.py` | 18 |
+| `billtest.py` | checkout and billing portal |
+
+The OpenBot package has its own check: `node openbot/tools/validate.js` (loader rules plus 38 guardrail cases).
+
+---
+
+## Where it runs
+
+| | Status | Notes |
+|---|---|---|
+| LedgerLoop web app on Railway | ✅ | `ledgerloop-web` service, https://ledgerloop-web-production.up.railway.app, deploys on every push to `main`. |
+| Postgres on Railway | ✅ | Migrations run on every start (`prisma migrate deploy`). |
+| OpenBot on Railway | ✅ | `openbot` service: private network only, no public address, single-user edition. Every request carries the install token. |
+| OpenBot reachable from LedgerLoop | ✅ | Over `openbot.railway.internal:3001`, checked live on 2026-11-29. |
+| One OpenBot per firm, created automatically (Stage 1) | ⛔ | Only your firm has an OpenBot. Other firms see "not connected". |
+| Many firms on one OpenBot (Stage 2, GKE) | ⛔ | Planned. Needs CopilotKit's Enterprise licence and LedgerLoop acting as the sign-in provider OpenBot trusts. |
+
+## Accounts, firms and billing
+
+| | Status | Evidence / notes |
+|---|---|---|
+| Sign up, creating a firm with a 14-day trial and no card | ✅ | `e2e.py` |
+| Sign in by email link | 🟡 | Works locally. Live, links are only written to the server log until `RESEND_API_KEY` is set. |
+| Sign in with Google | ⛔ | Coded but not configured: needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. |
+| Your own firm (`OWNER_EMAIL`) is free with no limits | ✅ | `e2e.py`. Live account: tradingtacos@gmail.com, "Your Firm". |
+| Firms can't see each other's data (API returns 404) | ✅ | `e2e.py`, `assistant.py` |
+| Team invites, with roles owner / admin / member | ✅ | `e2e.py` |
+| Seat and client limits per plan | ✅ | `e2e.py` |
+| Records read-only after the trial ends or a plan is cancelled | ✅ | `e2e.py` |
+| Plans: Solo $99, Practice $249, Firm $499 | 🟡 | Checkout and portal work against stripe-mock (`billtest.py`), and webhooks are tested with signed events (`e2e.py`). Live needs `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. |
+| Editing definitions restricted to owners and admins on the server | ⛔ | ⚠️ The builder is hidden from members, but the server accepts any member's save of the firm's data. |
+
+## Workflow engine: the app is generated from workflows
+
+| | Status | Evidence / notes |
+|---|---|---|
+| Workflows, categories and kinds of record are per-firm data | ✅ | `industry.py` |
+| Template packs: Bookkeeping (25 workflows), Property management (6), Blank | ✅ | `industry.py`. Chosen at sign-up and stored on the firm (`Firm.pack`). |
+| Left rail link and page for every category | ✅ | `generated.py`, `industry.py` |
+| Tab per workflow, board with a column per step and a card per record | ✅ | `generated.py`, `industry.py` |
+| Adding a step on the canvas adds a board column | ✅ | `generated.py` |
+| Moving cards by hand; the move is saved | ✅ | `generated.py` |
+| Cards move by themselves when the Bot reports | ✅ | `industry.py` (with the stand-in model) |
+| Generated overview for any category | ✅ | `industry.py` |
+| Hand-built overviews for the six bookkeeping categories | ✅ | `dashboard.py` |
+| Review queue filtered by category | ✅ | `generated.py` |
+| Client pages list the workflows that apply and the step each is at | ✅ | `generated.py` |
+| Firms built before definitions moved into firm data get the bookkeeping pack automatically | ✅ | Code in `switchFirm`. Your live firm takes this path. |
+| Builder: new workflow, new category, new kind of record | ✅ | `industry.py` |
+| A new workflow gets a skill written from its description | ✅ | `industry.py`. The skill is editable on the SOP tab, and the workflow can be deleted there. |
+| Records pages: add, change stage, delete | ✅ | `industry.py` |
+| Custom record fields beyond text, number, date and email | ⛔ | |
+| Numbers declared per category for firm-made categories | ⛔ | They get the standard generated numbers. |
+| Product name per pack (for example "Property assistant") | ⛔ | Stored per pack, but "LedgerLoop" still shows everywhere. |
+| Import or export a firm's workflows as a template | ⛔ | |
+
+## Bots (OpenBot)
+
+| | Status | Evidence / notes |
+|---|---|---|
+| Two Bots: Assistant (does every workflow) and Checker (independent review) | ✅ | Local OpenBot lists exactly these two. `assistant.py` |
+| 27 SOP skills loaded | ✅ | Local OpenBot |
+| The six Bots retired from the first version are retired at start-up | ✅ | `openbot/image/retire-bots.sh`, tested on boot (UPDATE 6). Live retires them on the next OpenBot deploy. LedgerLoop also hides them. |
+| Checker on a different AI provider from the Assistant | ⛔ | `tools/provision-firm.js` does this, but it hasn't been run against the live OpenBot. |
+| A real AI model answering | ⛔ | ⚠️ The live OpenBot has no `ANTHROPIC_API_KEY`, so no Bot can answer until it's added. Everything Bot-related is proven only with the stand-in model. |
+| Assistant panel: chat, page context, conversation kept across reloads, new conversation | 🟡 | `assistant.py` |
+| Approvals in the panel (Allow once / Deny), owners and admins only | 🟡 | The role check is tested (`assistant.py`). The approval card itself has never been shown, because no app is connected, so no Bot has asked for one. |
+| Memory across conversations | ⛔ | CopilotKit reports "not entitled" on the current plan. |
+| Schedules (routines) applied to the live OpenBot | ⛔ | 10 schedules are written in `firm-config/routines.yaml`, but none are applied. Workflows only run with Run now. |
+| Event triggers (start when an email or lead arrives) | ⛔ | |
+
+## Runs and the record of what the Bot did
+
+| | Status | Evidence / notes |
+|---|---|---|
+| Run now hands a workflow to its Bot with the record, steps and saved method | ✅ | `runs.py`, `industry.py` |
+| A firm-made workflow sends its own skill and definition | ✅ | `industry.py` |
+| Step-by-step report: what it did, which tools, what needs you | ✅ | `runs.py` |
+| Report kept even after leaving the page | ✅ | `runs.py` |
+| Finished runs that need approval go to the review queue | ✅ | `runs.py` |
+| "Save as the way to do it": later runs follow the saved method | ✅ | `runs.py` |
+| The Bot is told which apps aren't connected and marks those steps blocked | ✅ | `dashboard.py` |
+| The Bot proposes edits to the skill itself after a good run | ⛔ | Next step from the skills review. |
+
+## Apps (connectors)
+
+| | Status | Evidence / notes |
+|---|---|---|
+| Composio key set on the live OpenBot | ✅ | Gmail (61 actions) and QuickBooks (119) found in the catalogue. |
+| Settings › Connections: turn on, connect, check, disconnect (owners and admins) | ✅ | `apps.py` |
+| Each Bot gets only its SOP's actions; nothing that sends, deletes or moves money | ✅ | Assistant: 6 Gmail and 25 QuickBooks actions, none risky. Checker: 11 QuickBooks, read-only. |
+| Offering to grant a Bot missing permissions (for example after the merge) | ✅ | `apps.py` |
+| A real Gmail or QuickBooks account connected | ⛔ | Needs you to approve at Google and Intuit. |
+| Google Drive | ⛔ | Shows "Not set up". It goes through OpenBot's own Drive connector, not Composio. |
+| Tools for a firm-made workflow granted automatically | ⛔ | ⚠️ They're listed in its skill but not granted. The workflow uses whatever the Bot already holds. |
+| Any other Composio app (about 1,500) | ⛔ | The builder offers only Gmail, QuickBooks, Drive and web research. |
+| A separate Composio project per firm | ⛔ | Required before a second firm gets an OpenBot, so their accounts aren't mixed. |
+| Live connection status in the bottom bar | ✅ | `apps.py` |
+
+## Guardrails (enforced by OpenBot, whatever a prompt says)
+
+| | Status | Evidence / notes |
+|---|---|---|
+| 12 rules covering money, passwords, bank numbers, .gov filing, Thumbtack Send, unattended email, mail rules, deletes, commands and secret files | ✅ | `validate.js` (38 cases); OpenBot's own engine accepted all 12 and refused a broken rule. |
+| Mode | 🟡 | ⚠️ Still dry-run: violations are logged, not blocked. Switch to `enforce` after a week of real use. |
+| A universal core plus rules per template pack | ⛔ | All 12 rules apply to every firm. Some are bookkeeping-specific (Thumbtack, QuickBooks). |
+
+## Things to set before real clients
+
+1. `ANTHROPIC_API_KEY` on the **openbot** service. Without it no Bot can answer.
+2. `RESEND_API_KEY` and `EMAIL_FROM` on **ledgerloop-web**, then remove `EMAIL_DEV_LOG`.
+3. `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (test mode first).
+4. Connect Gmail and QuickBooks in Settings › Connections.
+5. Switch the guardrails from dry-run to enforce once real runs look right.
+6. Optionally replace the Composio key, which was shared in chat.
+
+## Change log
+
+- **2026-11-29:** The seven Bots are merged into the Assistant and the Checker, and retired Bots are retired at OpenBot start-up. Apps offer to grant missing Bots their permissions. This ledger was started.
+- **2026-11-29:** Workflows, categories and kinds of record became per-firm data. Template packs, the builder and generic records were added.
+- **2026-11-29:** The app is generated from workflows: category pages, workflow boards, and category filters in the queue.
+- **2026-11-29:** The category dashboards were added, and workflows now show their skills and connectors.
+- **2026-11-29:** Runs with the Bot, step reports and saved methods were added.
+- **2026-11-29:** Gmail and QuickBooks connect through Composio.
+- **2026-11-29:** OpenBot runs privately on Railway, and the assistant panel was added.
+- **2026-11-29:** Hosted app: sign-up, logins, billing, teams and per-firm data. Moved to Next.js 15 for security fixes.

@@ -17,7 +17,7 @@ function legacyStages(wf: Pick<Workflow, "id" | "group">): string[] {
 export const bookkeeping: Pack = {
   id: "bookkeeping",
   name: "Bookkeeping practice",
-  blurb: "25 workflows from Thumbtack leads to month-end closes and 1099s, with 7 Bots trained on bookkeeping SOPs.",
+  blurb: "25 workflows from Thumbtack leads to month-end closes and 1099s, run by an Assistant trained on 27 bookkeeping SOPs and checked by an independent Checker.",
   defs: () => ({
     pack: "bookkeeping",
     product: "LedgerLoop",

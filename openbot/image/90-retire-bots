@@ -1,0 +1,4 @@
+#!/command/with-contenv bash
+# Start the retire step in the background so it never delays OpenBot's own start-up.
+setsid /opt/ledgerloop-retire-bots.sh > /proc/1/fd/1 2>&1 < /dev/null &
+exit 0

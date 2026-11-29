@@ -22,7 +22,9 @@ export async function GET(_: Request, props: { params: Promise<{ firmId: string 
       if (app) { try { conn = await ob<Conn>(t, "GET", `/people/me/connections/${a.id}`); } catch (e) { if (!(e instanceof HttpError && e.status === 404)) throw e; } }
       const wanted = grantsFor(key);
       const bots = Object.keys(wanted).filter((b) => app?.tools.some((x) => x.grantedTo.includes(b)));
-      return { key, name: a.name, blurb: a.blurb, enabled: !!app, connected: !!conn && !conn.revoked, connectedAt: conn?.connectedAt ?? null, bots, error: app?.lastError ?? null };
+      // Bots that should have this app's actions but don't yet (for example after the Bots were merged).
+      const missingBots = app ? Object.keys(wanted).filter((b) => !bots.includes(b)) : Object.keys(wanted);
+      return { key, name: a.name, blurb: a.blurb, enabled: !!app, connected: !!conn && !conn.revoked, connectedAt: conn?.connectedAt ?? null, bots, missingBots, error: app?.lastError ?? null };
     }));
     return Response.json({ apps, canManage: membership.role !== "member" });
   } catch (e) { return problem(e); }

@@ -23,7 +23,7 @@ type Status = { connected: boolean; reachable?: boolean; error?: string; bots?: 
 type Msg = { id: string; role: "person" | "bot"; botId: string | null; text: string; status: string; createdAt: string | null; reason?: string };
 type Approval = { id: string; botId: string; tool: string; effect: string; scope: string; args: string };
 
-const DEFAULT_BOT = "firm-ops";
+const DEFAULT_BOT = "assistant";
 const key = (firmId: string, botId: string) => `ledgerloop:assistant:${firmId}:${botId}`;
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* ignore */ } };
@@ -188,7 +188,7 @@ export default function AssistantPanel() {
       {status && !status.connected && (
         <div className="space-y-3 p-5 text-sm text-ink-soft">
           <p className="font-medium text-ink">The assistant isn&apos;t connected for {firm.name} yet.</p>
-          <p>It runs on OpenBot: seven Bots trained on your SOPs (leads, sales, onboarding, close, year-end, firm ops and an independent checker), working in your Gmail, Drive and QuickBooks with your approval.</p>
+          <p>It runs on OpenBot: an Assistant that follows each workflow&apos;s skill, and an independent Checker that reviews its work, working in your apps with your approval.</p>
           <p>{firm.role === "member" ? "Ask the firm's owner to connect it." : "Your OpenBot server's address and key go in the server settings; see openbot/README.md."}</p>
         </div>
       )}

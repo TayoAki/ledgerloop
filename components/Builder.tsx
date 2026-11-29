@@ -53,7 +53,7 @@ function NewWorkflow() {
 
   const [f, setF] = useState({
     name: "", group: String(categories[0]?.id ?? 1), newCategory: "", type: types[0]?.id ?? "firm", stages: [] as string[],
-    trigger: "", job: "", approve: "", guardrail: "", bot: "firm-ops", apps: ["gmail"] as string[],
+    trigger: "", job: "", approve: "", guardrail: "", bot: "assistant", apps: ["gmail"] as string[],
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const type = types.find((t) => t.id === f.type);
@@ -130,7 +130,7 @@ function NewWorkflow() {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">Bot
           <select aria-label="Bot" className={input} value={f.bot} onChange={(e) => set("bot", e.target.value)}>
-            {(bots.length ? bots : [{ id: "firm-ops", name: "Firm Ops", title: "" }]).map((b) => <option key={b.id} value={b.id}>{b.name}{b.title ? ` · ${b.title}` : ""}</option>)}
+            {(bots.length ? bots : [{ id: "assistant", name: "Assistant", title: "" }]).map((b) => <option key={b.id} value={b.id}>{b.name}{b.title ? ` · ${b.title}` : ""}</option>)}
           </select>
         </label>
         <fieldset className="text-sm"><legend className="mb-1">Apps it uses</legend>

@@ -1,5 +1,7 @@
 # LedgerLoop — front end
 
+> **What works and what doesn't:** see [LEDGER.md](LEDGER.md), kept current with every change.
+
 Command center for an async, agent-assisted bookkeeping practice. Front end only: sample data lives in `data/`, and everything you do in the app (approvals, pipeline moves, canvas edits, rules) is saved in your browser's localStorage via `lib/store.ts`. Reset it under Settings → Demo data.
 
 ## Run it
