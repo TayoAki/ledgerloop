@@ -1,0 +1,6 @@
+# LedgerLoop: an agent-assisted bookkeeping practice, built as an OpenBot tenant package.
+# tenant.id names the package, not a customer firm. Each firm that uses LedgerLoop is its own
+# OpenBot organization; per-firm settings (guardrails, routines, connections) live there.
+tenant:
+  id: ledgerloop
+  product_name: LedgerLoop

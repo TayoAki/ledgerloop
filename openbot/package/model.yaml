@@ -1,0 +1,6 @@
+# Default model for every Bot. The Checker is pointed at a different provider per firm by
+# scripts/provision-firm.ts, so the worker and the reviewer never share blind spots.
+model:
+  provider: anthropic
+  credential_secret_ref: anthropic-api-key
+  default_model: claude-sonnet-5-5

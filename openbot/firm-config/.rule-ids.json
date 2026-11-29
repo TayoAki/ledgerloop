@@ -1,0 +1,14 @@
+{
+  "mcp.effect == \"write\" && matches(mcp.tool, \"(bill_?payment|transfer|capture|charge|echeck|refund|bank_?account|deposit|batch|preferences|send_invoice|send_credit_memo|void)\")": "no-money-movement",
+  "intent == \"activate\" && matches(element.name, \"(pay now|pay bill|make (a )?payment|submit payment|approve payment|send money|transfer|wire)\")": "no-pay-buttons",
+  "intent == \"type\" && matches(element.name, \"(routing|account (no|number|#)|iban|swift)\")": "no-bank-numbers",
+  "intent == \"type\" && element.type == \"password\"": "no-passwords",
+  "intent == \"activate\" && matches(page.host, \"(^|[.])gov(:[0-9]+)?$\") && (key == \"Enter\" || matches(element.name, \"(submit|e-?file|file|sign|pay|transmit|send)\"))": "no-government-filing",
+  "intent == \"activate\" && (page.host == \"thumbtack.com\" || matches(page.host, \"[.]thumbtack[.]com$\")) && (key == \"Enter\" || matches(element.name, \"(send|reply|submit|hire|quote)\"))": "person-sends-on-thumbtack",
+  "mcp.server == \"composio-gmail\" && matches(mcp.tool, \"(send|reply|forward)\") && initiator.kind != \"person\"": "no-unattended-email",
+  "mcp.effect == \"write\" && matches(mcp.tool, \"(forwarding|filter|vacation|settings|delegate)\")": "no-mail-rules",
+  "mcp.effect == \"write\" && matches(mcp.tool, \"(delete|trash|remove|purge)\")": "no-deletes",
+  "intent == \"run_command\" && initiator.kind != \"person\"": "no-unattended-commands",
+  "intent == \"run_command\" && matches(command, \"(rm -[a-z]*r|mkfs|dd if=|curl[^|]*[|] *(ba)?sh|wget[^|]*[|] *(ba)?sh)\")": "no-destructive-commands",
+  "intent in [\"read_file\", \"write_file\", \"download_file\"] && (file.name == \".env\" || matches(file.name, \"^[.]env[.]\") || file.extension in [\"pem\", \"key\", \"p12\", \"pfx\"])": "no-secret-files"
+}

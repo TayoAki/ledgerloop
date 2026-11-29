@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---- Auth.js tables -------------------------------------------------------------------------
+model User {
+  id            String       @id @default(cuid())
+  name          String?
+  email         String       @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime     @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  memberships   Membership[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---- Firms -----------------------------------------------------------------------------------
+enum Plan {
+  owner    // your own firm: free, no limits
+  solo
+  practice
+  firm
+}
+
+enum Role {
+  owner
+  admin
+  member
+}
+
+model Firm {
+  id                   String       @id @default(cuid())
+  name                 String
+  slug                 String       @unique
+  plan                 Plan         @default(solo)
+  /// trialing | active | past_due | canceled | incomplete | unpaid | complimentary
+  status               String       @default("trialing")
+  trialEndsAt          DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean      @default(false)
+  stripeCustomerId     String?      @unique
+  stripeSubscriptionId String?      @unique
+  timezone             String       @default("America/New_York")
+  sampleData           Boolean      @default(false)
+  dataSource           String       @default("hosted")
+  openbotOrgId         String       @default("")
+  openbotPersonId      String       @default("")
+  createdAt            DateTime     @default(now())
+  members              Membership[]
+  invites              Invite[]
+  state                FirmState?
+  events               BillingEvent[]
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  userId    String
+  firmId    String
+  role      Role     @default(member)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firm      Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, firmId])
+}
+
+model Invite {
+  id         String    @id @default(cuid())
+  firmId     String
+  email      String
+  role       Role      @default(member)
+  invitedBy  String
+  createdAt  DateTime  @default(now())
+  acceptedAt DateTime?
+  firm       Firm      @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+  @@unique([firmId, email])
+}
+
+/// The cockpit's working records for one firm (queue, clients, workflows, runs, rules, log).
+model FirmState {
+  firmId    String   @id
+  data      Json
+  version   Int      @default(0)
+  updatedAt DateTime @updatedAt
+  firm      Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+}
+
+/// Stripe events already handled, so a retried webhook is applied once.
+model BillingEvent {
+  id        String   @id
+  firmId    String?
+  type      String
+  createdAt DateTime @default(now())
+  firm      Firm?    @relation(fields: [firmId], references: [id], onDelete: SetNull)
+}

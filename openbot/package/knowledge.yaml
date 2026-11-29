@@ -1,0 +1,5 @@
+# The firm knowledge folder: SOPs, templates, pricing rules and one profile per client.
+# Roots are folder names in the firm's own Drive; each firm connects its own account.
+sources:
+  - type: google-drive
+    roots: [LedgerLoop Knowledge, Clients]

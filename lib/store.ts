@@ -1,0 +1,301 @@
+"use client";
+
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { clients as seedClients, queue as seedQueue, runs as seedRuns, type Client, type QueueItem, type Run, type Stage } from "@/data/firm";
+import { firmStorageKey } from "@/lib/firm";
+import { remoteStorage, flush, loadResult } from "@/lib/remoteStorage";
+import { workflows as seedWorkflows, type Autonomy, type Step, type StepKind } from "@/data/workflows";
+
+export type QStatus = "pending" | "waiting" | "done";
+export interface QItem extends QueueItem {
+  status: QStatus;
+  resolution?: string;
+  sentAt?: string;
+  waitingSince?: string;
+}
+
+export const CLOSE_STEPS = [
+  "Statements collected", "Transactions categorized", "Accounts reconciled", "Sub-ledgers tied out",
+  "Adjusting entries", "Review checks", "Package drafted", "Signed off & delivered",
+] as const;
+
+export interface FirmClient extends Client {
+  closeSteps: boolean[];
+  closeDueBD: number;
+  email?: string;
+}
+
+export interface SStep extends Step { id: string }
+export interface WfState {
+  enabled: boolean;
+  autonomy: Autonomy;
+  steps: SStep[];
+  positions: Record<string, { x: number; y: number }>;
+  extraEdges: { source: string; target: string }[];
+}
+
+export interface StandingRule {
+  id: string;
+  clientId: string;
+  description: string;
+  entry: string;
+  amount: number;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface LogEntry { id: string; title: string; action: string; at: string }
+
+const now = () => new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+const progressFor = (c: Client) =>
+  c.closeStatus === "Closed" ? 8 : c.closeStatus === "In progress" ? 5 : c.closeStatus === "Blocked" ? 1 : 0;
+
+function seedState(firmId = "", demo = false) {
+  const queue: QItem[] = !demo ? [] : [
+    ...seedQueue.map((q) => ({ ...q, status: "pending" as QStatus })),
+    {
+      id: "q9", kind: "Question list", workflowId: "monthly-close", clientId: "northside-coffee",
+      title: "Square payout statement — October", summary: "Requested Nov 24; reminder sent Nov 27.",
+      due: "Blocking November close", urgency: "today", confidence: 1,
+      draft: "Second reminder sent: please download October's Square payout statement and drop it in your folder.",
+      facts: [{ label: "Requested", value: "Nov 24" }, { label: "Reminders", value: "2" }], status: "waiting", waitingSince: "Nov 24",
+    },
+    {
+      id: "q10", kind: "Question list", workflowId: "onboarding", clientId: "mesa-rentals",
+      title: "Loan statements for 3 properties", summary: "Onboarding checklist item 4 of 7.",
+      due: "Docs due Dec 2", urgency: "soon", confidence: 1,
+      draft: "Reminder #2 sent: please add the three mortgage statements to your folder.",
+      facts: [{ label: "Requested", value: "Nov 23" }, { label: "Reminders", value: "2" }], status: "waiting", waitingSince: "Nov 23",
+    },
+  ];
+  const clients: FirmClient[] = (demo ? seedClients : []).map((c, i) => ({
+    ...c,
+    closeSteps: CLOSE_STEPS.map((_, k) => k < progressFor(c)),
+    closeDueBD: c.stage === "Active" ? (i % 2 === 0 ? 5 : 10) : 5,
+  }));
+  const wf: Record<string, WfState> = {};
+  for (const w of seedWorkflows) {
+    wf[w.id] = {
+      enabled: w.status === "live",
+      autonomy: w.autonomy,
+      steps: w.steps.map((s, i) => ({ ...s, id: `${w.id}-s${i}` })),
+      positions: {},
+      extraEdges: [],
+    };
+  }
+  const rules: StandingRule[] = !demo ? [] : [
+    { id: "r-bloom-dep", clientId: "bloom-dental", description: "Monthly depreciation — dental equipment", entry: "Dr Depreciation / Cr Accumulated depreciation", amount: 1850, active: true, createdAt: "Oct 3" },
+  ];
+  return { firmId, queue, clients, wf, runs: (demo ? [...seedRuns] : []) as Run[], rules, log: [] as LogEntry[] };
+}
+
+interface Store extends ReturnType<typeof seedState> {
+  hydrated: boolean;
+  // queue
+  resolve: (ids: string[], action: string) => void;
+  markWaiting: (id: string) => void;
+  clientResponded: (id: string) => void;
+  markSent: (id: string) => void;
+  editDraft: (id: string, draft: string) => void;
+  makeStandingRule: (id: string) => void;
+  // rules
+  toggleRule: (id: string) => void;
+  deleteRule: (id: string) => void;
+  // clients
+  addClient: (c: { name: string; owner: string; niche: string; stage: Stage; source: Client["source"]; fee: number; email?: string }) => string;
+  moveClient: (id: string, stage: Stage) => void;
+  toggleCloseStep: (id: string, step: number) => void;
+  setCloseDue: (id: string, bd: number) => void;
+  autoStagger: () => void;
+  // workflows
+  setEnabled: (wfId: string, v: boolean) => void;
+  setAutonomy: (wfId: string, a: Autonomy) => void;
+  updateStep: (wfId: string, stepId: string, patch: Partial<Step>) => void;
+  addStep: (wfId: string, kind: StepKind, afterId: string | null) => string;
+  deleteStep: (wfId: string, stepId: string) => void;
+  savePosition: (wfId: string, stepId: string, pos: { x: number; y: number }) => void;
+  addEdge: (wfId: string, source: string, target: string) => void;
+  resetLayout: (wfId: string) => void;
+  addRun: (r: Omit<Run, "id" | "started">) => void;
+  startRun: (wfId: string, clientId: string) => void;
+  reset: () => void;
+}
+
+export const useStore = create<Store>()(
+  persist(
+    (set, get) => ({
+      ...seedState(),
+      hydrated: false,
+
+      resolve: (ids, action) =>
+        set((s) => ({
+          queue: s.queue.map((q) => (ids.includes(q.id) ? { ...q, status: "done", resolution: action } : q)),
+          log: [
+            ...s.queue.filter((q) => ids.includes(q.id)).map((q) => ({ id: uid("l"), title: q.title, action, at: now() })),
+            ...s.log,
+          ],
+          runs: [
+            ...s.queue.filter((q) => ids.includes(q.id)).map((q) => ({
+              id: uid("run"), workflowId: q.workflowId, clientId: q.clientId, started: now(),
+              outcome: (action.startsWith("Rejected") ? "Rejected" : action.includes("Edited") ? "Edited" : "Approved") as Run["outcome"],
+              note: `${q.title} · ${action}`,
+            })),
+            ...s.runs,
+          ],
+        })),
+      markWaiting: (id) => set((s) => ({ queue: s.queue.map((q) => (q.id === id ? { ...q, status: "waiting", waitingSince: now() } : q)) })),
+      clientResponded: (id) => set((s) => ({ queue: s.queue.map((q) => (q.id === id ? { ...q, status: "pending", urgency: "today" } : q)) })),
+      markSent: (id) => {
+        const q = get().queue.find((x) => x.id === id);
+        set((s) => ({ queue: s.queue.map((x) => (x.id === id ? { ...x, sentAt: now() } : x)) }));
+        get().resolve([id], "Sent in Thumbtack");
+        if (q) get().moveClient(q.clientId, "Intake");
+      },
+      editDraft: (id, draft) => set((s) => ({ queue: s.queue.map((q) => (q.id === id ? { ...q, draft } : q)) })),
+      makeStandingRule: (id) => {
+        const q = get().queue.find((x) => x.id === id);
+        if (!q) return;
+        const amount = Number((q.draft.match(/\$([\d,]+\.?\d*)/)?.[1] ?? "0").replace(/,/g, ""));
+        set((s) => ({
+          rules: [...s.rules, { id: uid("rule"), clientId: q.clientId, description: q.title, entry: q.draft.split("—")[0].trim(), amount, active: true, createdAt: now() }],
+        }));
+        get().resolve([id], "Approved · now a standing rule");
+      },
+
+      toggleRule: (id) => set((s) => ({ rules: s.rules.map((r) => (r.id === id ? { ...r, active: !r.active } : r)) })),
+      deleteRule: (id) => set((s) => ({ rules: s.rules.filter((r) => r.id !== id) })),
+
+      addClient: (c) => {
+        const id = c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.random().toString(36).slice(2, 5);
+        const client: FirmClient = {
+          id, name: c.name, owner: c.owner, niche: c.niche, stage: c.stage, fee: c.fee, email: c.email,
+          tier: c.fee >= 1000 ? "Advisory" : c.fee >= 500 ? "Growth" : c.fee > 0 ? "Essentials" : "—",
+          closeStatus: c.stage === "Active" ? "Not started" : "—", openQuestions: 0, daysInStage: 0, effectiveRate: null,
+          software: "QuickBooks", nextDeadline: c.stage === "Lead" ? { label: "Reply due", date: "Within 4 business hrs" } : { label: "Intake form", date: "Send today" },
+          source: c.source, closeSteps: CLOSE_STEPS.map(() => false), closeDueBD: 5,
+        };
+        set((s) => ({ clients: [...s.clients, client] }));
+        if (c.stage === "Lead") {
+          set((s) => ({
+            queue: [{
+              id: uid("q"), kind: "Reply", workflowId: c.source === "Thumbtack" ? "thumbtack-lead" : "intake", clientId: id,
+              title: `First reply to ${c.name}`, summary: `${c.niche} · new ${c.source} lead`, due: "Reply within 4 business hours",
+              urgency: "now", confidence: 0.9,
+              draft: `Hi ${c.owner.split(" ")[0] || "there"}, thanks for reaching out about bookkeeping for ${c.name}. I work fully online, so there are no meetings to schedule: you answer a short form and get a written quote within 1 business day. Quick question: are your books current, or have they fallen behind?`,
+              facts: [{ label: "Source", value: c.source }, { label: "Industry", value: c.niche }], status: "pending",
+            }, ...s.queue],
+          }));
+        }
+        return id;
+      },
+      moveClient: (id, stage) =>
+        set((s) => ({ clients: s.clients.map((c) => (c.id === id && c.stage !== stage ? { ...c, stage, daysInStage: 0, closeStatus: stage === "Active" && c.closeStatus === "—" ? "Not started" : c.closeStatus } : c)) })),
+      toggleCloseStep: (id, step) =>
+        set((s) => ({
+          clients: s.clients.map((c) => {
+            if (c.id !== id) return c;
+            const closeSteps = c.closeSteps.map((v, i) => (i === step ? !v : v));
+            const n = closeSteps.filter(Boolean).length;
+            return { ...c, closeSteps, closeStatus: n === 8 ? "Closed" : n === 0 ? "Not started" : c.blocker && n < 2 ? "Blocked" : "In progress" };
+          }),
+        })),
+      setCloseDue: (id, bd) => set((s) => ({ clients: s.clients.map((c) => (c.id === id ? { ...c, closeDueBD: bd } : c)) })),
+      autoStagger: () =>
+        set((s) => {
+          const active = s.clients.filter((c) => c.stage === "Active" || c.stage === "Offboarding").sort((a, b) => b.fee - a.fee);
+          const due: Record<string, number> = {};
+          active.forEach((c, i) => (due[c.id] = [5, 10, 7][i % 3]));
+          return { clients: s.clients.map((c) => (due[c.id] ? { ...c, closeDueBD: due[c.id] } : c)) };
+        }),
+
+      setEnabled: (wfId, v) => set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], enabled: v } } })),
+      setAutonomy: (wfId, a) => set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], autonomy: a } } })),
+      updateStep: (wfId, stepId, patch) =>
+        set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], steps: s.wf[wfId].steps.map((st) => (st.id === stepId ? { ...st, ...patch } : st)) } } })),
+      addStep: (wfId, kind, afterId) => {
+        const id = uid(`${wfId}-s`);
+        const labels: Record<StepKind, string> = { trigger: "New trigger", agent: "New agent step", tool: "New tool action", approval: "New approval gate", guardrail: "New guardrail", branch: "New branch / wait" };
+        set((s) => {
+          const w = s.wf[wfId];
+          const idx = afterId ? w.steps.findIndex((x) => x.id === afterId) : w.steps.length - 1;
+          const steps = [...w.steps];
+          steps.splice(idx + 1, 0, { id, kind, label: labels[kind], detail: "Describe what this step does" });
+          const after = w.positions[afterId ?? w.steps[w.steps.length - 1]?.id ?? ""];
+          const positions = after ? { ...w.positions, [id]: { x: after.x + 40, y: after.y + 150 } } : w.positions;
+          return { wf: { ...s.wf, [wfId]: { ...w, steps, positions } } };
+        });
+        return id;
+      },
+      deleteStep: (wfId, stepId) =>
+        set((s) => {
+          const w = s.wf[wfId];
+          return { wf: { ...s.wf, [wfId]: { ...w, steps: w.steps.filter((x) => x.id !== stepId), extraEdges: w.extraEdges.filter((e) => e.source !== stepId && e.target !== stepId) } } };
+        }),
+      savePosition: (wfId, stepId, pos) => set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], positions: { ...s.wf[wfId].positions, [stepId]: pos } } } })),
+      addEdge: (wfId, source, target) => set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], extraEdges: [...s.wf[wfId].extraEdges, { source, target }] } } })),
+      resetLayout: (wfId) => set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], positions: {}, extraEdges: [] } } })),
+      addRun: (r) => set((s) => ({ runs: [{ ...r, id: uid("run"), started: now() }, ...s.runs] })),
+      startRun: (wfId, clientId) => {
+        const w = seedWorkflows.find((x) => x.id === wfId);
+        const found = get().clients.find((x) => x.id === clientId);
+        if (!w || (clientId && !found)) return;
+        const c = found ?? { name: "Your firm" };
+        const steps = get().wf[wfId].steps;
+        const gate = steps.find((x) => x.kind === "approval");
+        if (!gate) {
+          // No approval gate: the workflow completes on its own and only logs the run.
+          set((s) => ({ runs: [{ id: uid("run"), workflowId: wfId, clientId, started: now(), outcome: "Auto", note: `Ran automatically · all ${steps.length} steps completed, nothing to approve` }, ...s.runs] }));
+          return;
+        }
+        set((s) => ({
+          runs: [{ id: uid("run"), workflowId: wfId, clientId, started: now(), outcome: "Waiting", note: `Started manually · paused at "${gate.label}"` }, ...s.runs],
+          queue: [{
+            id: uid("q"), kind: wfId === "monthly-close" ? "Close sign-off" : "Run result", workflowId: wfId, clientId,
+            title: `${w.name} — ${c.name}`, summary: `Manual run · ${steps.length} steps · paused at ${gate.label}`,
+            due: "Started just now", urgency: "today", confidence: 0.9,
+            draft: `The agent ran ${steps.filter((x) => x.kind !== "approval").map((x) => x.label.toLowerCase()).join(", ")} for ${c.name}. Ready for you: ${w.approve}.`,
+            facts: [{ label: "Workflow", value: `${w.code} ${w.name}` }, { label: "Steps run", value: String(steps.length - 1) }],
+            status: "pending",
+          }, ...s.queue],
+        }));
+      },
+      reset: () => set({ ...seedState(get().firmId, true) }),
+    }),
+    {
+      name: "ledgerloop:none",
+      version: 2,
+      skipHydration: true,
+      storage: createJSONStorage(() => remoteStorage),
+      partialize: (s) => ({ firmId: s.firmId, queue: s.queue, clients: s.clients, wf: s.wf, runs: s.runs, rules: s.rules, log: s.log }),
+      onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),
+    },
+  ),
+);
+
+export const useClient = (id: string) => useStore((s) => s.clients.find((c) => c.id === id));
+export const pendingCount = (q: QItem[]) => q.filter((x) => x.status === "pending").length;
+
+/**
+ * Open a firm: load its records from the server. A firm with nothing saved yet starts empty,
+ * or with the sample practice if it was created with sample data.
+ */
+export async function switchFirm(firmId: string, sampleData = false) {
+  await flush();
+  useStore.setState({ hydrated: false });
+  // Point storage at the new firm before anything is saved, so one firm's records never land in another's.
+  const key = firmStorageKey(firmId);
+  useStore.persist.setOptions({ name: key });
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await useStore.persist.rehydrate();
+    const r = loadResult(key);
+    if (r === "data") break;
+    if (r === "empty") { useStore.setState({ ...seedState(firmId, sampleData) }); break; }
+    // The read failed: keep what is on screen, save nothing, and try again shortly.
+    if (useStore.persist.getOptions().name !== key) return; // switched to another firm meanwhile
+    await new Promise((res) => setTimeout(res, 500 * (attempt + 1)));
+  }
+  if (useStore.persist.getOptions().name === key) useStore.setState({ hydrated: loadResult(key) !== "error" });
+}

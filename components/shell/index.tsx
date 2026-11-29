@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { Home, Workflow, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { connections } from "@/data/firm";
+import { useStore } from "@/lib/store";
+import { useSearch } from "@/components/SearchPalette";
+import FirmSwitcher from "@/components/FirmSwitcher";
+import { useActiveFirm } from "@/lib/firm";
+
+const nav = [
+  { href: "/", icon: Home, label: "Review queue" },
+  { href: "/workflows", icon: Workflow, label: "Workflows" },
+  { href: "/clients", icon: Users, label: "Clients" },
+  { href: "/alerts", icon: Bell, label: "Alerts" },
+  { href: "/docs", icon: FileText, label: "SOPs & docs" },
+  { href: "/settings", icon: Settings, label: "Settings" },
+];
+
+export function LeftRail() {
+  const path = usePathname();
+  const pending = useStore((s) => s.queue.filter((q) => q.status === "pending").length);
+  const alerts = useStore((s) => s.queue.filter((q) => q.status === "pending" && (q.urgency === "now" || q.kind === "Fraud flag")).length);
+  const openSearch = useSearch((s) => s.setOpen);
+  return (
+    <nav className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-paper-line bg-paper-card py-3">
+      <FirmSwitcher />
+      <button type="button" title="Search (Ctrl/⌘ K)" onClick={() => openSearch(true)} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-sunk">
+        <Search size={19} />
+      </button>
+      {nav.map(({ href, icon: Icon, label }) => {
+        const active = href === "/" ? path === "/" : path.startsWith(href);
+        const count = href === "/" ? pending : href === "/alerts" ? alerts : 0;
+        return (
+          <Link
+            key={href}
+            href={href}
+            title={label}
+            className={cn(
+              "relative flex h-10 w-10 items-center justify-center rounded-lg transition",
+              active ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk hover:text-ink",
+            )}
+          >
+            <Icon size={19} />
+            {count > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[10px] font-semibold text-white">
+                {count}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+      <div className="mt-auto flex h-9 w-9 items-center justify-center rounded-full bg-paper-sunk text-xs font-semibold text-ink-soft" title="You">
+        TT
+      </div>
+    </nav>
+  );
+}
+
+export function BottomBar() {
+  const running = useStore((s) => Object.values(s.wf).filter((w) => w.enabled).length);
+  const pending = useStore((s) => s.queue.filter((q) => q.status === "pending").length);
+  const waiting = useStore((s) => s.queue.filter((q) => q.status === "waiting").length);
+  const firm = useActiveFirm();
+  return (
+    <footer className="flex h-8 shrink-0 items-center gap-4 border-t border-paper-line bg-paper-card px-4 text-[11px] text-ink-soft">
+      <span className="font-medium text-ink" title={firm.dataSource === "openbot" ? `OpenBot org ${firm.openbotOrgId}` : "Saved to your LedgerLoop account"}>
+        {firm.name} · {firm.planName}{firm.dataSource === "openbot" ? " · OpenBot" : ""}
+      </span>
+      <span className="flex items-center gap-1.5">
+        <Bot size={13} className="text-brand" /> {running} agents live
+      </span>
+      <span>{pending} awaiting approval</span>
+      <span>{waiting} waiting on clients</span>
+      <span className="ml-auto flex items-center gap-3">
+        {connections.map((c) => (
+          <span key={c.name} className="flex items-center gap-1">
+            {c.status === "ok" ? <CircleCheck size={12} className="text-brand" /> : <CircleAlert size={12} className="text-amber" />}
+            {c.name}
+          </span>
+        ))}
+      </span>
+    </footer>
+  );
+}
+
+export function Frame({
+  sidebar, header, children, right, rightWidth = "w-80",
+}: { sidebar?: ReactNode; header?: ReactNode; children: ReactNode; right?: ReactNode; rightWidth?: string }) {
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1">
+      {sidebar && (
+        <aside className="scroll-thin flex w-72 shrink-0 flex-col overflow-y-auto border-r border-paper-line bg-paper-card">{sidebar}</aside>
+      )}
+      <main className="flex min-w-0 flex-1 flex-col">
+        {header}
+        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">{children}</div>
+      </main>
+      {right && (
+        <aside className={cn("scroll-thin shrink-0 overflow-y-auto border-l border-paper-line bg-paper-card", rightWidth)}>{right}</aside>
+      )}
+    </div>
+  );
+}
+
+export function SidebarHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-2 border-b border-paper-line px-4 py-3.5">
+      <div>
+        <div className="text-sm font-semibold">{title}</div>
+        {subtitle && <div className="text-xs text-ink-soft">{subtitle}</div>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-paper-line bg-paper-card px-6 pb-3 pt-4">
+      <div className="min-w-0">
+        <h1 className="truncate text-lg font-semibold tracking-tight">{title}</h1>
+        {subtitle && <div className="mt-0.5 text-sm text-ink-soft">{subtitle}</div>}
+      </div>
+      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
