@@ -84,9 +84,9 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 
 | | Status | Evidence / notes |
 |---|---|---|
-| Two Bots: Assistant (does every workflow) and Checker (independent review) | ✅ | Local OpenBot lists exactly these two. `assistant.py` |
+| Two Bots: Assistant (does every workflow) and Checker (independent review) | ✅ | The local and live OpenBots both list exactly these two. `assistant.py` |
 | 27 SOP skills loaded | ✅ | Local OpenBot |
-| The six Bots retired from the first version are retired at start-up | ✅ | `openbot/image/retire-bots.sh`, tested on boot (UPDATE 6). Live retires them on the next OpenBot deploy. LedgerLoop also hides them. |
+| The six Bots retired from the first version are retired at start-up | ✅ | `openbot/image/retire-bots.sh`, tested on boot (UPDATE 6). **Checked live on 2026-11-29: the live OpenBot lists only the Assistant and the Checker.** LedgerLoop also hides retired ids. |
 | Checker on a different AI provider from the Assistant | ⛔ | `tools/provision-firm.js` does this, but it hasn't been run against the live OpenBot. |
 | A real AI model answering | ⛔ | ⚠️ The live OpenBot has no `ANTHROPIC_API_KEY`, so no Bot can answer until it's added. Everything Bot-related is proven only with the stand-in model. |
 | Assistant panel: chat, page context, conversation kept across reloads, new conversation | 🟡 | `assistant.py` |
