@@ -16,7 +16,8 @@ export function openbotFor(firm: Pick<Firm, "id" | "plan" | "openbotOrgId">): Op
   const orgId = firm.openbotOrgId || env("OPENBOT_ORG_ID") || "";
   if (!url || !orgId || !(install || key)) return null;
   const headers: Record<string, string> = { Accept: "application/json", "OpenBot-Capabilities": "conversation-work-turn" };
-  if (install) headers["X-OpenBot-Install-Token"] = install; else headers.Authorization = `Bearer ${key}`;
+  // An API key (OpenBot with sign-in) wins; the install token is for a private single-user OpenBot.
+  if (key) headers.Authorization = `Bearer ${key}`; else headers["X-OpenBot-Install-Token"] = install!;
   return { base: `${url.replace(/\/$/, "")}/api/v2/organizations/${encodeURIComponent(orgId)}`, orgId, headers };
 }
 
