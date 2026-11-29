@@ -2,18 +2,16 @@
 
 // One tab per workflow category: that part of the practice in numbers, the clients it's working
 // on, and its workflows with the Bot, connectors and last run behind each.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { Play, CircleAlert } from "lucide-react";
-import { Frame, PageHeader } from "@/components/shell";
-import { Badge, Card, SectionTitle, Stat, Tabs, Meter } from "@/components/ui";
+import { Badge, Card, SectionTitle, Stat, Meter } from "@/components/ui";
 import { useStore, type FirmClient } from "@/lib/store";
 import { groups, workflows } from "@/data/workflows";
 import { skillFor } from "@/lib/connectors";
 import { ConnectorChips, missingConnectors, useConnectorStates } from "@/components/WorkflowTools";
 import { money } from "@/lib/cn";
 
-const TABS = groups.map((g) => `${g.id}. ${g.name}`) as unknown as readonly string[];
 const TARGET_RATE = 60;
 
 type Col<T> = { h: string; v: (r: T) => React.ReactNode; className?: string };
@@ -33,14 +31,8 @@ const Bars = ({ items }: { items: { label: string; n: number }[] }) => {
   return <div className="space-y-2">{items.map((i) => <div key={i.label}><div className="mb-0.5 flex justify-between text-xs"><span>{i.label}</span><span className="text-ink-soft">{i.n}</span></div><Meter value={(100 * i.n) / max} /></div>)}</div>;
 };
 
-export default function DashboardView() {
-  const [tab, setTab] = useState<string>(TABS[0]);
-  useEffect(() => {
-    const g = new URLSearchParams(window.location.search).get("category");
-    const t = TABS.find((x) => x.startsWith(`${g}.`));
-    if (t) setTab(t);
-  }, []);
-  const group = Number(tab.split(".")[0]);
+/** A category's overview: its numbers, the clients it's working on, and its workflows. */
+export default function CategoryOverview({ group, onOpenWorkflow }: { group: number; onOpenWorkflow?: (id: string) => void }) {
   const clients = useStore((s) => s.clients);
   const queue = useStore((s) => s.queue);
   const runs = useStore((s) => s.runs);
@@ -146,8 +138,7 @@ export default function DashboardView() {
   const notReady = groupWfs.filter((w) => missingConnectors(w.id, states).some((m) => m.state !== "not_set_up"));
 
   return (
-    <Frame header={<PageHeader title="Dashboard" subtitle="Each part of the practice, the work in it, and the Bots and apps behind each workflow" />}>
-      <Tabs tabs={TABS} value={tab} onChange={setTab} />
+    <>
       <div className="space-y-4 p-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{body.stats.map((s) => <Stat key={s.label} {...s} />)}</div>
         <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
@@ -159,7 +150,9 @@ export default function DashboardView() {
             {notReady.length > 0 && <span className="mb-2 ml-auto flex items-center gap-1 text-xs text-amber"><CircleAlert size={13} /> {notReady.length} need an app connected · <Link href="/settings?section=Connections" className="underline">Connections</Link></span>}
           </div>
           <Table rows={groupWfs} empty="" cols={[
-            { h: "Workflow", v: (w) => <Link href={`/workflows/${w.id}`} className="font-medium hover:text-brand"><span className="text-ink-faint">{w.code}</span> {w.name}</Link> },
+            { h: "Workflow", v: (w) => onOpenWorkflow
+              ? <button type="button" onClick={() => onOpenWorkflow(w.id)} className="text-left font-medium hover:text-brand"><span className="text-ink-faint">{w.code}</span> {w.name}</button>
+              : <Link href={`/workflows/${w.id}`} className="font-medium hover:text-brand"><span className="text-ink-faint">{w.code}</span> {w.name}</Link> },
             { h: "Status", v: (w) => <Badge tone={wf[w.id]?.enabled ? "brand" : "neutral"}>{wf[w.id]?.enabled ? "On" : "Off"}</Badge> },
             { h: "Bot · skill", v: (w) => { const s = skillFor(w.id); return s ? <span className="text-xs"><b>{s.botName}</b><span className="block text-ink-faint">{s.slug}</span></span> : "—"; } },
             { h: "Apps it uses", v: (w) => <ConnectorChips wfId={w.id} states={states} /> },
@@ -168,6 +161,6 @@ export default function DashboardView() {
           ]} />
         </Card>
       </div>
-    </Frame>
+    </>
   );
 }

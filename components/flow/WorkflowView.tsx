@@ -14,9 +14,11 @@ import { getWorkflow, autonomyLabel, type Autonomy, type StepKind } from "@/data
 import { useStore } from "@/lib/store";
 import type { Stage } from "@/data/firm";
 import { cn } from "@/lib/cn";
+import { FIRM_LEVEL, fitStages } from "@/lib/workflowModel";
 import { useActiveFirm } from "@/lib/firm";
 import { useAssistant } from "@/components/AssistantPanel";
 import wfBots from "@/lib/openbot-workflows.json";
+import { runWithBot as startBotRun } from "@/lib/runWithBot";
 import { BotToolsCard, ConnectorChips, missingConnectors, useConnectorStates } from "@/components/WorkflowTools";
 
 const STEP_TONE: Record<string, "brand" | "amber" | "rose" | "sky"> = { done: "brand", needs_approval: "amber", blocked: "rose", skipped: "sky" };
@@ -152,39 +154,17 @@ export default function WorkflowView({ id }: { id: string }) {
   );
 
   // Only offer clients at a stage where this workflow applies, best fit first.
-  const FIRM_LEVEL = ["referral-partners", "content", "profitability", "compliance", "firm-books", "sops-hiring"];
   const firmLevel = FIRM_LEVEL.includes(wf.id);
-  const fit: Stage[] =
-    wf.id === "onboarding" ? ["Onboarding", "Proposal"]
-    : wf.id === "offboarding" ? ["Offboarding", "Active"]
-    : wf.id === "reviews-gbp" ? ["Active"]
-    : wf.id === "cleanup" || wf.id === "diagnostic" ? ["Onboarding", "Proposal", "Active"]
-    : wf.group === 1 ? ["Lead"]
-    : wf.group === 2 ? ["Intake", "Proposal", "Lead"]
-    : ["Active", "Offboarding"];
+  const fit: Stage[] = fitStages(wf);
   const runnable = firmLevel ? [] : clients.filter((c) => fit.includes(c.stage)).sort((a, b) => fit.indexOf(a.stage) - fit.indexOf(b.stage));
   const hasGate = st.steps.some((s) => s.kind === "approval");
 
   async function runWithBot() {
-    const clientId = runClient === "firm" ? "" : runClient;
-    const c = clients.find((x) => x.id === clientId);
     setStarting(true);
     try {
-      const res = await fetch(`/api/assistant/${encodeURIComponent(firm.id)}/runs`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workflowId: id,
-          client: c ? `${c.name}, owner ${c.owner}, ${c.niche}, stage ${c.stage}, fee $${c.fee}/month${c.email ? `, email ${c.email}` : ""}.` : undefined,
-          steps: st.steps.map((x) => ({ label: x.label, kind: x.kind, detail: x.detail })),
-          playbook: st.playbook?.steps,
-          missing: missing.map((m) => m.name),
-        }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.title ?? "Couldn't start the run");
-      const runId = startAgentRun(id, clientId, { botId: body.botId, botName: body.botName, conversationId: body.conversationId, messageId: body.messageId, status: "running" });
-      setRunOpen(false); setTab("Runs"); setOpenRun(runId);
-      toast(`${body.botName} is running it · you can leave this page`);
+      const r = await startBotRun(firm.id, id, runClient === "firm" ? "" : runClient, missing.map((m) => m.name));
+      setRunOpen(false); setTab("Runs"); setOpenRun(r.runId);
+      toast(`${r.botName} is running it · you can leave this page`);
     } catch (e) { toast((e as Error).message); }
     finally { setStarting(false); }
   }

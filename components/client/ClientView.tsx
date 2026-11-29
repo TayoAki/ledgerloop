@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Mail, FileText, Bot, Play } from "lucide-react";
 import { Frame, PageHeader } from "@/components/shell";
 import { Badge, Button, Card, SectionTitle, Tabs, Stat, Meter, Empty } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import ClientSidebar from "@/components/ClientSidebar";
 import { useStore, CLOSE_STEPS } from "@/lib/store";
-import { getWorkflow } from "@/data/workflows";
+import { getWorkflow, workflows } from "@/data/workflows";
+import { casesFor, fitStages } from "@/lib/workflowModel";
 import { stages, type Stage } from "@/data/firm";
 import { money, cn } from "@/lib/cn";
 
@@ -32,7 +33,13 @@ export default function ClientView({ id }: { id: string }) {
   const rules = useStore((s) => s.rules);
   const { toggleCloseStep, setCloseDue, moveClient, startRun } = useStore.getState();
   const toast = useToast((s) => s.show);
+  const allWf = useStore((s) => s.wf);
+  const allQueue = useStore((s) => s.queue);
+  const allRuns = useStore((s) => s.runs);
+  const allCases = useStore((s) => s.cases);
+  const allClients = useStore((s) => s.clients);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
+  useEffect(() => { const t = new URLSearchParams(window.location.search).get("tab"); if ((TABS as readonly string[]).includes(t ?? "")) setTab(t as (typeof TABS)[number]); }, []);
 
   if (!c) {
     return <Frame sidebar={<ClientSidebar />}><Empty title={hydrated ? "Client not found" : "Loading…"} body={hydrated ? "It may have been removed or the demo data was reset." : ""} /></Frame>;
@@ -44,6 +51,14 @@ export default function ClientView({ id }: { id: string }) {
   const waiting = queue.filter((q) => q.clientId === c.id && q.status === "waiting");
   const clientRules = rules.filter((r) => r.clientId === c.id && r.active);
   const isActive = c.stage === "Active" || c.stage === "Offboarding";
+  // Generated: every workflow that applies to this client's stage, and the step the client is at.
+  const myWorkflows = workflows.filter((w) => fitStages(w).includes(c.stage)).map((w) => {
+    const steps = allWf[w.id]?.steps ?? [];
+    const work = steps.filter((x) => x.kind !== "trigger");
+    const cs = casesFor({ wf: w, steps, clients: allClients, queue: allQueue, runs: allRuns, overrides: allCases?.[w.id] }).find((x) => x.subjectId === c.id);
+    const step = cs?.step ?? -1;
+    return { w, step, total: work.length, label: work[step]?.label ?? "" };
+  });
 
   const right = (
     <div className="space-y-5 p-4">
@@ -111,16 +126,16 @@ export default function ClientView({ id }: { id: string }) {
           <Card>
             <SectionTitle>Workflows for this client</SectionTitle>
             <div className="grid grid-cols-2 gap-2">
-              {(isActive ? ["weekly-recon", "monthly-close", "quarterly", "inbox", "1099", "year-end"] : ["thumbtack-lead", "intake", "proposal", "onboarding", "diagnostic", "inbox"]).map((wid) => {
-                const w = getWorkflow(wid)!;
-                return (
-                  <div key={wid} className="flex items-center gap-2 rounded-lg border border-paper-line p-2.5 text-sm">
-                    <Link href={`/workflows/${wid}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-brand"><span className="text-xs text-ink-faint">{w.code}</span><span className="truncate">{w.name}</span></Link>
-                    <button type="button" aria-label={`Run ${w.name} for ${c.name}`} onClick={() => { startRun(wid, c.id); toast(`${w.name} started · result in your queue`); }}
-                      className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-brand hover:bg-brand-soft"><Play size={11} /> Run</button>
-                  </div>
-                );
-              })}
+              {myWorkflows.map(({ w, step, total, label }) => (
+                <div key={w.id} className="flex items-center gap-2 rounded-lg border border-paper-line p-2.5 text-sm">
+                  <Link href={`/categories/${w.group}?w=${w.id}`} className="min-w-0 flex-1 hover:text-brand">
+                    <span className="flex items-center gap-2"><span className="text-xs text-ink-faint">{w.code}</span><span className="truncate">{w.name}</span></span>
+                    <span className="mt-0.5 block text-[11px] text-ink-faint">{step < 0 ? "Not started" : step >= total ? "Done" : `Step ${step + 1} of ${total}: ${label}`}</span>
+                  </Link>
+                  <button type="button" aria-label={`Run ${w.name} for ${c.name}`} onClick={() => { startRun(w.id, c.id); toast(`${w.name} started · result in your queue`); }}
+                    className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-brand hover:bg-brand-soft"><Play size={11} /> Run</button>
+                </div>
+              ))}
             </div>
           </Card>
         </div>

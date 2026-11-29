@@ -8,11 +8,13 @@ import { Frame, SidebarHeader, PageHeader } from "@/components/shell";
 import { Badge, Button, Card, SectionTitle, Tabs, Empty, Stat } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useStore, type QItem } from "@/lib/store";
-import { getWorkflow } from "@/data/workflows";
+import { getWorkflow, groups, workflows } from "@/data/workflows";
 import { cn, money } from "@/lib/cn";
 
 const TABS = ["Review queue", "Agent activity", "Deadlines"] as const;
-type Filter = "all" | "now" | "today" | "soon" | "waiting";
+const groupOf = (wfId: string) => workflows.find((w) => w.id === wfId)?.group ?? 0;
+
+type Filter = "all" | "now" | "today" | "soon" | "waiting" | `g${number}`;
 const urgencyTone = { now: "rose", today: "amber", soon: "neutral" } as const;
 const urgencyLabel = { now: "Now", today: "Today", soon: "This week" };
 const BULK_MIN = 0.9;
@@ -44,7 +46,9 @@ function HomePage() {
   const pending = useMemo(() => queue.filter((q) => q.status === "pending"), [queue]);
   const waiting = useMemo(() => queue.filter((q) => q.status === "waiting"), [queue]);
   const visible = useMemo(
-    () => (filter === "waiting" ? waiting : pending.filter((i) => filter === "all" || i.urgency === filter)),
+    () => (filter === "waiting" ? waiting
+      : filter.startsWith("g") ? pending.filter((i) => groupOf(i.workflowId) === Number(filter.slice(1)))
+      : pending.filter((i) => filter === "all" || i.urgency === filter)),
     [filter, pending, waiting],
   );
 
@@ -77,7 +81,7 @@ function HomePage() {
   const bulkEligible = visible.filter((q) => !needsHands(q) && q.status === "pending" && q.confidence >= BULK_MIN);
   const checkable = visible.filter((q) => !needsHands(q) && q.status === "pending");
   const allChecked = checkable.length > 0 && checkable.every((q) => checked.includes(q.id));
-  const count = (f: Filter) => (f === "waiting" ? waiting.length : pending.filter((i) => f === "all" || i.urgency === f).length);
+  const count = (f: Filter) => (f === "waiting" ? waiting.length : f.startsWith("g") ? pending.filter((i) => groupOf(i.workflowId) === Number(f.slice(1))).length : pending.filter((i) => f === "all" || i.urgency === f).length);
 
   const active = clients.filter((c) => c.stage === "Active");
   const mrr = active.reduce((s, c) => s + c.fee, 0);
@@ -101,6 +105,9 @@ function HomePage() {
         ))}
         <div className="my-1 border-t border-paper-line" />
         <FilterBtn active={filter === "waiting"} onClick={() => setFilter("waiting")} label="Waiting on client" n={count("waiting")} icon={<Hourglass size={13} />} />
+        <div className="my-1 border-t border-paper-line" />
+        <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">By category</div>
+        {groups.map((g) => <FilterBtn key={g.id} active={filter === `g${g.id}`} onClick={() => setFilter(`g${g.id}`)} label={`${g.id}. ${g.name}`} n={count(`g${g.id}`)} />)}
       </div>
       <div className="border-t border-paper-line p-4">
         <SectionTitle>By client</SectionTitle>

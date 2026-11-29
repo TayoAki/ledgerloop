@@ -92,7 +92,7 @@ function seedState(firmId = "", demo = false) {
   const rules: StandingRule[] = !demo ? [] : [
     { id: "r-bloom-dep", clientId: "bloom-dental", description: "Monthly depreciation — dental equipment", entry: "Dr Depreciation / Cr Accumulated depreciation", amount: 1850, active: true, createdAt: "Oct 3" },
   ];
-  return { firmId, queue, clients, wf, runs: (demo ? [...seedRuns] : []) as Run[], rules, log: [] as LogEntry[] };
+  return { firmId, queue, clients, wf, runs: (demo ? [...seedRuns] : []) as Run[], rules, log: [] as LogEntry[], cases: {} as Record<string, Record<string, { step: number; at: string; note?: string }>> };
 }
 
 interface Store extends ReturnType<typeof seedState> {
@@ -127,6 +127,9 @@ interface Store extends ReturnType<typeof seedState> {
   startAgentRun: (wfId: string, clientId: string, agent: NonNullable<Run["agent"]>) => string;
   updateAgentRun: (runId: string, u: { status: NonNullable<Run["agent"]>["status"]; report?: Run["report"]; text?: string; reason?: string }) => void;
   savePlaybook: (wfId: string, runId: string) => void;
+  /** Move one client (or the firm) to a step on a workflow's board. -1 = not started. */
+  setCaseStep: (wfId: string, subjectId: string, step: number, note?: string) => void;
+  clearCaseStep: (wfId: string, subjectId: string) => void;
   clearPlaybook: (wfId: string) => void;
   reset: () => void;
 }
@@ -282,7 +285,9 @@ export const useStore = create<Store>()(
         const c = get().clients.find((x) => x.id === r.clientId);
         const outcome: Run["outcome"] = u.status === "done" ? (w?.approve && get().wf[r.workflowId]?.steps.some((x) => x.kind === "approval") ? "Waiting" : "Auto") : u.status === "failed" ? "Failed" : u.status === "waiting" ? "Waiting" : "Running";
         const note = u.status === "done" ? (u.report?.summary || u.text?.slice(0, 240) || "Finished") : u.status === "failed" ? `${agent.botName} couldn't finish: ${(u.text || "no answer").slice(0, 200)}` : u.status === "waiting" ? `${agent.botName} is waiting for your approval${u.reason ? `: ${u.reason.slice(0, 160)}` : ""}` : r.note;
+        const caseKey = r.clientId || "firm";
         set((s) => ({
+          cases: u.report && s.cases?.[r.workflowId]?.[caseKey] ? { ...s.cases, [r.workflowId]: Object.fromEntries(Object.entries(s.cases[r.workflowId]).filter(([k]) => k !== caseKey)) } : s.cases,
           runs: s.runs.map((x) => (x.id === runId ? { ...x, outcome, note, report: u.report ?? x.report, agent: { ...agent, status: u.status } } : x)),
           // A finished run with something to approve lands in the review queue, as manual runs do.
           queue: u.status === "done" && outcome === "Waiting" && w ? [{
@@ -301,6 +306,8 @@ export const useStore = create<Store>()(
         const steps = r.report.steps.filter((x) => x.status === "done" || x.status === "needs_approval").map((x) => ({ step: x.step, did: x.did }));
         set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], playbook: { runId, savedAt: now(), steps } } } }));
       },
+      setCaseStep: (wfId, subjectId, step, note) => set((s) => ({ cases: { ...s.cases, [wfId]: { ...(s.cases?.[wfId] ?? {}), [subjectId]: { step, at: now(), ...(note ? { note } : {}) } } } })),
+      clearCaseStep: (wfId, subjectId) => set((s) => { const w = { ...(s.cases?.[wfId] ?? {}) }; delete w[subjectId]; return { cases: { ...s.cases, [wfId]: w } }; }),
       clearPlaybook: (wfId) => set((s) => { const w = { ...s.wf[wfId] }; delete w.playbook; return { wf: { ...s.wf, [wfId]: w } }; }),
       reset: () => set({ ...seedState(get().firmId, true) }),
     }),
@@ -309,7 +316,7 @@ export const useStore = create<Store>()(
       version: 2,
       skipHydration: true,
       storage: createJSONStorage(() => remoteStorage),
-      partialize: (s) => ({ firmId: s.firmId, queue: s.queue, clients: s.clients, wf: s.wf, runs: s.runs, rules: s.rules, log: s.log }),
+      partialize: (s) => ({ firmId: s.firmId, queue: s.queue, clients: s.clients, wf: s.wf, runs: s.runs, rules: s.rules, log: s.log, cases: s.cases }),
       onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),
     },
   ),

@@ -1,0 +1,46 @@
+# The app generated from workflows: rail, category tabs, boards, queue and client pages.
+import asyncio, sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from authlib import signup, sql, B
+from playwright.async_api import async_playwright
+R=[]
+def ok(k,v): R.append(bool(v)); print(("PASS " if v else "FAIL ")+k)
+async def main():
+    sql('TRUNCATE "User","Firm","VerificationToken","BillingEvent" CASCADE')
+    async with async_playwright() as p:
+        br=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        O=await (await br.new_context(viewport={"width":1440,"height":1000})).new_page(); errs=[]; O.on("pageerror", lambda e: errs.append(str(e)))
+        await signup(O,"owner@yourfirm.test","Your Firm",sample=True)
+        ok("left rail has a link per category", all([await O.locator(f'nav a[title="{t}"]').count()==1 for t in ["1. Get clients","2. Sales","3. Start a client","4. Recurring delivery","5. Annual & seasonal","6. Running the firm"]]))
+        await O.locator('nav a[title="4. Recurring delivery"]').click(); await O.wait_for_timeout(2000)
+        tabs=await O.locator("main button.-mb-px").all_inner_texts()
+        ok(f"category tabs are Overview + its workflows ({len(tabs)})", tabs[0]=="Overview" and len(tabs)==5 and "4.2 Monthly close & reporting" in tabs)
+        await O.locator("main button.-mb-px", has_text="4.2 Monthly close").click(); await O.wait_for_timeout(1500)
+        cols=await O.locator("[data-column]").count()
+        ok(f"board has Not started + a column per step + Done ({cols})", cols==8)
+        ok("board has a card per active client", await O.locator("[data-case]").count()==5)
+        ok("monthly close keeps its special checklist panel", await O.locator("text=Close checklists").count()==1)
+        col_before=await O.locator("[data-case='pine-studio']").locator("xpath=ancestor::*[@data-column]").get_attribute("data-column")
+        await O.get_by_role("button", name="Move Pine & Pixel Studio forward").click(); await O.wait_for_timeout(500)
+        col_after=await O.locator("[data-case='pine-studio']").locator("xpath=ancestor::*[@data-column]").get_attribute("data-column")
+        ok(f"moving a card moves it a column ({col_before} → {col_after})", col_before!=col_after)
+        await O.reload(); await O.wait_for_timeout(2000)
+        ok("the move is saved", (await O.locator("[data-case='pine-studio']").locator("xpath=ancestor::*[@data-column]").get_attribute("data-column"))==col_after)
+        ok("URL opens the workflow tab directly", "w=monthly-close" in O.url)
+        # edit a step on the canvas -> the board gains a column
+        await O.goto(B+"/workflows/monthly-close"); await O.wait_for_timeout(2000)
+        await O.get_by_role("button", name="Agent step").first.click(); await O.wait_for_timeout(800)
+        await O.goto(B+"/categories/4?w=monthly-close"); await O.wait_for_timeout(2000)
+        ok("adding a step on the canvas adds a board column", await O.locator("[data-column]").count()==9)
+        await O.goto(B+"/"); await O.wait_for_timeout(1500)
+        await O.get_by_role("button", name="4. Recurring delivery").click(); await O.wait_for_timeout(500)
+        items=await O.locator("main >> text=/Close|Reconcil|questions/i").count()
+        ok("review queue filters by category", items>=1)
+        await O.goto(B+"/clients/harbor-roofing"); await O.wait_for_timeout(1500)
+        ok("client page lists its workflows with the step it's at", await O.locator("text=Workflows for this client").count()==1 and await O.locator("main >> text=/Step \\d+ of \\d+|Not started|Done/").count()>=3)
+        await O.goto(B+"/dashboard"); await O.wait_for_timeout(1500)
+        ok("old /dashboard goes to the generated pages", "/categories/1" in O.url)
+        ok("no page errors", not errs)
+        await br.close()
+    print(f"\n{sum(R)}/{len(R)} passed")
+asyncio.run(main())

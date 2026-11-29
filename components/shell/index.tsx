@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Home, LayoutDashboard, Workflow, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
+import { Home, Workflow, Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
 import { useAssistant } from "@/components/AssistantPanel";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
@@ -11,11 +11,15 @@ import { useSearch } from "@/components/SearchPalette";
 import FirmSwitcher from "@/components/FirmSwitcher";
 import { useActiveFirm } from "@/lib/firm";
 import { useApps } from "@/components/AppsSettings";
+import { groups, workflows } from "@/data/workflows";
 import { useEffect } from "react";
+
+// The category links are generated from the workflow groups: add a group and it gets a place here.
+const GROUP_ICONS = [Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2];
+const categoryNav = groups.map((g, i) => ({ href: `/categories/${g.id}`, icon: GROUP_ICONS[i] ?? Workflow, label: `${g.id}. ${g.name}` }));
 
 const nav = [
   { href: "/", icon: Home, label: "Review queue" },
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/workflows", icon: Workflow, label: "Workflows" },
   { href: "/clients", icon: Users, label: "Clients" },
   { href: "/alerts", icon: Bell, label: "Alerts" },
@@ -27,11 +31,13 @@ export function LeftRail() {
   const path = usePathname();
   const pending = useStore((s) => s.queue.filter((q) => q.status === "pending").length);
   const alerts = useStore((s) => s.queue.filter((q) => q.status === "pending" && (q.urgency === "now" || q.kind === "Fraud flag")).length);
+  const queueAll = useStore((s) => s.queue);
+  const pendingIn = (g: number) => queueAll.filter((q) => q.status === "pending" && workflows.find((w) => w.id === q.workflowId)?.group === g).length;
   const openSearch = useSearch((s) => s.setOpen);
   const assistantOpen = useAssistant((s) => s.open);
   const toggleAssistant = useAssistant((s) => s.toggle);
   return (
-    <nav className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-paper-line bg-paper-card py-3">
+    <nav className="flex w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-paper-line bg-paper-card py-3">
       <FirmSwitcher />
       <button type="button" title="Search (Ctrl/⌘ K)" onClick={() => openSearch(true)} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-sunk">
         <Search size={19} />
@@ -39,22 +45,25 @@ export function LeftRail() {
       <button type="button" title="Assistant (Ctrl/⌘ J)" aria-label="Assistant" onClick={toggleAssistant} className={cn("flex h-10 w-10 items-center justify-center rounded-lg", assistantOpen ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk")}>
         <Sparkles size={19} />
       </button>
-      {nav.map(({ href, icon: Icon, label }) => {
+      {[nav[0], ...categoryNav.map((c) => ({ ...c, category: true })), ...nav.slice(1)].map(({ href, icon: Icon, label, ...rest }, i) => {
+        const isCategory = "category" in rest;
         const active = href === "/" ? path === "/" : path.startsWith(href);
-        const count = href === "/" ? pending : href === "/alerts" ? alerts : 0;
+        const count = href === "/" ? pending : href === "/alerts" ? alerts : isCategory ? pendingIn(Number(href.split("/").pop())) : 0;
         return (
           <Link
             key={href}
+            data-divider={i === 1 || i === categoryNav.length + 1 ? "before" : undefined}
             href={href}
             title={label}
             className={cn(
-              "relative flex h-10 w-10 items-center justify-center rounded-lg transition",
+              "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition",
+              (i === 1 || i === categoryNav.length + 1) && "mt-2",
               active ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk hover:text-ink",
             )}
           >
             <Icon size={19} />
             {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[10px] font-semibold text-white">
+              <span className={cn("absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white", isCategory ? "bg-amber" : "bg-rose")}>
                 {count}
               </span>
             )}
