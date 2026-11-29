@@ -80,6 +80,8 @@ The OpenBot server needs a license to start, so I checked the package against th
 - `OPENBOT_INSTALL_TOKEN`: a long random string. Every request has to carry it.
 - `ANTHROPIC_API_KEY`: the AI model key.
 - `AGENT_COMPUTER_POLICY`: the contents of `firm-config/boundaries.json`.
+- `PORT=3001`: Railway sets its own `PORT`, which otherwise clashes with the port the image uses.
+- `TRUSTED_ORIGINS=http://openbot.railway.internal:3001`: single-user OpenBot only answers addresses it's told about. A `.internal` (private) address is allowed; a public one makes it refuse to start.
 - A volume mounted at `/var/lib/postgresql`. Mount that folder exactly; a volume on `/var/lib/postgresql/data` leaves the database uncreated.
 
 **On the LedgerLoop service:**
