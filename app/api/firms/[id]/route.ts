@@ -11,7 +11,8 @@ const Patch = z.object({
   openbotPersonId: z.string().max(200).optional(),
 }).strict();
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { user } = await requireMember(params.id, "admin");
     const body = Patch.safeParse(await req.json().catch(() => ({})));

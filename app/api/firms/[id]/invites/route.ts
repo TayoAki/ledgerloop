@@ -7,7 +7,8 @@ import { sendMail } from "@/lib/server/mail";
 
 const Body = z.object({ email: z.string().trim().toLowerCase().email(), role: z.enum(["admin", "member"]).default("member") });
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { user, firm } = await requireMember(params.id, "admin");
     const b = Body.safeParse(await req.json().catch(() => ({})));

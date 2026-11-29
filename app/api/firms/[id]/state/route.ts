@@ -8,7 +8,8 @@ import { PLANS, canWrite, type PlanId } from "@/lib/plans";
 export const dynamic = "force-dynamic";
 const MAX_BYTES = 2_000_000;
 
-export async function GET(_: Request, { params }: { params: { id: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await requireMember(params.id);
     const s = await db.firmState.findUnique({ where: { firmId: params.id } });
@@ -16,7 +17,8 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
   } catch (e) { return problem(e); }
 }
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { firm } = await requireMember(params.id);
     if (!canWrite(firm)) throw new HttpError(402, "Your trial has ended. Choose a plan in Billing to keep working.");

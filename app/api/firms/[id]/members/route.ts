@@ -4,7 +4,8 @@ import { HttpError, problem, requireMember } from "@/lib/server/access";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_: Request, { params }: { params: { id: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await requireMember(params.id);
     const [members, invites] = await Promise.all([
@@ -20,7 +21,8 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
 
 const Del = z.object({ membershipId: z.string().optional(), inviteId: z.string().optional() });
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { user } = await requireMember(params.id, "admin");
     const b = Del.parse(await req.json().catch(() => ({})));

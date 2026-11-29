@@ -16,7 +16,8 @@ function configFor(firmId: string, isOwnFirm: boolean) {
   return url && token && orgId ? { url: url.replace(/\/$/, ""), token, orgId } : null;
 }
 
-async function forward(req: NextRequest, { params }: { params: { firmId: string; path: string[] } }) {
+async function forward(req: NextRequest, props: { params: Promise<{ firmId: string; path: string[] }> }) {
+  const params = await props.params;
   let firm;
   try { ({ firm } = await requireMember(params.firmId)); } catch (e) { return problem(e); }
   // A firm's own organization id (Settings) wins; env vars name the server and key.

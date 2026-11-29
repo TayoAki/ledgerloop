@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 const onboardingUrl = (firm: string, sample: boolean, plan: string) =>
   `/onboarding?firm=${encodeURIComponent(firm)}${sample ? "&sample=1" : ""}${plan ? `&plan=${plan}` : ""}`;
 
-export default async function SignupPage({ searchParams }: { searchParams: { plan?: string } }) {
+export default async function SignupPage(props: { searchParams: Promise<{ plan?: string }> }) {
+  const searchParams = await props.searchParams;
   const plan = ["solo", "practice", "firm"].includes(searchParams.plan ?? "") ? searchParams.plan! : "";
   if ((await auth())?.user) redirect(`/onboarding${plan ? `?plan=${plan}` : ""}`);
   async function start(form: FormData) {

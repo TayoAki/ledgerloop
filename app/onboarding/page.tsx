@@ -7,7 +7,8 @@ import AuthCard, { inputCls, primaryCls } from "@/components/AuthCard";
 
 export const dynamic = "force-dynamic";
 
-export default async function Onboarding({ searchParams }: { searchParams: { firm?: string; sample?: string; plan?: string; another?: string; error?: string } }) {
+export default async function Onboarding(props: { searchParams: Promise<{ firm?: string; sample?: string; plan?: string; another?: string; error?: string }> }) {
+  const searchParams = await props.searchParams;
   const s = await auth();
   if (!s?.user?.id) redirect("/login?next=/onboarding");
   const user = { id: s.user.id, email: s.user.email ?? "" };

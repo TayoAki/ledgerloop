@@ -12,7 +12,8 @@ const ERRORS: Record<string, string> = {
   Configuration: "Sign-in isn't set up correctly on the server.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: { error?: string; email?: string; next?: string } }) {
+export default async function LoginPage(props: { searchParams: Promise<{ error?: string; email?: string; next?: string }> }) {
+  const searchParams = await props.searchParams;
   if ((await auth())?.user) redirect("/");
   const next = searchParams.next?.startsWith("/") ? searchParams.next : "/";
   async function emailLink(form: FormData) {
