@@ -1,20 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CircleCheck, CircleAlert, Shuffle, Trash2, RotateCcw } from "lucide-react";
 import { Frame, PageHeader, SidebarHeader } from "@/components/shell";
 import { Button, Card, SectionTitle, Badge } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
-import { connections } from "@/data/firm";
 import { useStore } from "@/lib/store";
 import { cn, money } from "@/lib/cn";
 import FirmSettings from "@/components/FirmSettings";
 import TeamSettings from "@/components/TeamSettings";
+import AppsSettings from "@/components/AppsSettings";
 
 const SECTIONS = ["Firm", "Team", "Close schedule", "Standing rules", "Connections", "Sample data"] as const;
 
 export default function SettingsPage() {
   const [sec, setSec] = useState<(typeof SECTIONS)[number]>("Firm");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("section");
+    if ((SECTIONS as readonly string[]).includes(q ?? "")) setSec(q as (typeof SECTIONS)[number]);
+  }, []);
   const clients = useStore((s) => s.clients);
   const rules = useStore((s) => s.rules);
   const { setCloseDue, autoStagger, toggleRule, deleteRule, reset } = useStore.getState();
@@ -33,7 +37,7 @@ export default function SettingsPage() {
         Team: "Who can sign in to this firm",
         "Close schedule": "Stagger close due dates so month-end doesn't land in one week",
         "Standing rules": "Recurring adjusting entries that post automatically each month",
-        Connections: "Apps the agents can use",
+        Connections: "Gmail and QuickBooks for your Bots",
         "Sample data": "Load a sample practice to explore",
       }[sec]} />}
     >
@@ -93,18 +97,7 @@ export default function SettingsPage() {
             <p className="text-xs text-ink-soft">Standing rules post during the monthly close and appear in the close package, so you still see them. They never touch locked periods.</p>
           </>
         )}
-        {sec === "Connections" && (
-          <Card className="divide-y divide-paper-line p-0">
-            {connections.map((c) => (
-              <div key={c.name} className="flex items-center gap-3 px-4 py-3">
-                {c.status === "ok" ? <CircleCheck size={17} className="text-brand" /> : <CircleAlert size={17} className="text-amber" />}
-                <span className="flex-1 text-sm font-medium">{c.name}</span>
-                <span className="text-xs text-ink-soft">{c.status === "ok" ? "Connected" : "Needs re-authorization"}</span>
-                <Button size="sm">{c.status === "ok" ? "Manage" : "Reconnect"}</Button>
-              </div>
-            ))}
-          </Card>
-        )}
+        {sec === "Connections" && <AppsSettings />}
         {sec === "Sample data" && (
           <Card>
             <p className="text-sm text-ink-soft">Fills this firm with a sample practice: 10 clients, a review queue and run history. Handy for a demo or training; it replaces the firm's current records.</p>

@@ -1,0 +1,15 @@
+"""Writes ../lib/openbot-grants.json: for each app, the actions each Bot gets, taken from the tools its
+skills list in package/skills.yaml. Bots get only what their SOPs use; nothing else is granted."""
+import json, yaml
+skills = {s["slug"]: s for s in yaml.safe_load(open("package/skills.yaml"))["skills"]}
+agents = yaml.safe_load(open("package/agents.yaml"))["agents"]
+out = {}
+for a in agents:
+    for slug in a.get("skills", []):
+        for ref in skills[slug].get("tools", []):
+            server = ref.split("/")[0]
+            if not server.startswith("composio-"): continue
+            out.setdefault(server, {}).setdefault(a["id"], set()).add(ref)
+out = {app: {bot: sorted(refs) for bot, refs in sorted(bots.items())} for app, bots in sorted(out.items())}
+json.dump(out, open("../lib/openbot-grants.json", "w"), indent=2)
+for app, bots in out.items(): print(app, {b: len(r) for b, r in bots.items()})

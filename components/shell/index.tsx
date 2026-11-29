@@ -6,11 +6,12 @@ import type { ReactNode } from "react";
 import { Home, Workflow, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
 import { useAssistant } from "@/components/AssistantPanel";
 import { cn } from "@/lib/cn";
-import { connections } from "@/data/firm";
 import { useStore } from "@/lib/store";
 import { useSearch } from "@/components/SearchPalette";
 import FirmSwitcher from "@/components/FirmSwitcher";
 import { useActiveFirm } from "@/lib/firm";
+import { useApps } from "@/components/AppsSettings";
+import { useEffect } from "react";
 
 const nav = [
   { href: "/", icon: Home, label: "Review queue" },
@@ -71,22 +72,25 @@ export function BottomBar() {
   const pending = useStore((s) => s.queue.filter((q) => q.status === "pending").length);
   const waiting = useStore((s) => s.queue.filter((q) => q.status === "waiting").length);
   const firm = useActiveFirm();
+  const apps = useApps((s) => (s.firmId === firm.id ? s.data?.apps ?? [] : []));
+  const loadApps = useApps((s) => s.load);
+  useEffect(() => { if (firm.id) void loadApps(firm.id); }, [firm.id, loadApps]);
   return (
     <footer className="flex h-8 shrink-0 items-center gap-4 border-t border-paper-line bg-paper-card px-4 text-[11px] text-ink-soft">
       <span className="font-medium text-ink" title={firm.dataSource === "openbot" ? `OpenBot org ${firm.openbotOrgId}` : "Saved to your LedgerLoop account"}>
         {firm.name} · {firm.planName}{firm.dataSource === "openbot" ? " · OpenBot" : ""}
       </span>
       <span className="flex items-center gap-1.5">
-        <Bot size={13} className="text-brand" /> {running} agents live
+        <Bot size={13} className="text-brand" /> {running} workflows on
       </span>
       <span>{pending} awaiting approval</span>
       <span>{waiting} waiting on clients</span>
       <span className="ml-auto flex items-center gap-3">
-        {connections.map((c) => (
-          <span key={c.name} className="flex items-center gap-1">
-            {c.status === "ok" ? <CircleCheck size={12} className="text-brand" /> : <CircleAlert size={12} className="text-amber" />}
-            {c.name}
-          </span>
+        {apps.filter((a) => a.enabled).map((a) => (
+          <a key={a.key} href="/settings?section=Connections" className="flex items-center gap-1 hover:text-ink" title={a.connected ? `${a.name} connected` : `${a.name} not connected`}>
+            {a.connected ? <CircleCheck size={12} className="text-brand" /> : <CircleAlert size={12} className="text-amber" />}
+            {a.name}
+          </a>
         ))}
       </span>
     </footer>
