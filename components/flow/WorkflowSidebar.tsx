@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { SidebarHeader } from "@/components/shell";
-import { groups, workflows, type WorkflowStatus, type Workflow } from "@/data/workflows";
+import { type WorkflowStatus, type Workflow } from "@/data/workflows";
+import { useCategories, useWorkflows } from "@/lib/defs";
 import { useStore, type WfState } from "@/lib/store";
 import { cn } from "@/lib/cn";
 
@@ -15,12 +16,14 @@ export const liveStatus = (w: Workflow, st?: WfState): WorkflowStatus => (st?.en
 export default function WorkflowSidebar({ activeId }: { activeId?: string }) {
   const [q, setQ] = useState("");
   const wf = useStore((s) => s.wf);
+  const groups = useCategories();
+  const workflows = useWorkflows();
   const list = workflows.filter((w) => w.name.toLowerCase().includes(q.toLowerCase()) || w.code.includes(q));
   return (
     <>
       <SidebarHeader
         title="Workflows"
-        subtitle={`${workflows.length} agentic workflows · ${workflows.filter((w) => wf[w.id]?.enabled).length} live`}
+        subtitle={`${workflows.length} workflows · ${workflows.filter((w) => wf[w.id]?.enabled).length} live`}
       />
       <div className="p-3">
         <input

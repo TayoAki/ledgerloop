@@ -5,12 +5,18 @@ import type { Stage } from "@/data/firm";
 import type { Workflow } from "@/data/workflows";
 import type { FirmClient, QItem, SStep } from "@/lib/store";
 import type { Run } from "@/data/firm";
+import type { GenericRecord } from "@/lib/packs";
 
 export const FIRM_LEVEL = ["referral-partners", "content", "profitability", "compliance", "firm-books", "sops-hiring"];
 export const FIRM_SUBJECT = "firm";
 
-/** The client stages a workflow applies to, best fit first. Firm-level workflows have none. */
-export function fitStages(wf: Pick<Workflow, "id" | "group">): Stage[] {
+type WfLike = Pick<Workflow, "id" | "group"> & { appliesTo?: Workflow["appliesTo"] };
+export const isFirmLevel = (wf: WfLike) => wf.appliesTo ? wf.appliesTo.type === "firm" : FIRM_LEVEL.includes(wf.id);
+export const recordTypeOf = (wf: WfLike) => wf.appliesTo?.type ?? (FIRM_LEVEL.includes(wf.id) ? "firm" : "client");
+
+/** The stages a workflow picks records up at, best fit first. Firm-level workflows have none. */
+export function fitStages(wf: WfLike): Stage[] {
+  if (wf.appliesTo) return wf.appliesTo.stages as Stage[];
   if (FIRM_LEVEL.includes(wf.id)) return [];
   return wf.id === "onboarding" ? ["Onboarding", "Proposal"]
     : wf.id === "offboarding" ? ["Offboarding", "Active"]
@@ -21,13 +27,20 @@ export function fitStages(wf: Pick<Workflow, "id" | "group">): Stage[] {
     : ["Active", "Offboarding"];
 }
 
-export const worksOn = (wf: Pick<Workflow, "id" | "group">) =>
-  FIRM_LEVEL.includes(wf.id) ? "your firm" : wf.group === 1 ? "leads" : wf.group === 2 ? "prospects" : "clients";
+export const worksOn = (wf: WfLike, plural?: string) =>
+  isFirmLevel(wf) ? "your firm" : plural ? plural.toLowerCase() : wf.group === 1 ? "leads" : wf.group === 2 ? "prospects" : "clients";
 
-/** The clients a workflow is working on right now. */
-export function subjectsFor(wf: Pick<Workflow, "id" | "group">, clients: FirmClient[]) {
-  const fit = fitStages(wf);
-  return clients.filter((c) => fit.includes(c.stage)).sort((a, b) => fit.indexOf(a.stage) - fit.indexOf(b.stage));
+export interface Subject { id: string; name: string; stage: string; fields?: Record<string, string> }
+
+/** What a workflow is working on right now: clients, the firm, or records of the type it names. */
+export function subjectsFor(wf: WfLike, clients: FirmClient[], records: GenericRecord[] = []): Subject[] {
+  if (isFirmLevel(wf)) return [];
+  const fit = fitStages(wf) as string[];
+  const type = recordTypeOf(wf);
+  const pool: Subject[] = type === "client"
+    ? clients.map((c) => ({ id: c.id, name: c.name, stage: c.stage }))
+    : records.filter((r) => r.typeId === type).map((r) => ({ id: r.id, name: r.name, stage: r.stage, fields: r.fields }));
+  return pool.filter((c) => fit.includes(c.stage)).sort((a, b) => fit.indexOf(a.stage) - fit.indexOf(b.stage));
 }
 
 /** Board columns: a column per step after the trigger, then Done. Index -1 is "Not started". */
@@ -47,13 +60,13 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
  * says, else what's waiting on you, else (for the monthly close) the close checklist.
  */
 export function casesFor(args: {
-  wf: Pick<Workflow, "id" | "group">; steps: SStep[]; clients: FirmClient[]; queue: QItem[]; runs: Run[];
+  wf: WfLike; steps: SStep[]; clients: FirmClient[]; queue: QItem[]; runs: Run[]; records?: GenericRecord[];
   overrides: Record<string, { step: number; at: string; note?: string }> | undefined;
 }): Case[] {
   const { wf, steps, clients, queue, runs, overrides } = args;
   const work = steps.filter((s) => s.kind !== "trigger");
   const firstApproval = work.findIndex((s) => s.kind === "approval");
-  const subjects = FIRM_LEVEL.includes(wf.id) ? [{ id: FIRM_SUBJECT, name: "Your firm" }] : subjectsFor(wf, clients).map((c) => ({ id: c.id, name: c.name }));
+  const subjects = isFirmLevel(wf) ? [{ id: FIRM_SUBJECT, name: "Your firm" }] : subjectsFor(wf, clients, args.records ?? []).map((c) => ({ id: c.id, name: c.name }));
   return subjects.map(({ id, name }) => {
     const o = overrides?.[id];
     if (o) return { subjectId: id, name, step: o.step, source: "you", note: o.note };

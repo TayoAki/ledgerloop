@@ -10,16 +10,18 @@ import Modal from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import WorkflowSidebar, { statusLabel } from "./WorkflowSidebar";
 import { kindMeta } from "./meta";
-import { getWorkflow, autonomyLabel, type Autonomy, type StepKind } from "@/data/workflows";
+import { autonomyLabel, type Autonomy, type StepKind } from "@/data/workflows";
+import { useWorkflowDef } from "@/lib/defs";
 import { useStore } from "@/lib/store";
 import type { Stage } from "@/data/firm";
 import { cn } from "@/lib/cn";
 import { FIRM_LEVEL, fitStages } from "@/lib/workflowModel";
 import { useActiveFirm } from "@/lib/firm";
 import { useAssistant } from "@/components/AssistantPanel";
-import wfBots from "@/lib/openbot-workflows.json";
-import { runWithBot as startBotRun } from "@/lib/runWithBot";
+import { runWithBot as startBotRun, botFor } from "@/lib/runWithBot";
+import { subjectsFor, isFirmLevel } from "@/lib/workflowModel";
 import { BotToolsCard, ConnectorChips, missingConnectors, useConnectorStates } from "@/components/WorkflowTools";
+import CustomSkillCard from "@/components/CustomSkillCard";
 
 const STEP_TONE: Record<string, "brand" | "amber" | "rose" | "sky"> = { done: "brand", needs_approval: "amber", blocked: "rose", skipped: "sky" };
 const STEP_LABEL: Record<string, string> = { done: "Done", needs_approval: "Needs you", blocked: "Blocked", skipped: "Skipped" };
@@ -29,13 +31,14 @@ const TABS = ["Canvas", "Runs", "SOP", "Settings"] as const;
 const SOP_URL = "https://claude.ai/artifact/Sx5yCcmpiwcPir6q9mij8B";
 
 export default function WorkflowView({ id }: { id: string }) {
-  const wf = getWorkflow(id)!;
+  const wf = useWorkflowDef(id)!;
+  const records = useStore((s) => s.records);
   const st = useStore((s) => s.wf[id]);
   const runs = useStore((s) => s.runs);
   const clients = useStore((s) => s.clients);
   const { setEnabled, setAutonomy, updateStep, addStep, deleteStep, resetLayout, addRun, startRun, startAgentRun, savePlaybook, clearPlaybook } = useStore.getState();
   const firm = useActiveFirm();
-  const bot = (wfBots as Record<string, { skill: string; bot: string; botName: string }>)[id];
+  const bot = botFor(id);
   const [botReady, setBotReady] = useState(false);
   const [useBot, setUseBot] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -154,9 +157,9 @@ export default function WorkflowView({ id }: { id: string }) {
   );
 
   // Only offer clients at a stage where this workflow applies, best fit first.
-  const firmLevel = FIRM_LEVEL.includes(wf.id);
+  const firmLevel = isFirmLevel(wf);
   const fit: Stage[] = fitStages(wf);
-  const runnable = firmLevel ? [] : clients.filter((c) => fit.includes(c.stage)).sort((a, b) => fit.indexOf(a.stage) - fit.indexOf(b.stage));
+  const runnable = firmLevel ? [] : subjectsFor(wf, clients, records);
   const hasGate = st.steps.some((s) => s.kind === "approval");
 
   async function runWithBot() {
@@ -275,6 +278,7 @@ export default function WorkflowView({ id }: { id: string }) {
       {tab === "SOP" && (
         <div className="max-w-3xl space-y-4 p-6">
           <BotToolsCard wfId={id} />
+          <CustomSkillCard wfId={id} />
           <Card>
             <SectionTitle>SOP {wf.code}</SectionTitle>
             <dl className="grid grid-cols-[120px_1fr] gap-y-2 text-sm">

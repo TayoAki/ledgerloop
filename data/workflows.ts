@@ -8,8 +8,20 @@ export interface Step {
   detail: string;
 }
 
+/** Which records a workflow works on: a record type and the stages it picks them up at. "firm" = the firm itself. */
+export interface AppliesTo { type: string; stages: string[] }
+
+/** A skill written for a custom workflow; built-in workflows use the OpenBot package's skills. */
+export interface CustomSkill { title: string; instructions: string; tools: string[] }
+
 export interface Workflow {
   id: string;
+  /** Set on workflows a firm created; built-in pack workflows have none. */
+  custom?: boolean;
+  appliesTo?: AppliesTo;
+  skill?: CustomSkill;
+  /** The OpenBot Bot that runs a custom workflow. */
+  botId?: string;
   code: string;
   name: string;
   group: number;

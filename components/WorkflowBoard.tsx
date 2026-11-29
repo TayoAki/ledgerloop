@@ -10,7 +10,7 @@ import { Badge, Button, Card, Stat } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/lib/store";
 import { useActiveFirm } from "@/lib/firm";
-import { getWorkflow } from "@/data/workflows";
+import { useWorkflowDef, useRecordTypes } from "@/lib/defs";
 import { casesFor, columns, numbersFor, worksOn, FIRM_SUBJECT } from "@/lib/workflowModel";
 import { botFor, runWithBot } from "@/lib/runWithBot";
 import { ConnectorChips, missingConnectors, useConnectorStates } from "@/components/WorkflowTools";
@@ -45,7 +45,9 @@ function SpecialPanel({ wfId }: { wfId: string }) {
 }
 
 export default function WorkflowBoard({ wfId }: { wfId: string }) {
-  const wf = getWorkflow(wfId)!;
+  const wf = useWorkflowDef(wfId)!;
+  const records = useStore((s) => s.records);
+  const types = useRecordTypes();
   const st = useStore((s) => s.wf[wfId]);
   const clients = useStore((s) => s.clients);
   const queue = useStore((s) => s.queue);
@@ -64,7 +66,9 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
   }, [firm.id, bot]);
 
   const cols = useMemo(() => columns(st.steps), [st.steps]);
-  const cases = useMemo(() => casesFor({ wf, steps: st.steps, clients, queue, runs, overrides }), [wf, st.steps, clients, queue, runs, overrides]);
+  const cases = useMemo(() => casesFor({ wf, steps: st.steps, clients, queue, runs, overrides, records }), [wf, st.steps, clients, queue, runs, overrides, records]);
+  const typeDef = types.find((t) => t.id === (wf.appliesTo?.type ?? "client"));
+  const isClient = (wf.appliesTo?.type ?? "client") === "client";
   const n = numbersFor(cases, st.steps, queue, runs, wfId);
   const last = cols.length - 2; // index of the Done column
   const runningFor = (clientId: string) => runs.find((r) => r.workflowId === wfId && r.clientId === clientId && r.agent?.status === "running");
@@ -81,7 +85,7 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
     <div className="space-y-4 p-6">
       <Card className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="min-w-[220px] flex-1">
-          <div className="flex items-center gap-2 text-sm"><Sparkles size={15} className="text-brand" />{bot ? <span><b>{bot.botName}</b> runs it with its <code className="text-xs">{bot.skill}</code> skill</span> : "No Bot"}</div>
+          <div className="flex items-center gap-2 text-sm"><Sparkles size={15} className="text-brand" />{bot ? <span><b>{bot.botName}</b> runs it with {bot.custom ? <>the skill written for it, <i>{bot.skill}</i></> : <>its <code className="text-xs">{bot.skill}</code> skill</>}</span> : "No Bot"}</div>
           <p className="mt-1 text-xs text-ink-soft">Trigger: {wf.trigger} · You approve: {wf.approve}</p>
         </div>
         <ConnectorChips wfId={wfId} states={states} />
@@ -92,7 +96,7 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
       </Card>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={`${worksOn(wf)[0].toUpperCase()}${worksOn(wf).slice(1)} in this workflow`} value={String(n.total)} />
+        <Stat label={`${worksOn(wf, typeDef?.plural)[0].toUpperCase()}${worksOn(wf, typeDef?.plural).slice(1)} in this workflow`} value={String(n.total)} />
         <Stat label="In progress" value={String(n.started)} hint={`${n.atApproval} at an approval step`} />
         <Stat label="Waiting on you" value={String(n.waitingOnYou)} hint="In the review queue" />
         <Stat label="Done this cycle" value={String(n.done)} hint={n.lastRun ? `Last run ${n.lastRun.started}` : "No runs yet"} />
@@ -118,7 +122,7 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
                     return (
                       <div key={c.subjectId} data-case={c.subjectId} className="rounded-lg border border-paper-line bg-paper-card p-2.5 text-sm shadow-sm">
                         <div className="flex items-start gap-1">
-                          {c.subjectId === FIRM_SUBJECT ? <b className="flex-1">Your firm</b> : <Link href={`/clients/${c.subjectId}`} className="flex-1 font-medium hover:text-brand">{c.name}</Link>}
+                          {c.subjectId === FIRM_SUBJECT ? <b className="flex-1">Your firm</b> : isClient ? <Link href={`/clients/${c.subjectId}`} className="flex-1 font-medium hover:text-brand">{c.name}</Link> : <Link href={`/records/${wf.appliesTo?.type}`} className="flex-1 font-medium hover:text-brand">{c.name}</Link>}
                           {runningNow && <Loader2 size={13} className="mt-0.5 animate-spin text-brand" aria-label="Bot working" />}
                         </div>
                         {c.source !== "default" && <div className="mt-0.5 text-[11px] text-ink-faint">{SOURCE[c.source]}</div>}
@@ -142,7 +146,7 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
           })}
         </div>
       </div>
-      {cases.length === 0 && <Badge>No {worksOn(wf)} are at a stage this workflow applies to yet.</Badge>}
+      {cases.length === 0 && <Badge>No {worksOn(wf, typeDef?.plural)} are at {wf.appliesTo?.stages.length ? `“${wf.appliesTo.stages.join("”, “")}”` : "a stage this workflow applies to"} yet.{!isClient && typeDef ? <> <Link href={`/records/${typeDef.id}`} className="underline">Add {typeDef.plural.toLowerCase()}</Link></> : null}</Badge>}
     </div>
   );
 }

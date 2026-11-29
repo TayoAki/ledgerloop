@@ -9,7 +9,7 @@ import { create } from "zustand";
 import { Send, Sparkles, X, ShieldCheck, Loader2, AlertTriangle, RotateCcw } from "lucide-react";
 import { useActiveFirm } from "@/lib/firm";
 import { useStore } from "@/lib/store";
-import { getWorkflow } from "@/data/workflows";
+import { getWorkflowDef as getWorkflow } from "@/lib/defs";
 import { cn } from "@/lib/cn";
 
 export const useAssistant = create<{ open: boolean; focusBot: string | null; nonce: number; setOpen: (v: boolean) => void; toggle: () => void; openWith: (botId: string) => void }>((set) => ({

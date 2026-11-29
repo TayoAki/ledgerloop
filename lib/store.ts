@@ -5,7 +5,8 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { clients as seedClients, queue as seedQueue, runs as seedRuns, type Client, type QueueItem, type Run, type Stage } from "@/data/firm";
 import { firmStorageKey } from "@/lib/firm";
 import { remoteStorage, flush, loadResult } from "@/lib/remoteStorage";
-import { workflows as seedWorkflows, type Autonomy, type Step, type StepKind } from "@/data/workflows";
+import { type Autonomy, type Step, type StepKind, type Workflow } from "@/data/workflows";
+import { packFor, type Defs, type GenericRecord, type RecordType } from "@/lib/packs";
 
 export type QStatus = "pending" | "waiting" | "done";
 export interface QItem extends QueueItem {
@@ -56,8 +57,19 @@ const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toStri
 const progressFor = (c: Client) =>
   c.closeStatus === "Closed" ? 8 : c.closeStatus === "In progress" ? 5 : c.closeStatus === "Blocked" ? 1 : 0;
 
-function seedState(firmId = "", demo = false) {
-  const queue: QItem[] = !demo ? [] : [
+const wfStateFor = (w: Workflow): WfState => ({
+  enabled: w.status === "live",
+  autonomy: w.autonomy,
+  steps: w.steps.map((s, i) => ({ ...s, id: `${w.id}-s${i}` })),
+  positions: {},
+  extraEdges: [],
+});
+
+function seedState(firmId = "", demo = false, packId = "bookkeeping") {
+  const pack = packFor(packId);
+  const defs: Defs = pack.defs();
+  const bk = pack.id === "bookkeeping";
+  const queue: QItem[] = !demo || !bk ? [] : [
     ...seedQueue.map((q) => ({ ...q, status: "pending" as QStatus })),
     {
       id: "q9", kind: "Question list", workflowId: "monthly-close", clientId: "northside-coffee",
@@ -74,25 +86,18 @@ function seedState(firmId = "", demo = false) {
       facts: [{ label: "Requested", value: "Nov 23" }, { label: "Reminders", value: "2" }], status: "waiting", waitingSince: "Nov 23",
     },
   ];
-  const clients: FirmClient[] = (demo ? seedClients : []).map((c, i) => ({
+  const clients: FirmClient[] = (demo && bk ? seedClients : []).map((c, i) => ({
     ...c,
     closeSteps: CLOSE_STEPS.map((_, k) => k < progressFor(c)),
     closeDueBD: c.stage === "Active" ? (i % 2 === 0 ? 5 : 10) : 5,
   }));
   const wf: Record<string, WfState> = {};
-  for (const w of seedWorkflows) {
-    wf[w.id] = {
-      enabled: w.status === "live",
-      autonomy: w.autonomy,
-      steps: w.steps.map((s, i) => ({ ...s, id: `${w.id}-s${i}` })),
-      positions: {},
-      extraEdges: [],
-    };
-  }
-  const rules: StandingRule[] = !demo ? [] : [
+  for (const w of defs.workflows) wf[w.id] = wfStateFor(w);
+  const rules: StandingRule[] = !demo || !bk ? [] : [
     { id: "r-bloom-dep", clientId: "bloom-dental", description: "Monthly depreciation — dental equipment", entry: "Dr Depreciation / Cr Accumulated depreciation", amount: 1850, active: true, createdAt: "Oct 3" },
   ];
-  return { firmId, queue, clients, wf, runs: (demo ? [...seedRuns] : []) as Run[], rules, log: [] as LogEntry[], cases: {} as Record<string, Record<string, { step: number; at: string; note?: string }>> };
+  const records: GenericRecord[] = demo && pack.sampleRecords ? pack.sampleRecords() : [];
+  return { firmId, defs, records, queue, clients, wf, runs: (demo && bk ? [...seedRuns] : []) as Run[], rules, log: [] as LogEntry[], cases: {} as Record<string, Record<string, { step: number; at: string; note?: string }>> };
 }
 
 interface Store extends ReturnType<typeof seedState> {
@@ -127,6 +132,16 @@ interface Store extends ReturnType<typeof seedState> {
   startAgentRun: (wfId: string, clientId: string, agent: NonNullable<Run["agent"]>) => string;
   updateAgentRun: (runId: string, u: { status: NonNullable<Run["agent"]>["status"]; report?: Run["report"]; text?: string; reason?: string }) => void;
   savePlaybook: (wfId: string, runId: string) => void;
+  // definitions: what this firm's app is made of
+  addCategory: (name: string) => number;
+  renameCategory: (id: number, name: string) => void;
+  addRecordType: (t: Omit<RecordType, "id"> & { id?: string }) => string;
+  addRecord: (typeId: string, name: string, stage: string, fields?: Record<string, string>) => string;
+  moveRecord: (id: string, stage: string) => void;
+  deleteRecord: (id: string) => void;
+  addWorkflow: (w: Omit<Workflow, "id" | "code" | "status" | "autonomy" | "acceptRate" | "runs7d" | "connects"> & { connects?: string[] }) => string;
+  updateWorkflowDef: (id: string, patch: Partial<Workflow>) => void;
+  deleteWorkflow: (id: string) => void;
   /** Move one client (or the firm) to a step on a workflow's board. -1 = not started. */
   setCaseStep: (wfId: string, subjectId: string, step: number, note?: string) => void;
   clearCaseStep: (wfId: string, subjectId: string) => void;
@@ -249,7 +264,7 @@ export const useStore = create<Store>()(
       resetLayout: (wfId) => set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], positions: {}, extraEdges: [] } } })),
       addRun: (r) => set((s) => ({ runs: [{ ...r, id: uid("run"), started: now() }, ...s.runs] })),
       startRun: (wfId, clientId) => {
-        const w = seedWorkflows.find((x) => x.id === wfId);
+        const w = get().defs.workflows.find((x) => x.id === wfId);
         const found = get().clients.find((x) => x.id === clientId);
         if (!w || (clientId && !found)) return;
         const c = found ?? { name: "Your firm" };
@@ -281,7 +296,7 @@ export const useStore = create<Store>()(
         const r = get().runs.find((x) => x.id === runId);
         const agent = r?.agent;
         if (!r || !agent || agent.status === u.status && !u.report) return;
-        const w = seedWorkflows.find((x) => x.id === r.workflowId);
+        const w = get().defs.workflows.find((x) => x.id === r.workflowId);
         const c = get().clients.find((x) => x.id === r.clientId);
         const outcome: Run["outcome"] = u.status === "done" ? (w?.approve && get().wf[r.workflowId]?.steps.some((x) => x.kind === "approval") ? "Waiting" : "Auto") : u.status === "failed" ? "Failed" : u.status === "waiting" ? "Waiting" : "Running";
         const note = u.status === "done" ? (u.report?.summary || u.text?.slice(0, 240) || "Finished") : u.status === "failed" ? `${agent.botName} couldn't finish: ${(u.text || "no answer").slice(0, 200)}` : u.status === "waiting" ? `${agent.botName} is waiting for your approval${u.reason ? `: ${u.reason.slice(0, 160)}` : ""}` : r.note;
@@ -306,17 +321,51 @@ export const useStore = create<Store>()(
         const steps = r.report.steps.filter((x) => x.status === "done" || x.status === "needs_approval").map((x) => ({ step: x.step, did: x.did }));
         set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], playbook: { runId, savedAt: now(), steps } } } }));
       },
+      addCategory: (name) => {
+        const id = Math.max(0, ...get().defs.categories.map((c) => c.id)) + 1;
+        set((s) => ({ defs: { ...s.defs, categories: [...s.defs.categories, { id, name: name.trim() }] } }));
+        return id;
+      },
+      renameCategory: (id, name) => set((s) => ({ defs: { ...s.defs, categories: s.defs.categories.map((c) => (c.id === id ? { ...c, name: name.trim() } : c)) } })),
+      addRecordType: (t) => {
+        const base = (t.id ?? t.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "record";
+        let id = base; for (let n = 2; get().defs.recordTypes.some((x) => x.id === id) || id === "firm"; n++) id = `${base}-${n}`;
+        set((s) => ({ defs: { ...s.defs, recordTypes: [...s.defs.recordTypes, { id, name: t.name.trim(), plural: t.plural.trim() || `${t.name.trim()}s`, stages: t.stages.filter(Boolean), fields: t.fields ?? [] }] } }));
+        return id;
+      },
+      addRecord: (typeId, name, stage, fields = {}) => {
+        const id = uid("rec");
+        set((s) => ({ records: [...(s.records ?? []), { id, typeId, name: name.trim(), stage, fields, createdAt: now() }] }));
+        return id;
+      },
+      moveRecord: (id, stage) => set((s) => ({ records: (s.records ?? []).map((r) => (r.id === id ? { ...r, stage } : r)) })),
+      deleteRecord: (id) => set((s) => ({ records: (s.records ?? []).filter((r) => r.id !== id) })),
+      addWorkflow: (w) => {
+        const defs = get().defs;
+        const slug = w.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "workflow";
+        let id = `c-${slug}`; for (let n = 2; defs.workflows.some((x) => x.id === id); n++) id = `c-${slug}-${n}`;
+        const inGroup = defs.workflows.filter((x) => x.group === w.group).length;
+        const full: Workflow = { status: "draft", autonomy: "L1", acceptRate: null, runs7d: 0, connects: [], ...w, id, code: `${w.group}.${inGroup + 1}`, custom: true };
+        set((s) => ({ defs: { ...s.defs, workflows: [...s.defs.workflows, full] }, wf: { ...s.wf, [id]: wfStateFor(full) } }));
+        return id;
+      },
+      updateWorkflowDef: (id, patch) => set((s) => ({ defs: { ...s.defs, workflows: s.defs.workflows.map((w) => (w.id === id ? { ...w, ...patch, id } : w)) } })),
+      deleteWorkflow: (id) => set((s) => {
+        if (!s.defs.workflows.find((w) => w.id === id)?.custom) return {};
+        const wf = { ...s.wf }; delete wf[id];
+        return { defs: { ...s.defs, workflows: s.defs.workflows.filter((w) => w.id !== id) }, wf };
+      }),
       setCaseStep: (wfId, subjectId, step, note) => set((s) => ({ cases: { ...s.cases, [wfId]: { ...(s.cases?.[wfId] ?? {}), [subjectId]: { step, at: now(), ...(note ? { note } : {}) } } } })),
       clearCaseStep: (wfId, subjectId) => set((s) => { const w = { ...(s.cases?.[wfId] ?? {}) }; delete w[subjectId]; return { cases: { ...s.cases, [wfId]: w } }; }),
       clearPlaybook: (wfId) => set((s) => { const w = { ...s.wf[wfId] }; delete w.playbook; return { wf: { ...s.wf, [wfId]: w } }; }),
-      reset: () => set({ ...seedState(get().firmId, true) }),
+      reset: () => set({ ...seedState(get().firmId, true, get().defs?.pack) }),
     }),
     {
       name: "ledgerloop:none",
       version: 2,
       skipHydration: true,
       storage: createJSONStorage(() => remoteStorage),
-      partialize: (s) => ({ firmId: s.firmId, queue: s.queue, clients: s.clients, wf: s.wf, runs: s.runs, rules: s.rules, log: s.log, cases: s.cases }),
+      partialize: (s) => ({ firmId: s.firmId, defs: s.defs, records: s.records, queue: s.queue, clients: s.clients, wf: s.wf, runs: s.runs, rules: s.rules, log: s.log, cases: s.cases }),
       onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),
     },
   ),
@@ -329,7 +378,7 @@ export const pendingCount = (q: QItem[]) => q.filter((x) => x.status === "pendin
  * Open a firm: load its records from the server. A firm with nothing saved yet starts empty,
  * or with the sample practice if it was created with sample data.
  */
-export async function switchFirm(firmId: string, sampleData = false) {
+export async function switchFirm(firmId: string, sampleData = false, pack = "bookkeeping") {
   await flush();
   useStore.setState({ hydrated: false });
   // Point storage at the new firm before anything is saved, so one firm's records never land in another's.
@@ -338,8 +387,13 @@ export async function switchFirm(firmId: string, sampleData = false) {
   for (let attempt = 0; attempt < 6; attempt++) {
     await useStore.persist.rehydrate();
     const r = loadResult(key);
-    if (r === "data") break;
-    if (r === "empty") { useStore.setState({ ...seedState(firmId, sampleData) }); break; }
+    if (r === "data") {
+      // Records saved before definitions were per firm are a bookkeeping firm's: give them the pack.
+      const st = useStore.getState();
+      if (!st.defs?.workflows) useStore.setState({ defs: packFor("bookkeeping").defs(), records: st.records ?? [] });
+      break;
+    }
+    if (r === "empty") { useStore.setState({ ...seedState(firmId, sampleData, pack) }); break; }
     // The read failed: keep what is on screen, save nothing, and try again shortly.
     if (useStore.persist.getOptions().name !== key) return; // switched to another firm meanwhile
     await new Promise((res) => setTimeout(res, 500 * (attempt + 1)));

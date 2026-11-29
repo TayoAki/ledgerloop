@@ -22,14 +22,14 @@ export default function Providers({ user, firms, children }: { user: Me; firms: 
   useEffect(() => {
     if (!activeId) return;
     const f = useFirms.getState().firms.find((x) => x.id === activeId);
-    void switchFirm(activeId, Boolean(f?.sampleData));
+    void switchFirm(activeId, Boolean(f?.sampleData), f?.pack ?? "bookkeeping");
   }, [activeId]);
 
   useEffect(() => {
     // A refused save means the server's copy is the truth: reload it and say why.
     onRefused((firmId) => {
       if (firmId !== useFirms.getState().activeFirmId) return;
-      void switchFirm(firmId).then(() => useFirms.getState().refresh().catch(() => {}));
+      void switchFirm(firmId, false, useFirms.getState().firms.find((x) => x.id === firmId)?.pack ?? "bookkeeping").then(() => useFirms.getState().refresh().catch(() => {}));
     });
     let last = 0;
     const off = onSync((e) => {

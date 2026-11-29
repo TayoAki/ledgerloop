@@ -70,8 +70,8 @@ export function BotToolsCard({ wfId }: { wfId: string }) {
     <Card className="space-y-4">
       <div className="flex items-center gap-2"><Sparkles size={15} className="text-brand" /><SectionTitle>Who runs it, and with what</SectionTitle></div>
       <div className="text-sm">
-        <b>{skill.botName}</b> runs this with its <b>{skill.title}</b> skill <code className="text-xs text-ink-soft">({skill.slug})</code>.
-        <p className="mt-1 text-ink-soft">{skill.instructions}</p>
+        <b>{skill.botName}</b> runs this with {skill.custom ? <>the skill written for it, <b>{skill.title}</b></> : <>its <b>{skill.title}</b> skill <code className="text-xs text-ink-soft">({skill.slug})</code></>}.
+        {!skill.custom && <p className="mt-1 text-ink-soft">{skill.instructions}</p>}
       </div>
       <div className="space-y-3">
         {cs.map((c) => (

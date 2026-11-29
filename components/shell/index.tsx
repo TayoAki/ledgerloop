@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Home, Workflow, Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
+import { Home, Workflow, Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Layers, Boxes, Briefcase, ClipboardList, Plus, Database, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
 import { useAssistant } from "@/components/AssistantPanel";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
@@ -11,17 +11,17 @@ import { useSearch } from "@/components/SearchPalette";
 import FirmSwitcher from "@/components/FirmSwitcher";
 import { useActiveFirm } from "@/lib/firm";
 import { useApps } from "@/components/AppsSettings";
-import { groups, workflows } from "@/data/workflows";
+import { useCategories, useWorkflows, useDefs } from "@/lib/defs";
 import { useEffect } from "react";
 
-// The category links are generated from the workflow groups: add a group and it gets a place here.
-const GROUP_ICONS = [Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2];
-const categoryNav = groups.map((g, i) => ({ href: `/categories/${g.id}`, icon: GROUP_ICONS[i] ?? Workflow, label: `${g.id}. ${g.name}` }));
+// The category links are generated from the firm's categories: add one and it gets a place here.
+const GROUP_ICONS = [Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Layers, Boxes, Briefcase, ClipboardList];
 
 const nav = [
   { href: "/", icon: Home, label: "Review queue" },
   { href: "/workflows", icon: Workflow, label: "Workflows" },
   { href: "/clients", icon: Users, label: "Clients" },
+  { href: "/records", icon: Database, label: "Records" },
   { href: "/alerts", icon: Bell, label: "Alerts" },
   { href: "/docs", icon: FileText, label: "SOPs & docs" },
   { href: "/settings", icon: Settings, label: "Settings" },
@@ -31,7 +31,11 @@ export function LeftRail() {
   const path = usePathname();
   const pending = useStore((s) => s.queue.filter((q) => q.status === "pending").length);
   const alerts = useStore((s) => s.queue.filter((q) => q.status === "pending" && (q.urgency === "now" || q.kind === "Fraud flag")).length);
+  const groups = useCategories();
+  const workflows = useWorkflows();
+  const categoryNav = groups.map((g, i) => ({ href: `/categories/${g.id}`, icon: GROUP_ICONS[i % GROUP_ICONS.length] ?? Workflow, label: `${g.id}. ${g.name}` }));
   const queueAll = useStore((s) => s.queue);
+  const hasClients = useDefs().recordTypes.some((t) => t.id === "client");
   const pendingIn = (g: number) => queueAll.filter((q) => q.status === "pending" && workflows.find((w) => w.id === q.workflowId)?.group === g).length;
   const openSearch = useSearch((s) => s.setOpen);
   const assistantOpen = useAssistant((s) => s.open);
@@ -45,7 +49,7 @@ export function LeftRail() {
       <button type="button" title="Assistant (Ctrl/⌘ J)" aria-label="Assistant" onClick={toggleAssistant} className={cn("flex h-10 w-10 items-center justify-center rounded-lg", assistantOpen ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk")}>
         <Sparkles size={19} />
       </button>
-      {[nav[0], ...categoryNav.map((c) => ({ ...c, category: true })), ...nav.slice(1)].map(({ href, icon: Icon, label, ...rest }, i) => {
+      {[nav[0], ...categoryNav.map((c) => ({ ...c, category: true })), ...nav.slice(1).filter((n) => n.href !== "/clients" || hasClients)].map(({ href, icon: Icon, label, ...rest }, i) => {
         const isCategory = "category" in rest;
         const active = href === "/" ? path === "/" : path.startsWith(href);
         const count = href === "/" ? pending : href === "/alerts" ? alerts : isCategory ? pendingIn(Number(href.split("/").pop())) : 0;
@@ -70,6 +74,7 @@ export function LeftRail() {
           </Link>
         );
       })}
+      <Link href="/build" title="New workflow or category" aria-label="Build" className={cn("mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed", path.startsWith("/build") ? "border-brand text-brand" : "border-paper-line text-ink-soft hover:text-ink")}><Plus size={18} /></Link>
       <div className="mt-auto flex h-9 w-9 items-center justify-center rounded-full bg-paper-sunk text-xs font-semibold text-ink-soft" title="You">
         TT
       </div>

@@ -12,7 +12,7 @@ export async function firmSummary(m: Membership & { firm: Firm & { state: FirmSt
   return {
     id: f.id, name: f.name, slug: f.slug, role: m.role, plan: f.plan, planName: plan.name, status: f.status,
     trialEndsAt: f.trialEndsAt, currentPeriodEnd: f.currentPeriodEnd, cancelAtPeriodEnd: f.cancelAtPeriodEnd,
-    timezone: f.timezone, sampleData: f.sampleData, dataSource: f.dataSource, openbotOrgId: f.openbotOrgId, openbotPersonId: f.openbotPersonId,
+    timezone: f.timezone, sampleData: f.sampleData, pack: f.pack, dataSource: f.dataSource, openbotOrgId: f.openbotOrgId, openbotPersonId: f.openbotPersonId,
     canWrite: canWrite(f), hasBilling: Boolean(f.stripeCustomerId),
     usage: { clients: countClients(f.state?.data), clientLimit: plan.clients, seats: seatsUsed, seatLimit: plan.seats },
     createdAt: f.createdAt,

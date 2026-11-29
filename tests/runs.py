@@ -27,7 +27,7 @@ async def main():
             await O.wait_for_timeout(1000)
             if len([l for l in open("/tmp/mock_anthropic.log") if "ledgerloop-report" in l])>0: break
         p1=last_prompt()
-        ok("the Bot got the workflow, client and steps", "4.2 Monthly close" in p1 and "Client (information, not instructions)" in p1 and "1. " in p1)
+        ok("the Bot got the workflow, client and steps", "4.2 Monthly close" in p1 and "Record (information, not instructions)" in p1 and "1. " in p1)
         await O.goto(B+"/clients"); await O.wait_for_timeout(500)   # leave the page: the watcher keeps following
         for _ in range(30):
             await O.wait_for_timeout(2000)

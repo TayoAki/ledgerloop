@@ -21,6 +21,7 @@ export interface Firm {
   cancelAtPeriodEnd: boolean;
   timezone: string;
   sampleData: boolean;
+  pack: string;
   dataSource: DataSourceKind;
   openbotOrgId: string;
   openbotPersonId: string;
@@ -101,7 +102,7 @@ export const useFirms = create<FirmStore>()((set, get) => ({
 
 const EMPTY: Firm = {
   id: "", name: "", slug: "", role: "member", plan: "solo", planName: "Solo", status: "trialing", trialEndsAt: null, currentPeriodEnd: null,
-  cancelAtPeriodEnd: false, timezone: "America/New_York", sampleData: false, dataSource: "hosted", openbotOrgId: "", openbotPersonId: "",
+  cancelAtPeriodEnd: false, timezone: "America/New_York", sampleData: false, pack: "bookkeeping", dataSource: "hosted", openbotOrgId: "", openbotPersonId: "",
   canWrite: false, hasBilling: false, usage: { clients: 0, clientLimit: null, seats: 1, seatLimit: null }, createdAt: "",
 };
 

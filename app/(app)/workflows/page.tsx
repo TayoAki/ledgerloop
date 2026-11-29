@@ -7,7 +7,8 @@ import { Frame, PageHeader } from "@/components/shell";
 import { Badge, Card, SectionTitle, Tabs, Meter } from "@/components/ui";
 import WorkflowSidebar, { statusDot, statusLabel, liveStatus } from "@/components/flow/WorkflowSidebar";
 import { useStore } from "@/lib/store";
-import { groups, workflows, autonomyLabel } from "@/data/workflows";
+import { autonomyLabel } from "@/data/workflows";
+import { useCategories, useWorkflows, useDefs } from "@/lib/defs";
 import { cn } from "@/lib/cn";
 
 const TABS = ["Map", "Build plan", "Autonomy"] as const;
@@ -20,6 +21,12 @@ const phases = [
 ];
 
 export default function WorkflowsPage() {
+  const groups = useCategories();
+  const workflows = useWorkflows();
+  const defs = useDefs();
+  // Bookkeeping runs its sixth category underneath the rest; any other firm's categories sit side by side.
+  const band = defs.pack === "bookkeeping" ? groups.find((g) => g.id === 6) : undefined;
+  const flow = groups.filter((g) => g !== band);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Map");
   const wf = useStore((s) => s.wf);
   const live = workflows.filter((w) => wf[w.id]?.enabled).length;
@@ -59,27 +66,29 @@ export default function WorkflowsPage() {
 
   return (
     <Frame sidebar={<WorkflowSidebar />} right={right}
-      header={<><PageHeader title="Workflow map" subtitle="Clients move left to right; the firm runs underneath." /><Tabs tabs={TABS} value={tab} onChange={setTab} /></>}
+      header={<><PageHeader title="Workflow map" subtitle={band ? "Clients move left to right; the firm runs underneath." : "Every workflow, by category"} /><Tabs tabs={TABS} value={tab} onChange={setTab} /></>}
     >
       {tab === "Map" && (
         <div className="p-6">
-          <div className="grid grid-cols-5 gap-3">
-            {groups.slice(0, 5).map((g, gi) => (
+          <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(flow.length, 5))}, minmax(0, 1fr))` }}>
+            {flow.map((g, gi) => (
               <div key={g.id} className="relative">
                 <SectionTitle>{g.id}. {g.name}</SectionTitle>
                 <div className="space-y-2">
                   {workflows.filter((w) => w.group === g.id).map((w) => <WfCard key={w.id} id={w.id} />)}
                 </div>
-                {gi < 4 && <ArrowRight size={14} className="absolute -right-3 top-0.5 text-ink-faint" />}
+                {gi < Math.min(flow.length, 5) - 1 && <ArrowRight size={14} className="absolute -right-3 top-0.5 text-ink-faint" />}
               </div>
             ))}
           </div>
-          <div className="mt-6 rounded-xl border border-dashed border-paper-line bg-paper-sunk/50 p-4">
-            <SectionTitle>6. Running the firm · ongoing, behind everything</SectionTitle>
-            <div className="grid grid-cols-7 gap-2">
-              {workflows.filter((w) => w.group === 6).map((w) => <WfCard key={w.id} id={w.id} />)}
+          {band && (
+            <div className="mt-6 rounded-xl border border-dashed border-paper-line bg-paper-sunk/50 p-4">
+              <SectionTitle>{band.id}. {band.name} · ongoing, behind everything</SectionTitle>
+              <div className="grid grid-cols-7 gap-2">
+                {workflows.filter((w) => w.group === band.id).map((w) => <WfCard key={w.id} id={w.id} />)}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
       {tab === "Build plan" && (
@@ -138,7 +147,7 @@ export default function WorkflowsPage() {
 }
 
 function WfCard({ id }: { id: string }) {
-  const w = workflows.find((x) => x.id === id)!;
+  const w = useWorkflows().find((x) => x.id === id)!;
   const st = useStore((s) => s.wf[id]);
   return (
     <Link

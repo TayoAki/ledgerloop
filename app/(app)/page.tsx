@@ -8,11 +8,11 @@ import { Frame, SidebarHeader, PageHeader } from "@/components/shell";
 import { Badge, Button, Card, SectionTitle, Tabs, Empty, Stat } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useStore, type QItem } from "@/lib/store";
-import { getWorkflow, groups, workflows } from "@/data/workflows";
+import { getWorkflowDef as getWorkflow, useCategories, getDefs } from "@/lib/defs";
 import { cn, money } from "@/lib/cn";
 
 const TABS = ["Review queue", "Agent activity", "Deadlines"] as const;
-const groupOf = (wfId: string) => workflows.find((w) => w.id === wfId)?.group ?? 0;
+const groupOf = (wfId: string) => getDefs().workflows.find((w) => w.id === wfId)?.group ?? 0;
 
 type Filter = "all" | "now" | "today" | "soon" | "waiting" | `g${number}`;
 const urgencyTone = { now: "rose", today: "amber", soon: "neutral" } as const;
@@ -27,6 +27,7 @@ export default function Page() {
 }
 
 function HomePage() {
+  const groups = useCategories();
   const queue = useStore((s) => s.queue);
   const clients = useStore((s) => s.clients);
   const runs = useStore((s) => s.runs);

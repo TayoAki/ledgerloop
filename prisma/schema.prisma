@@ -80,6 +80,8 @@ model Firm {
   stripeSubscriptionId String?      @unique
   timezone             String       @default("America/New_York")
   sampleData           Boolean      @default(false)
+  /// The template pack the firm started from: bookkeeping, property or blank.
+  pack                 String       @default("bookkeeping")
   dataSource           String       @default("hosted")
   openbotOrgId         String       @default("")
   openbotPersonId      String       @default("")

@@ -8,7 +8,7 @@ import { Badge, Button, Card, SectionTitle, Tabs, Stat, Meter, Empty } from "@/c
 import { useToast } from "@/components/ui/Toast";
 import ClientSidebar from "@/components/ClientSidebar";
 import { useStore, CLOSE_STEPS } from "@/lib/store";
-import { getWorkflow, workflows } from "@/data/workflows";
+import { useWorkflows, getWorkflowDef as getWorkflow } from "@/lib/defs";
 import { casesFor, fitStages } from "@/lib/workflowModel";
 import { stages, type Stage } from "@/data/firm";
 import { money, cn } from "@/lib/cn";
@@ -33,6 +33,7 @@ export default function ClientView({ id }: { id: string }) {
   const rules = useStore((s) => s.rules);
   const { toggleCloseStep, setCloseDue, moveClient, startRun } = useStore.getState();
   const toast = useToast((s) => s.show);
+  const workflows = useWorkflows();
   const allWf = useStore((s) => s.wf);
   const allQueue = useStore((s) => s.queue);
   const allRuns = useStore((s) => s.runs);
@@ -52,7 +53,7 @@ export default function ClientView({ id }: { id: string }) {
   const clientRules = rules.filter((r) => r.clientId === c.id && r.active);
   const isActive = c.stage === "Active" || c.stage === "Offboarding";
   // Generated: every workflow that applies to this client's stage, and the step the client is at.
-  const myWorkflows = workflows.filter((w) => fitStages(w).includes(c.stage)).map((w) => {
+  const myWorkflows = workflows.filter((w) => (w.appliesTo?.type ?? "client") === "client" && (fitStages(w) as string[]).includes(c.stage)).map((w) => {
     const steps = allWf[w.id]?.steps ?? [];
     const work = steps.filter((x) => x.kind !== "trigger");
     const cs = casesFor({ wf: w, steps, clients: allClients, queue: allQueue, runs: allRuns, overrides: allCases?.[w.id] }).find((x) => x.subjectId === c.id);

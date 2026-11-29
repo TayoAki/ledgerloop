@@ -14,15 +14,30 @@ const SERVERS: Record<string, { key: ConnectorKey; name: string }> = {
 const READS = /(^|_)(GET|QUERY|FETCH|LIST|READ|SEARCH|VENDOR_BALANCE)|search|read_|get_|list_|fetch/i;
 const pretty = (n: string) => n.replace(/^(GMAIL|QUICKBOOKS)_/, "").replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
 
+// Set by the client so a workflow id can be resolved to a firm's own definition.
+let customLookup: ((id: string) => WfRef | undefined) | null = null;
+export const setCustomLookup = (f: (id: string) => WfRef | undefined) => { customLookup = f; };
+
 export type SkillInfo = { title: string; summary: string; instructions: string; tools: string[] };
-export const skillFor = (wfId: string): (SkillInfo & { slug: string; bot: string; botName: string }) | null => {
-  const m = (wfBots as Record<string, { skill: string; bot: string; botName: string }>)[wfId];
+type WfRef = string | { id: string; skill?: { title: string; instructions: string; tools: string[] }; botId?: string };
+export const BOT_NAMES: Record<string, string> = { "lead-desk": "Lead Desk", "sales-desk": "Sales Desk", "onboarding-desk": "Onboarding Desk", "close-desk": "Close Desk", "year-end-desk": "Year-End Desk", "firm-ops": "Firm Ops", checker: "Checker" };
+
+/** The skill and Bot behind a workflow: a built-in pack skill, or the one written for the workflow. */
+export const skillFor = (wf: WfRef): (SkillInfo & { slug: string; bot: string; botName: string; custom: boolean }) | null => {
+  if (typeof wf === "string") { const found = customLookup?.(wf); if (found && typeof found !== "string") wf = found; }
+  const id = typeof wf === "string" ? wf : wf.id;
+  const m = (wfBots as Record<string, { skill: string; bot: string; botName: string }>)[id];
   const s = m && (skills as Record<string, SkillInfo>)[m.skill];
-  return s ? { ...s, slug: m.skill, bot: m.bot, botName: m.botName } : null;
+  if (s) return { ...s, slug: m.skill, bot: m.bot, botName: m.botName, custom: false };
+  if (typeof wf !== "string" && wf.skill) {
+    const bot = wf.botId ?? "firm-ops";
+    return { title: wf.skill.title, summary: "", instructions: wf.skill.instructions, tools: wf.skill.tools, slug: "written for this workflow", bot, botName: BOT_NAMES[bot] ?? bot, custom: true };
+  }
+  return null;
 };
 
-export function connectorsFor(wfId: string): Connector[] {
-  const s = skillFor(wfId);
+export function connectorsFor(wf: WfRef): Connector[] {
+  const s = skillFor(typeof wf === "string" ? (customLookup?.(wf) ?? wf) : wf);
   if (!s) return [];
   const out = new Map<ConnectorKey, Connector>();
   for (const ref of s.tools) {

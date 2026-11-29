@@ -3,7 +3,7 @@ import { HttpError, problem, requireUser } from "@/lib/server/access";
 import { createFirm } from "@/lib/server/createFirm";
 import { firmsForUser } from "@/lib/server/firms";
 
-const Body = z.object({ name: z.string(), sampleData: z.boolean().optional(), timezone: z.string().max(60).optional() });
+const Body = z.object({ name: z.string(), sampleData: z.boolean().optional(), timezone: z.string().max(60).optional(), pack: z.string().max(40).optional() });
 
 export async function POST(req: Request) {
   try {

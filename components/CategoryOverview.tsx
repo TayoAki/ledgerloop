@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Play, CircleAlert } from "lucide-react";
 import { Badge, Card, SectionTitle, Stat, Meter } from "@/components/ui";
 import { useStore, type FirmClient } from "@/lib/store";
-import { groups, workflows } from "@/data/workflows";
+import { useCategories, useWorkflows } from "@/lib/defs";
 import { skillFor } from "@/lib/connectors";
 import { ConnectorChips, missingConnectors, useConnectorStates } from "@/components/WorkflowTools";
 import { money } from "@/lib/cn";
@@ -40,6 +40,8 @@ export default function CategoryOverview({ group, onOpenWorkflow }: { group: num
   const states = useConnectorStates();
   const pending = queue.filter((q) => q.status === "pending");
   const by = (st: string[]) => clients.filter((c) => st.includes(c.stage));
+  const groups = useCategories();
+  const workflows = useWorkflows();
   const groupWfs = workflows.filter((w) => w.group === group);
 
   const body = useMemo(() => {
@@ -154,7 +156,7 @@ export default function CategoryOverview({ group, onOpenWorkflow }: { group: num
               ? <button type="button" onClick={() => onOpenWorkflow(w.id)} className="text-left font-medium hover:text-brand"><span className="text-ink-faint">{w.code}</span> {w.name}</button>
               : <Link href={`/workflows/${w.id}`} className="font-medium hover:text-brand"><span className="text-ink-faint">{w.code}</span> {w.name}</Link> },
             { h: "Status", v: (w) => <Badge tone={wf[w.id]?.enabled ? "brand" : "neutral"}>{wf[w.id]?.enabled ? "On" : "Off"}</Badge> },
-            { h: "Bot · skill", v: (w) => { const s = skillFor(w.id); return s ? <span className="text-xs"><b>{s.botName}</b><span className="block text-ink-faint">{s.slug}</span></span> : "—"; } },
+            { h: "Bot · skill", v: (w) => { const s = skillFor(w); return s ? <span className="text-xs"><b>{s.botName}</b><span className="block text-ink-faint">{s.slug}</span></span> : "—"; } },
             { h: "Apps it uses", v: (w) => <ConnectorChips wfId={w.id} states={states} /> },
             { h: "Last run", v: (w) => { const r = lastRun(w.id); return r ? <span className="text-xs">{r.outcome}<span className="block text-ink-faint">{r.started}</span></span> : <span className="text-xs text-ink-faint">Never</span>; } },
             { h: "", className: "text-right", v: (w) => <Link href={`/workflows/${w.id}?run=1`} className="inline-flex items-center gap-1 rounded-md border border-paper-line px-2 py-1 text-xs hover:bg-paper-sunk"><Play size={12} /> Run</Link> },

@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { auth, signIn, googleEnabled } from "@/auth";
 import AuthCard, { inputCls, primaryCls, secondaryCls } from "@/components/AuthCard";
 import { PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { PACKS } from "@/lib/packs";
 
 export const dynamic = "force-dynamic";
 
-const onboardingUrl = (firm: string, sample: boolean, plan: string) =>
-  `/onboarding?firm=${encodeURIComponent(firm)}${sample ? "&sample=1" : ""}${plan ? `&plan=${plan}` : ""}`;
+const onboardingUrl = (firm: string, sample: boolean, plan: string, pack = "bookkeeping") =>
+  `/onboarding?firm=${encodeURIComponent(firm)}${sample ? "&sample=1" : ""}${plan ? `&plan=${plan}` : ""}${pack !== "bookkeeping" ? `&pack=${encodeURIComponent(pack)}` : ""}`;
 
 export default async function SignupPage(props: { searchParams: Promise<{ plan?: string }> }) {
   const searchParams = await props.searchParams;
@@ -16,7 +17,7 @@ export default async function SignupPage(props: { searchParams: Promise<{ plan?:
   async function start(form: FormData) {
     "use server";
     const firm = String(form.get("firm") ?? "").trim().slice(0, 80);
-    const to = onboardingUrl(firm, form.get("sample") === "on", String(form.get("plan") ?? ""));
+    const to = onboardingUrl(firm, form.get("sample") === "on", String(form.get("plan") ?? ""), String(form.get("pack") ?? "bookkeeping"));
     await signIn("email", { email: String(form.get("email") ?? "").trim().toLowerCase(), redirectTo: to });
   }
   async function google(form: FormData) {
@@ -33,7 +34,15 @@ export default async function SignupPage(props: { searchParams: Promise<{ plan?:
         <input type="hidden" name="plan" value={plan} />
         <label className="block text-sm">Firm name<input name="firm" required minLength={2} maxLength={80} aria-label="Firm name" className={inputCls} placeholder="e.g. Hale Bookkeeping" /></label>
         <label className="block text-sm">Work email<input name="email" type="email" required autoComplete="email" aria-label="Work email" className={inputCls} /></label>
-        <label className="flex items-center gap-2 text-sm text-ink-soft"><input type="checkbox" name="sample" aria-label="Start with a sample practice" /> Start with a sample practice to explore</label>
+        <fieldset className="space-y-1.5 text-sm"><legend className="mb-1">What kind of business?</legend>
+          {Object.values(PACKS).map((p, i) => (
+            <label key={p.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-paper-line p-2.5 has-[:checked]:border-brand has-[:checked]:bg-brand-soft/40">
+              <input type="radio" name="pack" value={p.id} defaultChecked={i === 0} aria-label={p.name} className="mt-0.5" />
+              <span><b>{p.name}</b><span className="block text-xs text-ink-soft">{p.blurb}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        <label className="flex items-center gap-2 text-sm text-ink-soft"><input type="checkbox" name="sample" aria-label="Start with a sample practice" /> Start with sample data to explore</label>
         <button type="submit" className={primaryCls}>Create my firm</button>
       </form>
       {googleEnabled && (

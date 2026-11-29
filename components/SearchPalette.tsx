@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { create } from "zustand";
 import { Search, Workflow, Users, Inbox, FileText } from "lucide-react";
-import { workflows } from "@/data/workflows";
+import { useWorkflows } from "@/lib/defs";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/cn";
 
 export const useSearch = create<{ open: boolean; setOpen: (v: boolean) => void }>((set) => ({ open: false, setOpen: (open) => set({ open }) }));
 
 export default function SearchPalette() {
+  const workflows = useWorkflows();
   const { open, setOpen } = useSearch();
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
