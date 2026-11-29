@@ -39,3 +39,10 @@ pol = {"mode": "dry-run", "deny": deny, "allow": allow, "labels": labels}
 json.dump(pol, open("firm-config/boundaries.json", "w"), indent=2)
 json.dump({r[3]: r[0] for r in rules}, open("firm-config/.rule-ids.json", "w"), indent=2)
 print(len(deny), "deny rules,", len(allow), "allow; mode", pol["mode"])
+
+# Keep the copy baked into the OpenBot image in step.
+import re
+df = open("Dockerfile").read()
+line = "ENV AGENT_COMPUTER_POLICY=" + json.dumps(json.dumps(pol, separators=(",", ":")))
+df = re.sub(r"^ENV AGENT_COMPUTER_POLICY=.*$", lambda m: line, df, flags=re.M)
+open("Dockerfile", "w").write(df)
