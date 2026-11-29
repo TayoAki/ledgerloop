@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useActiveFirm } from "@/lib/firm";
 
 export type AppStatus = { key: string; name: string; blurb: string; enabled: boolean; connected: boolean; connectedAt: string | null; bots: string[]; error: string | null };
-type Resp = { apps: AppStatus[]; canManage: boolean };
+type Resp = { apps: AppStatus[]; canManage: boolean; connected?: boolean };
 
 /** Shared so the bottom bar shows the same live status. */
 export const useApps = create<{ firmId: string; data: Resp | null; state: "idle" | "loading" | "off" | "ok"; load: (firmId: string, force?: boolean) => Promise<void> }>((set, get) => ({
@@ -21,7 +21,8 @@ export const useApps = create<{ firmId: string; data: Resp | null; state: "idle"
     try {
       const r = await fetch(`/api/assistant/${encodeURIComponent(firmId)}/apps`, { cache: "no-store" });
       if (!r.ok) { set({ data: null, state: "off" }); return; }
-      set({ data: await r.json(), state: "ok" });
+      const body: Resp = await r.json();
+      set(body.connected === false ? { data: null, state: "off" } : { data: body, state: "ok" });
     } catch { set({ data: null, state: "off" }); }
   },
 }));

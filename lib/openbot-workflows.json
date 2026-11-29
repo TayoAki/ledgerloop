@@ -1,0 +1,127 @@
+{
+  "1099": {
+    "skill": "w9-1099-and-w2",
+    "bot": "year-end-desk",
+    "botName": "Year-End Desk"
+  },
+  "thumbtack-lead": {
+    "skill": "thumbtack-lead-response",
+    "bot": "lead-desk",
+    "botName": "Lead Desk"
+  },
+  "referral-partners": {
+    "skill": "referral-partners",
+    "bot": "lead-desk",
+    "botName": "Lead Desk"
+  },
+  "reviews-gbp": {
+    "skill": "reviews-and-profile",
+    "bot": "lead-desk",
+    "botName": "Lead Desk"
+  },
+  "content": {
+    "skill": "content-and-visibility",
+    "bot": "lead-desk",
+    "botName": "Lead Desk"
+  },
+  "intake": {
+    "skill": "async-intake",
+    "bot": "sales-desk",
+    "botName": "Sales Desk"
+  },
+  "proposal": {
+    "skill": "proposal-and-engagement",
+    "bot": "sales-desk",
+    "botName": "Sales Desk"
+  },
+  "diagnostic": {
+    "skill": "cleanup-diagnostic",
+    "bot": "sales-desk",
+    "botName": "Sales Desk"
+  },
+  "onboarding": {
+    "skill": "onboarding",
+    "bot": "onboarding-desk",
+    "botName": "Onboarding Desk"
+  },
+  "cleanup": {
+    "skill": "cleanup-catch-up",
+    "bot": "onboarding-desk",
+    "botName": "Onboarding Desk"
+  },
+  "weekly-recon": {
+    "skill": "weekly-reconciliation",
+    "bot": "close-desk",
+    "botName": "Close Desk"
+  },
+  "monthly-close": {
+    "skill": "monthly-close",
+    "bot": "close-desk",
+    "botName": "Close Desk"
+  },
+  "video-review": {
+    "skill": "monthly-video-review",
+    "bot": "close-desk",
+    "botName": "Close Desk"
+  },
+  "add-ons": {
+    "skill": "add-on-services",
+    "bot": "close-desk",
+    "botName": "Close Desk"
+  },
+  "year-end": {
+    "skill": "year-end-and-cpa-handoff",
+    "bot": "year-end-desk",
+    "botName": "Year-End Desk"
+  },
+  "quarterly": {
+    "skill": "quarterly-reminders",
+    "bot": "year-end-desk",
+    "botName": "Year-End Desk"
+  },
+  "price-review": {
+    "skill": "annual-price-review",
+    "bot": "year-end-desk",
+    "botName": "Year-End Desk"
+  },
+  "prior-year": {
+    "skill": "prior-year-errors",
+    "bot": "year-end-desk",
+    "botName": "Year-End Desk"
+  },
+  "inbox": {
+    "skill": "inbox-and-scope",
+    "bot": "firm-ops",
+    "botName": "Firm Ops"
+  },
+  "billing": {
+    "skill": "billing-and-collections",
+    "bot": "firm-ops",
+    "botName": "Firm Ops"
+  },
+  "profitability": {
+    "skill": "profitability",
+    "bot": "firm-ops",
+    "botName": "Firm Ops"
+  },
+  "offboarding": {
+    "skill": "offboarding",
+    "bot": "firm-ops",
+    "botName": "Firm Ops"
+  },
+  "compliance": {
+    "skill": "compliance-and-security",
+    "bot": "firm-ops",
+    "botName": "Firm Ops"
+  },
+  "firm-books": {
+    "skill": "firm-books",
+    "bot": "firm-ops",
+    "botName": "Firm Ops"
+  },
+  "sops-hiring": {
+    "skill": "sops-and-training",
+    "bot": "firm-ops",
+    "botName": "Firm Ops"
+  }
+}

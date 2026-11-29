@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Play, Pause, Star, Link2, Lock, Trash2, FlaskConical, RotateCcw, Check, X } from "lucide-react";
+import { Play, Pause, Star, Link2, Lock, Trash2, FlaskConical, RotateCcw, Check, X, Sparkles, BookmarkCheck, MessageSquare, Loader2 } from "lucide-react";
 import { Frame, PageHeader } from "@/components/shell";
 import { Badge, Button, Card, SectionTitle, Tabs, Meter } from "@/components/ui";
 import Modal from "@/components/ui/Modal";
@@ -14,6 +14,12 @@ import { getWorkflow, autonomyLabel, type Autonomy, type StepKind } from "@/data
 import { useStore } from "@/lib/store";
 import type { Stage } from "@/data/firm";
 import { cn } from "@/lib/cn";
+import { useActiveFirm } from "@/lib/firm";
+import { useAssistant } from "@/components/AssistantPanel";
+import wfBots from "@/lib/openbot-workflows.json";
+
+const STEP_TONE: Record<string, "brand" | "amber" | "rose" | "sky"> = { done: "brand", needs_approval: "amber", blocked: "rose", skipped: "sky" };
+const STEP_LABEL: Record<string, string> = { done: "Done", needs_approval: "Needs you", blocked: "Blocked", skipped: "Skipped" };
 
 const FlowCanvas = dynamic(() => import("./FlowCanvas"), { ssr: false });
 const TABS = ["Canvas", "Runs", "SOP", "Settings"] as const;
@@ -24,7 +30,17 @@ export default function WorkflowView({ id }: { id: string }) {
   const st = useStore((s) => s.wf[id]);
   const runs = useStore((s) => s.runs);
   const clients = useStore((s) => s.clients);
-  const { setEnabled, setAutonomy, updateStep, addStep, deleteStep, resetLayout, addRun, startRun } = useStore.getState();
+  const { setEnabled, setAutonomy, updateStep, addStep, deleteStep, resetLayout, addRun, startRun, startAgentRun, savePlaybook, clearPlaybook } = useStore.getState();
+  const firm = useActiveFirm();
+  const bot = (wfBots as Record<string, { skill: string; bot: string; botName: string }>)[id];
+  const [botReady, setBotReady] = useState(false);
+  const [useBot, setUseBot] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const [openRun, setOpenRun] = useState<string | null>(null);
+  useEffect(() => {
+    if (!firm.id || !bot) return;
+    fetch(`/api/assistant/${encodeURIComponent(firm.id)}`).then((r) => r.json()).then((s) => setBotReady(!!s.reachable && (s.bots ?? []).some((b: { id: string }) => b.id === bot.bot))).catch(() => setBotReady(false));
+  }, [firm.id, bot]);
   const toast = useToast((s) => s.show);
 
   const [tab, setTab] = useState<(typeof TABS)[number]>("Canvas");
@@ -142,6 +158,34 @@ export default function WorkflowView({ id }: { id: string }) {
   const runnable = firmLevel ? [] : clients.filter((c) => fit.includes(c.stage)).sort((a, b) => fit.indexOf(a.stage) - fit.indexOf(b.stage));
   const hasGate = st.steps.some((s) => s.kind === "approval");
 
+  async function runWithBot() {
+    const clientId = runClient === "firm" ? "" : runClient;
+    const c = clients.find((x) => x.id === clientId);
+    setStarting(true);
+    try {
+      const res = await fetch(`/api/assistant/${encodeURIComponent(firm.id)}/runs`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workflowId: id,
+          client: c ? `${c.name}, owner ${c.owner}, ${c.niche}, stage ${c.stage}, fee $${c.fee}/month${c.email ? `, email ${c.email}` : ""}.` : undefined,
+          steps: st.steps.map((x) => ({ label: x.label, kind: x.kind, detail: x.detail })),
+          playbook: st.playbook?.steps,
+        }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.title ?? "Couldn't start the run");
+      const runId = startAgentRun(id, clientId, { botId: body.botId, botName: body.botName, conversationId: body.conversationId, messageId: body.messageId, status: "running" });
+      setRunOpen(false); setTab("Runs"); setOpenRun(runId);
+      toast(`${body.botName} is running it · you can leave this page`);
+    } catch (e) { toast((e as Error).message); }
+    finally { setStarting(false); }
+  }
+
+  function openConversation(botId: string, conversationId: string) {
+    try { localStorage.setItem(`ledgerloop:assistant:${firm.id}:${botId}`, conversationId); } catch { /* ignore */ }
+    useAssistant.getState().openWith(botId);
+  }
+
   return (
     <Frame
       sidebar={<WorkflowSidebar activeId={wf.id} />}
@@ -197,15 +241,43 @@ export default function WorkflowView({ id }: { id: string }) {
           {wfRuns.length === 0 ? (
             <Card className="text-sm text-ink-soft">No runs yet. Use <b>Test run</b> to try it on sample data, or <b>Run now</b> for a client.</Card>
           ) : (
-            <Card className="divide-y divide-paper-line p-0">
+            <Card className="divide-y divide-paper-line overflow-hidden p-0">
               {wfRuns.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium">{r.clientId ? clients.find((c) => c.id === r.clientId)?.name : r.note.startsWith("Test run") ? "Sample data" : "Your firm"}</div>
-                    <div className="text-xs text-ink-soft">{r.note}</div>
-                  </div>
-                  <Badge tone={r.outcome === "Waiting" ? "amber" : r.outcome === "Edited" ? "sky" : r.outcome === "Rejected" ? "rose" : "brand"}>{r.outcome}</Badge>
-                  <span className="w-28 text-right text-xs text-ink-faint">{r.started}</span>
+                <div key={r.id}>
+                  <button type="button" onClick={() => setOpenRun(openRun === r.id ? null : r.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-paper-sunk/50">
+                    {r.agent ? (r.agent.status === "running" ? <Loader2 size={15} className="shrink-0 animate-spin text-brand" /> : <Sparkles size={15} className="shrink-0 text-brand" />) : <span className="w-[15px]" />}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium">{r.clientId ? clients.find((c) => c.id === r.clientId)?.name : r.note.startsWith("Test run") ? "Sample data" : "Your firm"}{r.agent && <span className="font-normal text-ink-soft"> · {r.agent.botName}</span>}</div>
+                      <div className="truncate text-xs text-ink-soft">{r.note}</div>
+                    </div>
+                    {st.playbook?.runId === r.id && <Badge tone="brand">Saved method</Badge>}
+                    <Badge tone={r.outcome === "Waiting" ? "amber" : r.outcome === "Edited" ? "sky" : r.outcome === "Rejected" || r.outcome === "Failed" ? "rose" : "brand"}>{r.outcome}</Badge>
+                    <span className="w-28 text-right text-xs text-ink-faint">{r.started}</span>
+                  </button>
+                  {openRun === r.id && r.agent && (
+                    <div className="space-y-3 border-t border-paper-line bg-paper px-4 py-3">
+                      {r.agent.status === "running" && <p className="flex items-center gap-2 text-sm text-ink-soft"><Loader2 size={14} className="animate-spin" /> {r.agent.botName} is working through the steps. Its report appears here when it finishes.</p>}
+                      {r.report ? (
+                        <>
+                          <p className="text-sm">{r.report.summary}</p>
+                          <ol className="space-y-2">
+                            {r.report.steps.map((x, i) => (
+                              <li key={i} className="rounded-lg border border-paper-line bg-paper-card p-2.5 text-sm">
+                                <div className="flex items-center gap-2"><span className="text-xs text-ink-faint">{i + 1}</span><b className="flex-1">{x.step}</b><Badge tone={STEP_TONE[x.status] ?? "sky"}>{STEP_LABEL[x.status] ?? x.status}</Badge></div>
+                                <p className="mt-1 text-ink-soft">{x.did}</p>
+                                {x.tools?.length ? <p className="mt-1 text-[11px] text-ink-faint">Used: {x.tools.join(", ")}</p> : null}
+                              </li>
+                            ))}
+                          </ol>
+                          {r.report.followups?.length ? <div className="text-sm"><b>For you:</b><ul className="list-disc pl-5 text-ink-soft">{r.report.followups.map((f, i) => <li key={i}>{f}</li>)}</ul></div> : null}
+                        </>
+                      ) : r.agent.status !== "running" && <p className="text-sm text-ink-soft">{r.note}</p>}
+                      <div className="flex flex-wrap gap-2">
+                        {r.report && st.playbook?.runId !== r.id && <Button size="sm" variant="primary" onClick={() => { savePlaybook(id, r.id); toast("Saved · later runs follow this method"); }}><BookmarkCheck size={13} /> Save as the way to do it</Button>}
+                        <Button size="sm" onClick={() => openConversation(r.agent!.botId, r.agent!.conversationId)}><MessageSquare size={13} /> Open the conversation</Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </Card>
@@ -225,6 +297,18 @@ export default function WorkflowView({ id }: { id: string }) {
               {st.steps.map((s) => <li key={s.id}><b>{s.label}.</b> <span className="text-ink-soft">{s.detail}</span></li>)}
             </ol>
           </Card>
+          {bot && (
+            <Card>
+              <div className="flex items-center gap-2"><Sparkles size={15} className="text-brand" /><SectionTitle>How {bot.botName} does it</SectionTitle></div>
+              {st.playbook ? (
+                <>
+                  <p className="mb-2 text-xs text-ink-soft">Saved from a run on {st.playbook.savedAt}. Every run with {bot.botName} follows this, and says when something has changed.</p>
+                  <ol className="list-decimal space-y-1.5 pl-5 text-sm">{st.playbook.steps.map((x, i) => <li key={i}><b>{x.step}.</b> <span className="text-ink-soft">{x.did}</span></li>)}</ol>
+                  <Button size="sm" variant="ghost" className="mt-3" onClick={() => { clearPlaybook(id); toast("Saved method cleared"); }}>Clear the saved method</Button>
+                </>
+              ) : <p className="text-sm text-ink-soft">Run it with {bot.botName}, then on the Runs tab choose <b>Save as the way to do it</b> on a run that went well. Later runs repeat that method.</p>}
+            </Card>
+          )}
           <a href={SOP_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-brand"><Link2 size={14} /> Open the full SOPs doc</a>
         </div>
       )}
@@ -273,6 +357,12 @@ export default function WorkflowView({ id }: { id: string }) {
               {runnable.length === 0 && <p className="text-xs text-rose">No clients are at a stage this workflow applies to ({fit.join(", ")}).</p>}
             </>
           )}
+          {botReady && bot && (
+            <label className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand-soft/50 p-3 text-sm">
+              <input type="checkbox" aria-label="Run with the Bot" checked={useBot} onChange={(e) => setUseBot(e.target.checked)} className="mt-0.5" />
+              <span><b>Run with {bot.botName}</b> on OpenBot, using its {bot.skill} skill{st.playbook ? " and the saved way of doing it" : ""}. It reports back here what it did, step by step.</span>
+            </label>
+          )}
           <p className="text-xs text-ink-soft">
             {hasGate
               ? "The agent runs every step up to the first approval gate, then puts the result in your review queue. Nothing is sent without your approval."
@@ -281,7 +371,7 @@ export default function WorkflowView({ id }: { id: string }) {
         </div>
         <div className="flex justify-end gap-2 border-t border-paper-line px-4 py-3">
           <Button onClick={() => setRunOpen(false)}>Cancel</Button>
-          <Button variant="primary" disabled={!runClient} onClick={() => { startRun(id, runClient === "firm" ? "" : runClient); setRunOpen(false); toast(hasGate ? "Run started · result added to your review queue" : "Run completed automatically"); }}>
+          <Button variant="primary" disabled={!runClient || starting} onClick={() => (botReady && useBot ? void runWithBot() : (startRun(id, runClient === "firm" ? "" : runClient), setRunOpen(false), toast(hasGate ? "Run started · result added to your review queue" : "Run completed automatically")))}>
             <Play size={13} /> Start run
           </Button>
         </div>

@@ -27,7 +27,10 @@ export interface FirmClient extends Client {
 }
 
 export interface SStep extends Step { id: string }
+export interface PlaybookStep { step: string; did: string }
 export interface WfState {
+  /** The way a Bot did this workflow on a run you saved; later runs follow it. */
+  playbook?: { runId: string; savedAt: string; steps: PlaybookStep[] };
   enabled: boolean;
   autonomy: Autonomy;
   steps: SStep[];
@@ -121,6 +124,10 @@ interface Store extends ReturnType<typeof seedState> {
   resetLayout: (wfId: string) => void;
   addRun: (r: Omit<Run, "id" | "started">) => void;
   startRun: (wfId: string, clientId: string) => void;
+  startAgentRun: (wfId: string, clientId: string, agent: NonNullable<Run["agent"]>) => string;
+  updateAgentRun: (runId: string, u: { status: NonNullable<Run["agent"]>["status"]; report?: Run["report"]; text?: string; reason?: string }) => void;
+  savePlaybook: (wfId: string, runId: string) => void;
+  clearPlaybook: (wfId: string) => void;
   reset: () => void;
 }
 
@@ -262,6 +269,39 @@ export const useStore = create<Store>()(
           }, ...s.queue],
         }));
       },
+      startAgentRun: (wfId, clientId, agent) => {
+        const id = uid("run");
+        set((s) => ({ runs: [{ id, workflowId: wfId, clientId, started: now(), outcome: "Running", note: `${agent.botName} is working on it`, agent }, ...s.runs] }));
+        return id;
+      },
+      updateAgentRun: (runId, u) => {
+        const r = get().runs.find((x) => x.id === runId);
+        const agent = r?.agent;
+        if (!r || !agent || agent.status === u.status && !u.report) return;
+        const w = seedWorkflows.find((x) => x.id === r.workflowId);
+        const c = get().clients.find((x) => x.id === r.clientId);
+        const outcome: Run["outcome"] = u.status === "done" ? (w?.approve && get().wf[r.workflowId]?.steps.some((x) => x.kind === "approval") ? "Waiting" : "Auto") : u.status === "failed" ? "Failed" : u.status === "waiting" ? "Waiting" : "Running";
+        const note = u.status === "done" ? (u.report?.summary || u.text?.slice(0, 240) || "Finished") : u.status === "failed" ? `${agent.botName} couldn't finish: ${(u.text || "no answer").slice(0, 200)}` : u.status === "waiting" ? `${agent.botName} is waiting for your approval${u.reason ? `: ${u.reason.slice(0, 160)}` : ""}` : r.note;
+        set((s) => ({
+          runs: s.runs.map((x) => (x.id === runId ? { ...x, outcome, note, report: u.report ?? x.report, agent: { ...agent, status: u.status } } : x)),
+          // A finished run with something to approve lands in the review queue, as manual runs do.
+          queue: u.status === "done" && outcome === "Waiting" && w ? [{
+            id: uid("q"), kind: r.workflowId === "monthly-close" ? "Close sign-off" : "Run result", workflowId: r.workflowId, clientId: r.clientId,
+            title: `${w.name} — ${c?.name ?? "Your firm"}`, summary: `${agent.botName} ran it · ${u.report?.steps.length ?? 0} steps reported`,
+            due: "Just now", urgency: "today", confidence: 0.9,
+            draft: [u.report?.summary ?? u.text ?? "", ...(u.report?.followups?.length ? ["", "For you:", ...u.report.followups.map((f) => `• ${f}`)] : [])].join("\n").trim(),
+            facts: [{ label: "Bot", value: agent.botName }, { label: "Steps done", value: String(u.report?.steps.filter((x) => x.status === "done").length ?? 0) }],
+            status: "pending",
+          }, ...s.queue] : s.queue,
+        }));
+      },
+      savePlaybook: (wfId, runId) => {
+        const r = get().runs.find((x) => x.id === runId);
+        if (!r?.report) return;
+        const steps = r.report.steps.filter((x) => x.status === "done" || x.status === "needs_approval").map((x) => ({ step: x.step, did: x.did }));
+        set((s) => ({ wf: { ...s.wf, [wfId]: { ...s.wf[wfId], playbook: { runId, savedAt: now(), steps } } } }));
+      },
+      clearPlaybook: (wfId) => set((s) => { const w = { ...s.wf[wfId] }; delete w.playbook; return { wf: { ...s.wf, [wfId]: w } }; }),
       reset: () => set({ ...seedState(get().firmId, true) }),
     }),
     {

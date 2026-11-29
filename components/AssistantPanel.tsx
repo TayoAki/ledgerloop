@@ -12,8 +12,10 @@ import { useStore } from "@/lib/store";
 import { getWorkflow } from "@/data/workflows";
 import { cn } from "@/lib/cn";
 
-export const useAssistant = create<{ open: boolean; setOpen: (v: boolean) => void; toggle: () => void }>((set) => ({
-  open: false, setOpen: (open) => set({ open }), toggle: () => set((s) => ({ open: !s.open })),
+export const useAssistant = create<{ open: boolean; focusBot: string | null; nonce: number; setOpen: (v: boolean) => void; toggle: () => void; openWith: (botId: string) => void }>((set) => ({
+  open: false, focusBot: null, nonce: 0, setOpen: (open) => set({ open }), toggle: () => set((s) => ({ open: !s.open })),
+  /** Open the panel on one Bot's saved conversation (for example a workflow run). */
+  openWith: (botId) => set((s) => ({ open: true, focusBot: botId, nonce: s.nonce + 1 })),
 }));
 
 type Bot = { id: string; name: string; title: string; role: string };
@@ -56,7 +58,7 @@ function useScreenContext(): string {
 }
 
 export default function AssistantPanel() {
-  const { open, setOpen, toggle } = useAssistant();
+  const { open, setOpen, toggle, focusBot, nonce } = useAssistant();
   const firm = useActiveFirm();
   const screen = useScreenContext();
   const [status, setStatus] = useState<Status | null>(null);
@@ -88,6 +90,8 @@ export default function AssistantPanel() {
   }, [open, firm.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = !!status?.connected && !!status.reachable;
+  const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => { if (focusBot) { setBotId(focusBot); setReloadKey((k) => k + 1); } }, [focusBot, nonce]);
 
   const loadMessages = useCallback(async (id: string) => {
     const r = await call<{ messages: Msg[]; working: boolean }>(`${base}/conversations/${id}/messages`);
@@ -101,7 +105,7 @@ export default function AssistantPanel() {
     const saved = read(key(firm.id, botId));
     setCid(saved); setMessages([]); setProblem(null); setWaiting(false);
     if (saved) loadMessages(saved).catch(() => { write(key(firm.id, botId), null); setCid(null); });
-  }, [ready, firm.id, botId, loadMessages]);
+  }, [ready, firm.id, botId, loadMessages, reloadKey]);
 
   const loadApprovals = useCallback(() => {
     if (!ready) return;

@@ -113,8 +113,12 @@ export interface Run {
   workflowId: string;
   clientId: string;
   started: string;
-  outcome: "Approved" | "Edited" | "Rejected" | "Waiting" | "Auto";
+  outcome: "Approved" | "Edited" | "Rejected" | "Waiting" | "Auto" | "Running" | "Failed";
   note: string;
+  /** Set when an OpenBot Bot carried out the run. */
+  agent?: { botId: string; botName: string; conversationId: string; messageId: string; status: "running" | "waiting" | "done" | "failed" };
+  /** What the Bot reported it did, step by step. */
+  report?: { summary: string; steps: { step: string; status: string; did: string; tools?: string[] }[]; followups?: string[] };
 }
 
 export const runs: Run[] = [

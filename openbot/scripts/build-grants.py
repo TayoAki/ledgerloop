@@ -13,3 +13,10 @@ for a in agents:
 out = {app: {bot: sorted(refs) for bot, refs in sorted(bots.items())} for app, bots in sorted(out.items())}
 json.dump(out, open("../lib/openbot-grants.json", "w"), indent=2)
 for app, bots in out.items(): print(app, {b: len(r) for b, r in bots.items()})
+
+# Which Bot runs each cockpit workflow, and with which skill.
+wf_skill = json.load(open("firm-config/workflow-skills.json"))
+owner = {s: a["id"] for a in agents for s in a.get("skills", [])}
+wf = {w: {"skill": s, "bot": owner[s], "botName": next(a["name"] for a in agents if a["id"] == owner[s])} for w, s in wf_skill.items()}
+json.dump(wf, open("../lib/openbot-workflows.json", "w"), indent=2)
+print(len(wf), "workflows mapped to Bots")

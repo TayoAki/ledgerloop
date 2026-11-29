@@ -1,7 +1,6 @@
 // Which apps the firm's Bots can work in, and whether the firm's account is connected to each.
-import { problem } from "@/lib/server/access";
-import { assistantTarget } from "@/lib/server/assistantRoute";
-import { ob } from "@/lib/server/openbot";
+import { problem, requireMember } from "@/lib/server/access";
+import { ob, openbotFor } from "@/lib/server/openbot";
 import { APPS, grantsFor, type AppKey } from "@/lib/server/apps";
 import { HttpError } from "@/lib/server/access";
 
@@ -12,7 +11,10 @@ type Conn = { appId: string; connectedAt: string; revoked: boolean; scope: strin
 export async function GET(_: Request, props: { params: Promise<{ firmId: string }> }) {
   try {
     const { firmId } = await props.params;
-    const { t, membership } = await assistantTarget(firmId);
+    const { firm, membership } = await requireMember(firmId);
+    const t = openbotFor(firm);
+    // Not connected is an ordinary answer, not an error: the screens just show nothing to connect.
+    if (!t) return Response.json({ connected: false, apps: [], canManage: membership.role !== "member" });
     const apps = await Promise.all((Object.keys(APPS) as AppKey[]).map(async (key) => {
       const a = APPS[key];
       let app: App | null = null, conn: Conn | null = null;

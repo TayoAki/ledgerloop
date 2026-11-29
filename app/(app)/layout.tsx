@@ -7,6 +7,7 @@ import Providers from "@/components/Providers";
 import SearchPalette from "@/components/SearchPalette";
 import TrialBanner from "@/components/TrialBanner";
 import AssistantPanel from "@/components/AssistantPanel";
+import RunWatcher from "@/components/RunWatcher";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
       <SearchPalette />
       <AssistantPanel />
+      <RunWatcher />
     </Providers>
   );
 }
