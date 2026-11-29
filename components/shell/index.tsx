@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Home, Workflow, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
+import { Home, LayoutDashboard, Workflow, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
 import { useAssistant } from "@/components/AssistantPanel";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
@@ -15,6 +15,7 @@ import { useEffect } from "react";
 
 const nav = [
   { href: "/", icon: Home, label: "Review queue" },
+  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/workflows", icon: Workflow, label: "Workflows" },
   { href: "/clients", icon: Users, label: "Clients" },
   { href: "/alerts", icon: Bell, label: "Alerts" },

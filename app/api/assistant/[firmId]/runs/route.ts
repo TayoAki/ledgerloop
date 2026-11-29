@@ -14,6 +14,7 @@ const Body = z.object({
   client: z.string().max(1500).optional(),
   steps: z.array(Step).min(1).max(30),
   playbook: z.array(z.object({ step: z.string().max(160), did: z.string().max(600) })).max(30).optional(),
+  missing: z.array(z.string().max(40)).max(10).optional(),
 });
 
 export async function POST(req: Request, props: { params: Promise<{ firmId: string }> }) {
@@ -33,6 +34,7 @@ export async function POST(req: Request, props: { params: Promise<{ firmId: stri
       "Steps:",
       ...b.data.steps.map((s, i) => `${i + 1}. ${s.label} (${s.kind})${s.detail ? ` — ${s.detail}` : ""}`),
       ...(b.data.playbook?.length ? ["", "Last time this was done well, like this. Repeat it unless something has changed, and say what changed:", ...b.data.playbook.map((p, i) => `${i + 1}. ${p.step}: ${p.did}`)] : []),
+      ...(b.data.missing?.length ? ["", `Not connected for this firm right now: ${b.data.missing.join(", ")}. Don't try to use them; mark the steps that need them blocked and say which app to connect.`] : []),
       "",
       "Do every step you can with your tools. At an approval step, prepare the work and stop: do not send, post, file or pay. If a tool or app you need isn't connected, mark that step blocked and say what's missing.",
       REPORT_INSTRUCTIONS,

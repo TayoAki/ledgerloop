@@ -17,6 +17,7 @@ import { cn } from "@/lib/cn";
 import { useActiveFirm } from "@/lib/firm";
 import { useAssistant } from "@/components/AssistantPanel";
 import wfBots from "@/lib/openbot-workflows.json";
+import { BotToolsCard, ConnectorChips, missingConnectors, useConnectorStates } from "@/components/WorkflowTools";
 
 const STEP_TONE: Record<string, "brand" | "amber" | "rose" | "sky"> = { done: "brand", needs_approval: "amber", blocked: "rose", skipped: "sky" };
 const STEP_LABEL: Record<string, string> = { done: "Done", needs_approval: "Needs you", blocked: "Blocked", skipped: "Skipped" };
@@ -37,6 +38,12 @@ export default function WorkflowView({ id }: { id: string }) {
   const [useBot, setUseBot] = useState(true);
   const [starting, setStarting] = useState(false);
   const [openRun, setOpenRun] = useState<string | null>(null);
+  const connStates = useConnectorStates();
+  // /workflows/<id>?run=1 (from the dashboard) opens Run now straight away.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("run") === "1") { setRunClient(firmLevel ? "firm" : runnable[0]?.id ?? ""); setRunOpen(true); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const missing = missingConnectors(id, connStates);
   useEffect(() => {
     if (!firm.id || !bot) return;
     fetch(`/api/assistant/${encodeURIComponent(firm.id)}`).then((r) => r.json()).then((s) => setBotReady(!!s.reachable && (s.bots ?? []).some((b: { id: string }) => b.id === bot.bot))).catch(() => setBotReady(false));
@@ -133,7 +140,7 @@ export default function WorkflowView({ id }: { id: string }) {
       <div><SectionTitle>Trigger</SectionTitle><p className="text-sm">{wf.trigger}</p></div>
       <div><SectionTitle>You approve</SectionTitle><p className="text-sm">{wf.approve}</p></div>
       <div><SectionTitle>Guardrail</SectionTitle><p className="rounded-lg border border-rose/20 bg-rose-soft p-2.5 text-sm text-rose">{wf.guardrail}</p></div>
-      <div><SectionTitle>Connections</SectionTitle><div className="flex flex-wrap gap-1.5">{wf.connects.map((c) => <Badge key={c}>{c}</Badge>)}</div></div>
+      <div><SectionTitle>Apps its Bot uses</SectionTitle><ConnectorChips wfId={id} states={connStates} />{bot && <p className="mt-1.5 text-xs text-ink-soft">{bot.botName} · {bot.skill}</p>}</div>
       <div>
         <SectionTitle>Draft acceptance</SectionTitle>
         {wf.acceptRate === null ? <p className="text-xs text-ink-faint">No runs yet.</p> : (
@@ -170,6 +177,7 @@ export default function WorkflowView({ id }: { id: string }) {
           client: c ? `${c.name}, owner ${c.owner}, ${c.niche}, stage ${c.stage}, fee $${c.fee}/month${c.email ? `, email ${c.email}` : ""}.` : undefined,
           steps: st.steps.map((x) => ({ label: x.label, kind: x.kind, detail: x.detail })),
           playbook: st.playbook?.steps,
+          missing: missing.map((m) => m.name),
         }),
       });
       const body = await res.json();
@@ -286,6 +294,7 @@ export default function WorkflowView({ id }: { id: string }) {
       )}
       {tab === "SOP" && (
         <div className="max-w-3xl space-y-4 p-6">
+          <BotToolsCard wfId={id} />
           <Card>
             <SectionTitle>SOP {wf.code}</SectionTitle>
             <dl className="grid grid-cols-[120px_1fr] gap-y-2 text-sm">
@@ -360,7 +369,10 @@ export default function WorkflowView({ id }: { id: string }) {
           {botReady && bot && (
             <label className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand-soft/50 p-3 text-sm">
               <input type="checkbox" aria-label="Run with the Bot" checked={useBot} onChange={(e) => setUseBot(e.target.checked)} className="mt-0.5" />
-              <span><b>Run with {bot.botName}</b> on OpenBot, using its {bot.skill} skill{st.playbook ? " and the saved way of doing it" : ""}. It reports back here what it did, step by step.</span>
+              <span><b>Run with {bot.botName}</b> on OpenBot, using its {bot.skill} skill{st.playbook ? " and the saved way of doing it" : ""}. It reports back here what it did, step by step.
+                <span className="mt-1.5 block"><ConnectorChips wfId={id} states={connStates} /></span>
+                {missing.length > 0 && <span className="mt-1 block text-xs text-amber-800">Not ready: {missing.map((m) => m.name).join(", ")}. The Bot will mark the steps that need {missing.length === 1 ? "it" : "them"} as blocked.</span>}
+              </span>
             </label>
           )}
           <p className="text-xs text-ink-soft">

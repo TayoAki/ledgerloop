@@ -20,3 +20,8 @@ owner = {s: a["id"] for a in agents for s in a.get("skills", [])}
 wf = {w: {"skill": s, "bot": owner[s], "botName": next(a["name"] for a in agents if a["id"] == owner[s])} for w, s in wf_skill.items()}
 json.dump(wf, open("../lib/openbot-workflows.json", "w"), indent=2)
 print(len(wf), "workflows mapped to Bots")
+
+# Each skill's SOP and tools, so a workflow page can show what its Bot follows and uses.
+json.dump({slug: {"title": s["title"], "summary": s["summary"], "instructions": s["instructions"], "tools": s.get("tools", [])} for slug, s in skills.items()},
+          open("../lib/openbot-skills.json", "w"), indent=1)
+print(len(skills), "skills exported")
