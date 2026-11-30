@@ -31,11 +31,14 @@
     "stripe": "^23.2.0",
     "tailwindcss": "3.4",
     "typescript": "^5.9.3",
+    "ws": "^8.23.1",
     "zod": "^4.6.7",
-    "zustand": "^4.5.7"
+    "zustand": "^4.5.7",
+    "@types/ws": "^8.18.2"
   },
   "private": true,
   "engines": {
     "node": ">=20"
-  }
+  },
+  "devDependencies": {}
 }

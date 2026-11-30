@@ -1,4 +1,5 @@
 "use client";
+import BrowserView from "@/components/BrowserView";
 
 // The firm's AI assistant: a chat with the firm's OpenBot Bots, opened from the left rail or with
 // Ctrl/⌘ J. It can send along what's on screen (the client or workflow you're looking at) as
@@ -12,10 +13,13 @@ import { useStore } from "@/lib/store";
 import { getWorkflowDef as getWorkflow, useDefs, assistantNameFor } from "@/lib/defs";
 import { cn } from "@/lib/cn";
 
-export const useAssistant = create<{ open: boolean; focusBot: string | null; nonce: number; draft: string; setOpen: (v: boolean) => void; toggle: () => void; openWith: (botId: string) => void; ask: (text: string) => void }>((set) => ({
+export const useAssistant = create<{ open: boolean; focusBot: string | null; nonce: number; draft: string; watch: boolean; openWatching: () => void; setOpen: (v: boolean) => void; toggle: () => void; openWith: (botId: string) => void; ask: (text: string) => void }>((set) => ({
   open: false, focusBot: null, nonce: 0, draft: "", setOpen: (open) => set({ open }), toggle: () => set((s) => ({ open: !s.open })),
   /** Open the panel with a question typed in, ready to send (from search). */
   ask: (text) => set({ open: true, draft: text }),
+  watch: false,
+  /** Open the panel with the browser view showing (from a running card's Watch link). */
+  openWatching: () => set((s) => ({ open: true, watch: true, nonce: s.nonce + 1 })),
   /** Open the panel on one Bot's saved conversation (for example a workflow run). */
   openWith: (botId) => set((s) => ({ open: true, focusBot: botId, nonce: s.nonce + 1 })),
 }));
@@ -74,6 +78,7 @@ export default function AssistantPanel() {
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [text, setText] = useState("");
   const draft = useAssistant((s) => s.draft);
+  const watch = useAssistant((s) => s.watch);
   useEffect(() => { if (draft) { setText(draft); useAssistant.setState({ draft: "" }); } }, [draft]);
   const [withScreen, setWithScreen] = useState(true);
   const [waiting, setWaiting] = useState(false);
@@ -101,9 +106,14 @@ export default function AssistantPanel() {
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => { if (focusBot) { setBotId(focusBot); setReloadKey((k) => k + 1); } }, [focusBot, nonce]);
 
+  // What you just sent stays on screen until OpenBot has stored it.
+  const pendingRef = useRef<Msg | null>(null);
   const loadMessages = useCallback(async (id: string) => {
-    const r = await call<{ messages: Msg[]; working: boolean }>(`${base}/conversations/${id}/messages`);
-    setMessages(r.messages);
+    const r = await call<{ messages: Msg[]; working: boolean; quietFor: number | null }>(`${base}/conversations/${id}/messages`);
+    const p = pendingRef.current;
+    const stored = !p || r.messages.some((m) => m.role === "person" && (m.id === p.id || m.text.trim() === p.text.trim()));
+    if (stored) pendingRef.current = null;
+    setMessages(stored ? r.messages : [...r.messages, p!]);
     return r;
   }, [base]);
 
@@ -127,17 +137,33 @@ export default function AssistantPanel() {
   const follow = useCallback(async (id: string, sentId: string) => {
     setWaiting(true); setProblem(null);
     const started = Date.now();
-    let idle = 0;
+    let idle = 0, same = 0, lastText = "";
     while (Date.now() - started < 180_000) {
       await new Promise((r) => setTimeout(r, 1200));
       let r;
       try { r = await loadMessages(id); } catch (e) { setProblem((e as Error).message); break; }
-      const i = r.messages.findIndex((m) => m.role === "person" && m.id === sentId);
-      const reply = i >= 0 ? r.messages.slice(i + 1).find((m) => m.role === "bot") : undefined;
-      if (reply && ["completed", "failed"].includes(reply.status)) { if (reply.status === "failed") setProblem("The Bot couldn't finish that answer."); break; }
+      // OpenBot's reply to a send carries its own id, not the person message's: match ours, else the latest.
+      let i = r.messages.findIndex((m) => m.role === "person" && m.id === sentId);
+      if (i < 0) i = r.messages.map((m) => m.role).lastIndexOf("person");
+      // The latest bot message counts: a real model first calls tools, and each call is a bot
+      // message with no words. Done means a reply with words and no work left in progress.
+      const replies = i >= 0 ? r.messages.slice(i + 1).filter((m) => m.role === "bot") : [];
+      const reply = replies.at(-1);
+      if (reply?.status === "failed") { setProblem("The Bot couldn't finish that answer."); break; }
       if (reply?.status === "waiting") { loadApprovals(); break; }
+      // Done when OpenBot says the turn is over. A real model writes notes between tool calls, so a
+      // reply with words isn't the end; once one has settled, the spinner goes and we keep following quietly.
+      // Done when the latest reply has words and nothing new has come for 8 s (a note between tool
+      // calls is followed by more within seconds). We keep following quietly for a while after.
+      if (reply?.status === "completed" && reply.text?.trim()) {
+        const quiet = r.quietFor ?? 0;
+        if (quiet >= 8 && !r.working) setWaiting(false);
+        if (quiet >= 45) break;
+        same = reply.text === lastText ? same + 1 : 0; lastText = reply.text;
+      }
       idle = r.working || reply ? 0 : idle + 1;
-      if (idle >= 4 && Date.now() - started > 6000) { setProblem("The Bot didn't answer. Its AI model may not be set up yet; check the model key on the OpenBot server."); break; }
+      // About a minute and a half with no reply and nothing in progress: say so, rather than wait forever.
+      if (idle >= 75) { setProblem("The Bot didn't answer. Its AI model may not be set up yet; check the model key on the OpenBot server."); break; }
     }
     setWaiting(false);
     loadApprovals();
@@ -155,11 +181,13 @@ export default function AssistantPanel() {
         write(key(firm.id, botId), id); setCid(id);
       }
       const mid = crypto.randomUUID();
-      setMessages((m) => [...m, { id: mid, role: "person", botId: null, text: body, status: "completed", createdAt: new Date().toISOString() }]);
-      const sent = await call<{ id: string }>(`${base}/conversations/${id}/messages`, {
+      const mine: Msg = { id: mid, role: "person", botId: null, text: body, status: "completed", createdAt: new Date().toISOString() };
+      pendingRef.current = mine;
+      setMessages((m) => [...m, mine]);
+      await call<{ id: string }>(`${base}/conversations/${id}/messages`, {
         method: "POST", body: JSON.stringify({ id: mid, text: body, botId, context: withScreen ? screen : undefined }),
       });
-      void follow(id, sent.id ?? mid);
+      void follow(id, mid); // the id we gave the message; OpenBot answers with one of its own (sent.id)
     } catch (err) { setProblem((err as Error).message); setText(body); }
   }
 
@@ -226,6 +254,7 @@ export default function AssistantPanel() {
             </div>
           )}
 
+          <BrowserView firmId={firm.id} bot={botId} working={waiting} start={watch} />
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4">
             {messages.length === 0 && !waiting && (
               <div className="space-y-2 text-sm text-ink-soft">

@@ -15,7 +15,7 @@ export async function GET(req: Request, props: { params: Promise<{ firmId: strin
     const { t } = await assistantTarget(firmId);
     const [m, c] = await Promise.all([
       ob<{ messages: Msg[] }>(t, "GET", `/conversations/${cid}/messages?limit=50`),
-      ob<{ conversation: { work?: unknown[] } }>(t, "GET", `/conversations/${cid}`),
+      ob<{ conversation: { work?: unknown[]; lastMessageAt?: string } }>(t, "GET", `/conversations/${cid}`),
     ]);
     const msgs = [...m.messages].reverse();
     const i = msgs.findIndex((x) => x.role === "person" && x.id === mid);
@@ -24,8 +24,14 @@ export async function GET(req: Request, props: { params: Promise<{ firmId: strin
     if (!reply) return Response.json({ status: working ? "running" : "pending" });
     if (reply.status === "waiting") return Response.json({ status: "waiting", reason: reply.reason ?? "Waiting for your approval" });
     if (reply.status === "failed") return Response.json({ status: "failed", text: reply.text });
-    if (reply.status !== "completed") return Response.json({ status: "running" });
+    // A real model calls tools first: each call is a bot message with no text. The run is done when
+    // the last reply carries its report, or has words and OpenBot has nothing left in progress
+    // (OpenBot keeps tidying up, such as saving memory, for a while after the answer).
+    if (reply.status !== "completed" || !(reply.text ?? "").trim()) return Response.json({ status: "running" });
     const { report, prose } = parseReport(reply.text);
+    // No report yet: still writing, unless nothing has arrived for 20 s.
+    const quiet = c.conversation.lastMessageAt ? (Date.now() - Date.parse(c.conversation.lastMessageAt)) / 1000 : 999;
+    if (!report && (working || quiet < 20)) return Response.json({ status: "running" });
     return Response.json({ status: "done", text: prose, report });
   } catch (e) { return problem(e); }
 }

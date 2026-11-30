@@ -5,7 +5,7 @@
 // workflow's steps on its canvas and this board changes with it.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Loader2, Pencil, Play, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Monitor, Pencil, Play, Sparkles } from "lucide-react";
 import { Badge, Button, Card, Stat } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/lib/store";
@@ -16,6 +16,7 @@ import { botFor, runWithBot } from "@/lib/runWithBot";
 import { ConnectorChips, missingConnectors, useConnectorStates } from "@/components/WorkflowTools";
 import { kindMeta } from "@/components/flow/meta";
 import { cn } from "@/lib/cn";
+import { useAssistant } from "@/components/AssistantPanel";
 
 const SOURCE: Record<string, string> = { you: "Moved by you", bot: "From the Bot's report", queue: "Waiting in your queue", checklist: "From the close checklist", default: "" };
 
@@ -138,7 +139,8 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
                         <div className="mt-2 flex items-center gap-1">
                           <button type="button" aria-label={`Move ${c.name} back`} disabled={c.step < 0} onClick={() => setCaseStep(wfId, c.subjectId, Math.max(-1, Math.min(c.step, last) - 1))} className="rounded border border-paper-line p-0.5 disabled:opacity-30"><ChevronLeft size={13} /></button>
                           <button type="button" aria-label={`Move ${c.name} forward`} disabled={c.step >= last} onClick={() => setCaseStep(wfId, c.subjectId, Math.min(last, c.step + 1))} className="rounded border border-paper-line p-0.5 disabled:opacity-30"><ChevronRight size={13} /></button>
-                          {botReady && bot && c.step < last && (
+                          {runningNow && <button type="button" onClick={() => useAssistant.getState().openWatching()} className="ml-auto inline-flex items-center gap-1 rounded-md border border-brand px-2 py-0.5 text-[11px] font-medium text-brand" aria-label={`Watch the Assistant work on ${c.name}`}><Monitor size={11} /> Watch</button>}
+                          {botReady && bot && c.step < last && !runningNow && (
                             <button type="button" disabled={!!busy || !!runningNow} onClick={() => run(c.subjectId)} className={cn("ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium", "bg-brand text-white hover:bg-brand-deep disabled:opacity-50")}>
                               {busy === c.subjectId ? <Loader2 size={11} className="animate-spin" /> : <Play size={11} />} Run with {bot.botName}
                             </button>

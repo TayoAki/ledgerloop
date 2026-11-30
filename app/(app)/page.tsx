@@ -75,7 +75,9 @@ function HomePage() {
   }, [visible, selected]);
 
   const current = queue.find((i) => i.id === selected && i.status !== "done") ?? null;
-  const client = (id: string) => clients.find((c) => c.id === id);
+  // A client, or another kind of record (a job, a unit); none means the business itself.
+  const client = (id: string) => clients.find((c) => c.id === id) ?? (records.find((r) => r.id === id) as unknown as { name: string } | undefined);
+  const nobody = bk ? "Your firm" : "The business";
   const done = log.length;
 
   const act = (ids: string[], action: string) => {
@@ -301,7 +303,7 @@ function HomePage() {
                         <span className="truncate text-sm font-medium">{i.title}</span>
                         <Badge tone={i.kind === "Fraud flag" ? "rose" : "neutral"}>{i.kind}</Badge>
                       </div>
-                      <div className="mt-0.5 truncate text-xs text-ink-soft">{c?.name ?? "Your firm"} · {i.summary}</div>
+                      <div className="mt-0.5 truncate text-xs text-ink-soft">{c?.name ?? nobody} · {i.summary}</div>
                     </div>
                     <div className="shrink-0 text-right text-xs">
                       {i.status === "waiting" ? (
@@ -336,7 +338,7 @@ function HomePage() {
                 <div key={r.id} className="flex items-center gap-3 px-4 py-3">
                   <Bot size={16} className="text-brand" />
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm"><span className="font-medium">{w?.name}</span> · {client(r.clientId)?.name ?? "Your firm"}</div>
+                    <div className="text-sm"><span className="font-medium">{w?.name}</span> · {client(r.clientId)?.name ?? nobody}</div>
                     <div className="truncate text-xs text-ink-soft">{r.note}</div>
                   </div>
                   <Badge tone={r.outcome === "Waiting" ? "amber" : r.outcome === "Rejected" ? "rose" : r.outcome === "Edited" ? "sky" : "brand"}>{r.outcome}</Badge>

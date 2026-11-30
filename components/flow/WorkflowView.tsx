@@ -246,7 +246,7 @@ export default function WorkflowView({ id }: { id: string }) {
                   <button type="button" onClick={() => setOpenRun(openRun === r.id ? null : r.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-paper-sunk/50">
                     {r.agent ? (r.agent.status === "running" ? <Loader2 size={15} className="shrink-0 animate-spin text-brand" /> : <Sparkles size={15} className="shrink-0 text-brand" />) : <span className="w-[15px]" />}
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-medium">{r.clientId ? clients.find((c) => c.id === r.clientId)?.name : r.note.startsWith("Test run") ? "Sample data" : "Your firm"}{r.agent && <span className="font-normal text-ink-soft"> · {r.agent.botName}</span>}</div>
+                      <div className="text-sm font-medium">{r.clientId ? clients.find((c) => c.id === r.clientId)?.name ?? (useStore.getState().records ?? []).find((x) => x.id === r.clientId)?.name : r.note.startsWith("Test run") ? "Sample data" : "Your firm"}{r.agent && <span className="font-normal text-ink-soft"> · {r.agent.botName}</span>}</div>
                       <div className="truncate text-xs text-ink-soft">{r.note}</div>
                     </div>
                     {st.playbook?.runId === r.id && <Badge tone="brand">Saved method</Badge>}

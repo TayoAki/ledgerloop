@@ -4,7 +4,7 @@ The single source of truth for what works, what doesn't, and how we know. It liv
 repo, not in anyone's memory, and every change that adds, removes or breaks something updates it
 in the same commit (see `CLAUDE.md`).
 
-**Last updated:** 2026-11-30 · 18 industry packs imported; SOPs written in-app.
+**Last updated:** 2026-11-30 · real model through OpenRouter; watch and take over the Assistant's browser.
 **Status key:**
 - ✅ **Works:** tested and passing. The test that proves it is named.
 - 🟡 **Works, not yet proven live:** passes against stand-ins (mock model, stripe-mock, local OpenBot) but hasn't run against the real service.
@@ -28,6 +28,9 @@ in the same commit (see `CLAUDE.md`).
 | `docs.py` | 14 |
 | `importer.py` | 24 (checker); `--app` adds the install, sign-up and run path |
 | `billtest.py` | checkout and billing portal |
+| `realmodel.py` | 11, opt-in: needs the local OpenBot on a real model (`openbot-model.sh real`) and spends credit |
+| `takeover.py` | 8, opt-in, same as above |
+| `organize_unit.cjs` | mail organizer rules |
 
 The OpenBot package has its own check: `node openbot/tools/validate.js` (loader rules plus 38 guardrail cases).
 
@@ -106,7 +109,10 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | 27 SOP skills loaded | ✅ | Local OpenBot |
 | The six Bots retired from the first version are retired at start-up | ✅ | `openbot/image/retire-bots.sh`, tested on boot (UPDATE 6). **Checked live on 2026-11-29: the live OpenBot lists only the Assistant and the Checker.** LedgerLoop also hides retired ids. |
 | Checker on a different AI provider from the Assistant | ⛔ | `tools/provision-firm.js` does this, but it hasn't been run against the live OpenBot. |
-| A real AI model answering | ⛔ | ⚠️ The live OpenBot has no `ANTHROPIC_API_KEY`, so no Bot can answer until it's added. Everything Bot-related is proven only with the stand-in model. |
+| A real AI model answering, through OpenRouter (`claude-sonnet-5-5`) | 🟡 | `realmodel.py` 11/11 on the local OpenBot with the real model: a run finishes in about 21 s with a 4-step report, the card moves, the review item carries the report, a step for an unconnected app is marked blocked, the chat answers in 9 to 18 s and knows the business. The live OpenBot gets the same settings (`ANTHROPIC_BASE_URL=https://openrouter.ai/api`), but no live run has been checked yet. ⚠️ The OpenRouter key has a $50 limit. |
+| The chat is told about the business (workflows, what's on, records by stage, items waiting) on every message, labelled as information | 🟡 | `realmodel.py` (local OpenBot, real model). Capped at 3,500 characters. |
+| Watch the Assistant's browser from the panel | 🟡 | `realmodel.py`: it reads a page and the panel shows its screen, refreshed every 2 s while it works. Board cards that are running have a Watch button. |
+| Take over the Assistant's browser, click and type, then hand it back (owners and admins) | 🟡 | `takeover.py` 8/8 on the local OpenBot: taking control stops the Assistant driving, a click on the live screen follows a link, hand back returns it, both are audited. When the Assistant asks for a person (for example at a sign-in), the panel says why with a Take over button. ⚠️ The screen is relayed through the web app (about 3 frames a second), not streamed. ⛔ Not yet tried on the live OpenBot, and passwords typed while driving go straight to the page: the app neither sees nor stores them, but it doesn't use OpenBot's private-value field either. |
 | Assistant panel: chat, page context, conversation kept across reloads, new conversation | 🟡 | `assistant.py` |
 | Approvals in the panel (Allow once / Deny), owners and admins only | 🟡 | The role check is tested (`assistant.py`). The approval card itself has never been shown, because no app is connected, so no Bot has asked for one. |
 | Memory across conversations | ⛔ | CopilotKit reports "not entitled" on the current plan. |
@@ -151,7 +157,7 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 
 ## Things to set before real clients
 
-1. `ANTHROPIC_API_KEY` on the **openbot** service. Without it no Bot can answer.
+1. ~~`ANTHROPIC_API_KEY` on the **openbot** service~~ Set to the OpenRouter key on 2026-11-30, with `ANTHROPIC_BASE_URL`. Rotate the key, which was shared in chat.
 2. `RESEND_API_KEY` and `EMAIL_FROM` on **ledgerloop-web**, then remove `EMAIL_DEV_LOG`.
 3. `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (test mode first).
 4. Connect Gmail and QuickBooks in Settings › Connections.
@@ -159,6 +165,8 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 6. Optionally replace the Composio key, which was shared in chat.
 
 ## Change log
+
+- **2026-11-30:** The Assistant runs on a real model through OpenRouter. Fixes found on it: a run waits for the report instead of ending on the model's empty tool-call messages; the chat matches its reply by our message id and waits up to about 90 s; the sent question stays on screen; the review item waits for the report to settle. New: the chat gets a summary of the business on every message; the panel shows the Assistant's browser; owners and admins can take it over and hand it back (`ws` is loaded unbundled, because bundling broke its masking). New opt-in suites `realmodel.py` and `takeover.py`.
 
 - **2026-11-30:** Labelled, collapsible left rail (your work vs your business); the canvas test-run log shrinks to a pill when done so it never covers steps; search ranks an exact name first (sweep found only 2 of 25 workflows by name before), one account menu with settings and sign-out, search across everything with "Ask the Assistant", Assistant panel wording per business. One-time account reset on start-up (`scripts/reset-once.mjs`, only when `RESET_ALL_ACCOUNTS_ONCE` is set, once per value, never blocks start-up).
 
