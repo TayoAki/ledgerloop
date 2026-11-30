@@ -90,9 +90,20 @@ export function BottomBar() {
   const apps = useApps((s) => (s.firmId === firm.id ? s.data?.apps ?? [] : []));
   const loadApps = useApps((s) => s.load);
   useEffect(() => { if (firm.id) void loadApps(firm.id); }, [firm.id, loadApps]);
+  // The browser tab carries the firm's product name: "Property assistant · Hale Rentals".
+  const product = useDefs().product || "LedgerLoop";
+  const path = usePathname();
+  const hydrated = useStore((s) => s.hydrated);
+  useEffect(() => {
+    const t = firm.name ? `${product} · ${firm.name}` : product;
+    document.title = t;
+    // Next sets the page's own title after navigation; put ours back once it has.
+    const id = window.setTimeout(() => { document.title = t; }, 300);
+    return () => window.clearTimeout(id);
+  }, [product, firm.name, path, hydrated]);
   return (
     <footer className="flex h-8 shrink-0 items-center gap-4 border-t border-paper-line bg-paper-card px-4 text-[11px] text-ink-soft">
-      <span className="font-medium text-ink" title={firm.dataSource === "openbot" ? `OpenBot org ${firm.openbotOrgId}` : "Saved to your LedgerLoop account"}>
+      <span className="font-medium text-ink" title={firm.dataSource === "openbot" ? `OpenBot org ${firm.openbotOrgId}` : `Saved to your ${product} account`}>
         {firm.name} · {firm.planName}{firm.dataSource === "openbot" ? " · OpenBot" : ""}
       </span>
       <span className="flex items-center gap-1.5">

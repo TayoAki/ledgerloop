@@ -17,3 +17,6 @@ export const getWorkflowDef = (id: string) => getDefs().workflows.find((w) => w.
 
 // Let shared helpers that take a workflow id find the firm's own definition.
 setCustomLookup((id) => getWorkflowDef(id));
+
+/** What the Assistant is called in this firm's app: the pack's product name when it names one. */
+export const assistantNameFor = (product: string) => (/assistant/i.test(product) ? product : product && product !== "LedgerLoop" ? `${product} assistant` : "Assistant");

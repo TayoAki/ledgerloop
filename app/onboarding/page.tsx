@@ -8,6 +8,9 @@ import { PACKS } from "@/lib/packs";
 
 export const dynamic = "force-dynamic";
 
+/** Where a new firm opens: a blank start goes straight to describing its first workflow. */
+const landing = (id: string, pack?: string) => (pack === "blank" ? `/build?firm=${id}&first=1` : `/?firm=${id}`);
+
 export default async function Onboarding(props: { searchParams: Promise<{ firm?: string; sample?: string; plan?: string; another?: string; error?: string; pack?: string }> }) {
   const searchParams = await props.searchParams;
   const s = await auth();
@@ -18,7 +21,7 @@ export default async function Onboarding(props: { searchParams: Promise<{ firm?:
   // Coming back from sign-up with a firm name: create it straight away.
   if (!count && searchParams.firm && searchParams.firm.trim().length >= 2 && !searchParams.error) {
     const f = await createFirm(user, { name: searchParams.firm, sampleData: searchParams.sample === "1", pack: searchParams.pack });
-    redirect(plan && f.plan !== "owner" ? `/billing?firm=${f.id}&choose=${plan}` : `/?firm=${f.id}`);
+    redirect(plan && f.plan !== "owner" ? `/billing?firm=${f.id}&choose=${plan}` : landing(f.id, searchParams.pack));
   }
   if (count && !searchParams.another) redirect("/");
   async function create(form: FormData) {
@@ -31,7 +34,7 @@ export default async function Onboarding(props: { searchParams: Promise<{ firm?:
     } catch (e) {
       redirect(`/onboarding?another=${form.get("another") ?? ""}&error=${encodeURIComponent(e instanceof HttpError ? e.message : "Couldn't create the firm")}`);
     }
-    redirect(`/?firm=${id}`);
+    redirect(landing(id, String(form.get("pack") ?? "")));
   }
   return (
     <AuthCard title={count ? "Add another firm" : "Name your firm"} subtitle={count ? "Each firm has its own clients, team and plan." : `Signed in as ${user.email}.`}>

@@ -9,7 +9,7 @@ import { create } from "zustand";
 import { Send, Sparkles, X, ShieldCheck, Loader2, AlertTriangle, RotateCcw } from "lucide-react";
 import { useActiveFirm } from "@/lib/firm";
 import { useStore } from "@/lib/store";
-import { getWorkflowDef as getWorkflow } from "@/lib/defs";
+import { getWorkflowDef as getWorkflow, useDefs, assistantNameFor } from "@/lib/defs";
 import { cn } from "@/lib/cn";
 
 export const useAssistant = create<{ open: boolean; focusBot: string | null; nonce: number; setOpen: (v: boolean) => void; toggle: () => void; openWith: (botId: string) => void }>((set) => ({
@@ -60,6 +60,7 @@ function useScreenContext(): string {
 export default function AssistantPanel() {
   const { open, setOpen, toggle, focusBot, nonce } = useAssistant();
   const firm = useActiveFirm();
+  const assistantName = assistantNameFor(useDefs().product);
   const screen = useScreenContext();
   const [status, setStatus] = useState<Status | null>(null);
   const [botId, setBotId] = useState(DEFAULT_BOT);
@@ -173,7 +174,7 @@ export default function AssistantPanel() {
     <aside aria-label="Assistant" className="fixed bottom-8 right-0 top-0 z-40 flex w-[420px] max-w-[100vw] flex-col border-l border-paper-line bg-paper-card shadow-xl">
       <header className="flex items-center gap-2 border-b border-paper-line px-4 py-3">
         <Sparkles size={16} className="text-brand" />
-        <span className="font-semibold">Assistant</span>
+        <span className="font-semibold">{assistantName}</span>
         {ready && (
           <select aria-label="Bot" value={botId} onChange={(e) => setBotId(e.target.value)} className="ml-2 min-w-0 flex-1 rounded-md border border-paper-line bg-white px-2 py-1 text-sm">
             {bots.map((b) => <option key={b.id} value={b.id}>{b.name}{b.title ? ` · ${b.title}` : ""}</option>)}

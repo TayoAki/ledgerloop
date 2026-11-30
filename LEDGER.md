@@ -4,7 +4,7 @@ The single source of truth for what works, what doesn't, and how we know. It liv
 repo, not in anyone's memory, and every change that adds, removes or breaks something updates it
 in the same commit (see `CLAUDE.md`).
 
-**Last updated:** 2026-11-29 · commit after `498013e` (Bots merged).
+**Last updated:** 2026-11-29 · first-run guide, product name per pack, Google sign-up keeps the pack.
 **Status key:**
 - ✅ **Works:** tested and passing. The test that proves it is named.
 - 🟡 **Works, not yet proven live:** passes against stand-ins (mock model, stripe-mock, local OpenBot) but hasn't run against the real service.
@@ -24,6 +24,7 @@ in the same commit (see `CLAUDE.md`).
 | `dashboard.py` | 17 |
 | `generated.py` | 13 |
 | `industry.py` | 18 |
+| `firstrun.py` | 20 |
 | `billtest.py` | checkout and billing portal |
 
 The OpenBot package has its own check: `node openbot/tools/validate.js` (loader rules plus 38 guardrail cases).
@@ -48,6 +49,7 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | Sign up, creating a firm with a 14-day trial and no card | ✅ | `e2e.py` |
 | Sign in by email link | 🟡 | Works locally. Live, links are only written to the server log until `RESEND_API_KEY` is set. |
 | Sign in with Google | ⛔ | Coded but not configured: needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. |
+| Google sign-up keeps the firm name, kind of business and sample choice | 🟡 | `firstrun.py`, up to the hand-off to Google (a test Google client). Never run with a real Google sign-in. |
 | Your own firm (`OWNER_EMAIL`) is free with no limits | ✅ | `e2e.py`. Live account: tradingtacos@gmail.com, "Your Firm". |
 | Firms can't see each other's data (API returns 404) | ✅ | `e2e.py`, `assistant.py` |
 | Team invites, with roles owner / admin / member | ✅ | `e2e.py` |
@@ -77,7 +79,11 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | Records pages: add, change stage, delete | ✅ | `industry.py` |
 | Custom record fields beyond text, number, date and email | ⛔ | |
 | Numbers declared per category for firm-made categories | ⛔ | They get the standard generated numbers. |
-| Product name per pack (for example "Property assistant") | ⛔ | Stored per pack, but "LedgerLoop" still shows everywhere. |
+| Product name per pack (for example "Property assistant") | ✅ | `firstrun.py`. Shows in the browser tab, the Assistant panel and the home page heading. Sign-in, pricing and billing pages still say LedgerLoop, which is the platform's name. |
+| Getting-started guide on the home page | ✅ | `firstrun.py`. Steps tick themselves off from the firm's data (own workflow built, an app connected, an Assistant run) and the guide can be hidden; hiding is saved per firm. Owners and admins only. |
+| A blank start opens the builder with a welcome | ✅ | `firstrun.py` |
+| Home page numbers fit the business | ✅ | `firstrun.py`. Bookkeeping keeps its practice numbers; other packs get generic ones (waiting on you, workflows on, records, Assistant runs). |
+| The guide asks what the business does and picks a pack for them | ⛔ | The pack is chosen on the sign-up form from three options. |
 | Import or export a firm's workflows as a template | ⛔ | |
 
 ## Bots (OpenBot)
@@ -141,6 +147,8 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 6. Optionally replace the Composio key, which was shared in chat.
 
 ## Change log
+
+- **2026-11-29:** First run: a getting-started guide on the home page, blank starts open the builder, the product name follows the pack, home numbers fit the business, and Google sign-up keeps the pack. New suite `firstrun.py`.
 
 - **2026-11-29:** The seven Bots are merged into the Assistant and the Checker, and retired Bots are retired at OpenBot start-up. Apps offer to grant missing Bots their permissions. This ledger was started.
 - **2026-11-29:** Workflows, categories and kinds of record became per-firm data. Template packs, the builder and generic records were added.

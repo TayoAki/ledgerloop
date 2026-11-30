@@ -97,7 +97,7 @@ function seedState(firmId = "", demo = false, packId = "bookkeeping") {
     { id: "r-bloom-dep", clientId: "bloom-dental", description: "Monthly depreciation — dental equipment", entry: "Dr Depreciation / Cr Accumulated depreciation", amount: 1850, active: true, createdAt: "Oct 3" },
   ];
   const records: GenericRecord[] = demo && pack.sampleRecords ? pack.sampleRecords() : [];
-  return { firmId, defs, records, queue, clients, wf, runs: (demo && bk ? [...seedRuns] : []) as Run[], rules, log: [] as LogEntry[], cases: {} as Record<string, Record<string, { step: number; at: string; note?: string }>> };
+  return { firmId, defs, records, queue, clients, wf, runs: (demo && bk ? [...seedRuns] : []) as Run[], rules, log: [] as LogEntry[], cases: {} as Record<string, Record<string, { step: number; at: string; note?: string }>>, guide: { dismissed: false } as { dismissed: boolean } };
 }
 
 interface Store extends ReturnType<typeof seedState> {
@@ -146,6 +146,8 @@ interface Store extends ReturnType<typeof seedState> {
   setCaseStep: (wfId: string, subjectId: string, step: number, note?: string) => void;
   clearCaseStep: (wfId: string, subjectId: string) => void;
   clearPlaybook: (wfId: string) => void;
+  /** Hide the getting-started guide for this firm. */
+  dismissGuide: () => void;
   reset: () => void;
 }
 
@@ -358,6 +360,7 @@ export const useStore = create<Store>()(
       setCaseStep: (wfId, subjectId, step, note) => set((s) => ({ cases: { ...s.cases, [wfId]: { ...(s.cases?.[wfId] ?? {}), [subjectId]: { step, at: now(), ...(note ? { note } : {}) } } } })),
       clearCaseStep: (wfId, subjectId) => set((s) => { const w = { ...(s.cases?.[wfId] ?? {}) }; delete w[subjectId]; return { cases: { ...s.cases, [wfId]: w } }; }),
       clearPlaybook: (wfId) => set((s) => { const w = { ...s.wf[wfId] }; delete w.playbook; return { wf: { ...s.wf, [wfId]: w } }; }),
+      dismissGuide: () => set({ guide: { dismissed: true } }),
       reset: () => set({ ...seedState(get().firmId, true, get().defs?.pack) }),
     }),
     {
@@ -365,7 +368,7 @@ export const useStore = create<Store>()(
       version: 2,
       skipHydration: true,
       storage: createJSONStorage(() => remoteStorage),
-      partialize: (s) => ({ firmId: s.firmId, defs: s.defs, records: s.records, queue: s.queue, clients: s.clients, wf: s.wf, runs: s.runs, rules: s.rules, log: s.log, cases: s.cases }),
+      partialize: (s) => ({ firmId: s.firmId, defs: s.defs, records: s.records, queue: s.queue, clients: s.clients, wf: s.wf, runs: s.runs, rules: s.rules, log: s.log, cases: s.cases, guide: s.guide }),
       onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),
     },
   ),

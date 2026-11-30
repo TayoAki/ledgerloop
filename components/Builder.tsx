@@ -27,9 +27,19 @@ export default function Builder() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("New workflow");
   const firm = useActiveFirm();
   const canBuild = firm.role !== "member";
+  const defs = useDefs();
+  const [first, setFirst] = useState(false);
+  useEffect(() => { setFirst(new URLSearchParams(window.location.search).get("first") === "1"); }, []);
+  const fresh = first || (defs.pack === "blank" && !defs.workflows.length);
   return (
     <Frame header={<><PageHeader title="Build" subtitle="Describe a workflow and the app builds its page, its board and the Bot's instructions" /><Tabs tabs={TABS} value={tab} onChange={setTab} /></>}>
-      <div className="max-w-3xl p-6">
+      <div className="max-w-3xl space-y-4 p-6">
+        {canBuild && fresh && tab === "New workflow" && (
+          <Card className="border-brand bg-brand-soft/30 text-sm" >
+            <div className="font-semibold">Welcome to {defs.product}. Start with one workflow.</div>
+            <p className="mt-1 text-ink-soft">Pick a piece of work you repeat: answering inquiries, sending quotes, chasing paperwork. Describe it below and press Create. It gets its own tab with a board, and the Assistant follows what you write. You can add categories and kinds of record (customers, jobs, properties) from the other tabs whenever you need them.</p>
+          </Card>
+        )}
         {!canBuild ? <Card className="text-sm text-ink-soft">Only the firm&apos;s owner or an admin can add workflows.</Card>
           : tab === "New workflow" ? <NewWorkflow /> : tab === "New category" ? <NewCategory onDone={() => setTab("New workflow")} /> : <NewRecordType onDone={() => setTab("New workflow")} />}
       </div>

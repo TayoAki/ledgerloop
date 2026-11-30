@@ -3,8 +3,8 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/Toast";
 
 export const metadata: Metadata = {
-  title: "LedgerLoop — Agentic bookkeeping workflows",
-  description: "Command center for an async, agent-assisted bookkeeping practice",
+  title: "LedgerLoop — workflows your AI assistant runs",
+  description: "Define your business's workflows and an AI assistant runs them, with your approval",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

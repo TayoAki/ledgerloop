@@ -20,9 +20,11 @@ export default async function SignupPage(props: { searchParams: Promise<{ plan?:
     const to = onboardingUrl(firm, form.get("sample") === "on", String(form.get("plan") ?? ""), String(form.get("pack") ?? "bookkeeping"));
     await signIn("email", { email: String(form.get("email") ?? "").trim().toLowerCase(), redirectTo: to });
   }
+  // Google uses the same form, so the firm name, kind of business and sample choice carry over.
   async function google(form: FormData) {
     "use server";
-    await signIn("google", { redirectTo: onboardingUrl(String(form.get("firm") ?? ""), false, String(form.get("plan") ?? "")) });
+    const firm = String(form.get("firm") ?? "").trim().slice(0, 80);
+    await signIn("google", { redirectTo: onboardingUrl(firm, form.get("sample") === "on", String(form.get("plan") ?? ""), String(form.get("pack") ?? "bookkeeping")) });
   }
   return (
     <AuthCard
@@ -44,13 +46,8 @@ export default async function SignupPage(props: { searchParams: Promise<{ plan?:
         </fieldset>
         <label className="flex items-center gap-2 text-sm text-ink-soft"><input type="checkbox" name="sample" aria-label="Start with a sample practice" /> Start with sample data to explore</label>
         <button type="submit" className={primaryCls}>Create my firm</button>
+        {googleEnabled && <button type="submit" formAction={google} formNoValidate className={secondaryCls}>Sign up with Google</button>}
       </form>
-      {googleEnabled && (
-        <form action={google} className="space-y-2">
-          <input type="hidden" name="plan" value={plan} />
-          <button type="submit" className={secondaryCls}>Sign up with Google</button>
-        </form>
-      )}
       <p className="text-xs text-ink-soft">By creating a firm you agree to the terms of service. Your clients&apos; data stays in your firm and is never shared with other firms.</p>
     </AuthCard>
   );

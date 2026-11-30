@@ -8,7 +8,8 @@ import { Frame, SidebarHeader, PageHeader } from "@/components/shell";
 import { Badge, Button, Card, SectionTitle, Tabs, Empty, Stat } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useStore, type QItem } from "@/lib/store";
-import { getWorkflowDef as getWorkflow, useCategories, getDefs } from "@/lib/defs";
+import { getWorkflowDef as getWorkflow, useCategories, getDefs, useDefs } from "@/lib/defs";
+import GettingStarted from "@/components/GettingStarted";
 import { cn, money } from "@/lib/cn";
 
 const TABS = ["Review queue", "Agent activity", "Deadlines"] as const;
@@ -28,6 +29,10 @@ export default function Page() {
 
 function HomePage() {
   const groups = useCategories();
+  const defs = useDefs();
+  const bk = defs.pack === "bookkeeping";
+  const records = useStore((s) => s.records ?? []);
+  const wfOn = useStore((s) => Object.values(s.wf).filter((w) => w.enabled).length);
   const queue = useStore((s) => s.queue);
   const clients = useStore((s) => s.clients);
   const runs = useStore((s) => s.runs);
@@ -235,7 +240,7 @@ function HomePage() {
       header={
         <>
           <PageHeader
-            title="Good morning"
+            title={bk ? "Good morning" : defs.product}
             subtitle={`${pending.length} items need you · ${pending.filter((i) => i.urgency === "now").length} with a hard deadline · ${waiting.length} waiting on clients`}
           />
           <Tabs tabs={TABS} value={tab} onChange={setTab} />
@@ -244,12 +249,22 @@ function HomePage() {
     >
       {tab === "Review queue" && (
         <div className="space-y-4 p-6">
+          <GettingStarted />
+          {bk ? (
           <div className="grid grid-cols-4 gap-3">
-            <Stat label="Monthly recurring" value={money(mrr)} hint={`${active.length} active clients`} />
-            <Stat label="Waiting on you" value={String(pending.length)} hint={`${done} cleared so far`} />
-            <Stat label="Closes due BD 5" value={`${bd5Closed} of ${bd5.length}`} hint={`${clients.filter((c) => c.closeDueBD !== 5 && c.stage === "Active").length} more staggered to BD 7–10`} />
-            <Stat label="Draft acceptance" value={reviewed ? `${Math.round((accepted / reviewed) * 100)}%` : "—"} hint={`${rules.filter((r) => r.active).length} standing rules auto-post`} />
-          </div>
+              <Stat label="Monthly recurring" value={money(mrr)} hint={`${active.length} active clients`} />
+              <Stat label="Waiting on you" value={String(pending.length)} hint={`${done} cleared so far`} />
+              <Stat label="Closes due BD 5" value={`${bd5Closed} of ${bd5.length}`} hint={`${clients.filter((c) => c.closeDueBD !== 5 && c.stage === "Active").length} more staggered to BD 7–10`} />
+              <Stat label="Draft acceptance" value={reviewed ? `${Math.round((accepted / reviewed) * 100)}%` : "—"} hint={`${rules.filter((r) => r.active).length} standing rules auto-post`} />
+            </div>
+          ) : (
+          <div className="grid grid-cols-4 gap-3">
+              <Stat label="Waiting on you" value={String(pending.length)} hint={`${done} cleared so far`} />
+              <Stat label="Workflows on" value={String(wfOn)} hint={`${defs.workflows.length} defined`} />
+              <Stat label={defs.recordTypes[0]?.plural ?? "Records"} value={String(records.length)} hint={`${defs.recordTypes.length} kinds of record`} />
+              <Stat label="Assistant runs" value={String(runs.filter((r) => r.agent).length)} hint="Each reports back to its workflow" />
+            </div>
+          )}
 
           {filter !== "waiting" && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-paper-line bg-paper-card px-3 py-2">
@@ -264,7 +279,7 @@ function HomePage() {
               <Button size="sm" disabled={!bulkEligible.length} onClick={() => act(bulkEligible.map((q) => q.id), "Approved")}>
                 Approve all ≥{Math.round(BULK_MIN * 100)}% confidence ({bulkEligible.length})
               </Button>
-              <span className="ml-auto text-xs text-ink-faint">Fraud flags and Thumbtack replies are never bulk-approved</span>
+              {bk && <span className="ml-auto text-xs text-ink-faint">Fraud flags and Thumbtack replies are never bulk-approved</span>}
             </div>
           )}
 
