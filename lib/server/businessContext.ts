@@ -13,6 +13,8 @@ export async function businessContext(firm: { id: string; name: string; about?: 
   const lines = [`Business: ${firm.name}${defs.product ? ` (the app calls itself ${defs.product})` : ""}. Template: ${defs.pack ?? firm.pack ?? "bookkeeping"}.`];
   if (firm.about) lines.push(`What it does, in the owner's words: ${firm.about}`);
   const wfs = defs.workflows ?? [];
+  if (defs.categories?.length) lines.push(`Categories: ${defs.categories.map((c) => c.name).join(", ")}.`);
+  if (defs.recordTypes?.length) lines.push(`Kinds of record and their stages: ${defs.recordTypes.map((t) => `${t.plural} (${t.stages.join(" → ")})`).join("; ")}.`);
   for (const c of defs.categories ?? []) {
     const list = wfs.filter((w) => w.group === c.id).map((w) => `${w.code} ${w.name}${d.wf?.[w.id]?.enabled ? " (on)" : ""}${w.custom ? " (theirs)" : ""}`);
     if (list.length) lines.push(`${c.id}. ${c.name}: ${list.join("; ")}`);

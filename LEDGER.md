@@ -4,14 +4,14 @@ The single source of truth for what works, what doesn't, and how we know. It liv
 repo, not in anyone's memory, and every change that adds, removes or breaks something updates it
 in the same commit (see `CLAUDE.md`).
 
-**Last updated:** 2026-11-30 · real model through OpenRouter; watch and take over the Assistant's browser.
+**Last updated:** 2026-11-30 · build workflows by chatting; when the Assistant uses its browser.
 **Status key:**
 - ✅ **Works:** tested and passing. The test that proves it is named.
 - 🟡 **Works, not yet proven live:** passes against stand-ins (mock model, stripe-mock, local OpenBot) but hasn't run against the real service.
 - ⛔ **Can't do yet.**
 - ⚠️ **Known risk or rough edge.**
 
-**Tests** live in `tests/`. They need the local setup (Postgres, stripe-mock, OpenBot, the stand-in model): run `/home/claude/up.sh app` in the dev workspace, or see `README.md`.
+**Tests** live in `tests/`. The stand-in model is `tests/standins/mock_anthropic.py` (the dev workspace runs a copy from `/tmp`). They need the local setup (Postgres, stripe-mock, OpenBot, the stand-in model): run `/home/claude/up.sh app` in the dev workspace, or see `README.md`.
 
 | Suite | Checks |
 |---|---|
@@ -28,8 +28,9 @@ in the same commit (see `CLAUDE.md`).
 | `docs.py` | 14 |
 | `importer.py` | 24 (checker); `--app` adds the install, sign-up and run path |
 | `billtest.py` | checkout and billing portal |
-| `realmodel.py` | 11, opt-in: needs the local OpenBot on a real model (`openbot-model.sh real`) and spends credit |
+| `realmodel.py` | 14, opt-in: needs the local OpenBot on a real model (`openbot-model.sh real`) and spends credit |
 | `takeover.py` | 8, opt-in, same as above |
+| `chatbuild.py` | 14 |
 | `organize_unit.cjs` | mail organizer rules |
 
 The OpenBot package has its own check: `node openbot/tools/validate.js` (loader rules plus 38 guardrail cases).
@@ -80,6 +81,7 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | Client pages list the workflows that apply and the step each is at | ✅ | `generated.py` |
 | Firms built before definitions moved into firm data get the bookkeeping pack automatically | ✅ | Code in `switchFirm`. Your live firm takes this path. |
 | Builder: new workflow, new category, new kind of record | ✅ | `industry.py` |
+| Build a workflow by chatting with the Assistant | ✅ | `chatbuild.py` (stand-in model), and `realmodel.py` on the real model (local OpenBot): it proposes the workflow as a card (category, what it works on, trigger, steps, approval, rule, apps), and nothing exists until an owner or admin presses Add; then it's created exactly as the builder does, with a tab, a board column per step and a skill. Names that don't match are explained on the card (a new category, an app workflows can't use, a kind of record that doesn't exist). ⚠️ The Add button is hidden from members, but like the builder the server would accept a member's save (see Accounts). ⛔ It can't yet change an existing workflow from chat. |
 | A new workflow gets a skill written from its description | ✅ | `industry.py`. The skill is editable on the SOP tab, and the workflow can be deleted there. |
 | SOPs & docs written by the app from each firm's own workflows, one page per workflow, plus a printable handbook | ✅ | `docs.py`. Trigger, what it works on, steps as edited, approval, rule, apps, the Assistant's instructions (with references) and any saved method. Nothing links out of the app. ⛔ Firms can't upload their own documents (price lists, templates) here yet; they live in a pack's references or a workflow's skill. |
 | Records pages: add, change stage, delete | ✅ | `industry.py` |
@@ -111,6 +113,7 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | Checker on a different AI provider from the Assistant | ⛔ | `tools/provision-firm.js` does this, but it hasn't been run against the live OpenBot. |
 | A real AI model answering, through OpenRouter (`claude-sonnet-5-5`) | 🟡 | `realmodel.py` 11/11 on the local OpenBot with the real model: a run finishes in about 21 s with a 4-step report, the card moves, the review item carries the report, a step for an unconnected app is marked blocked, the chat answers in 9 to 18 s and knows the business. The live OpenBot gets the same settings (`ANTHROPIC_BASE_URL=https://openrouter.ai/api`), but no live run has been checked yet. ⚠️ The OpenRouter key has a $50 limit. |
 | The chat is told about the business (workflows, what's on, records by stage, items waiting) on every message, labelled as information | 🟡 | `realmodel.py` (local OpenBot, real model). Capped at 3,500 characters. |
+| The Assistant uses a connected app before its browser, never presses send/submit/pay in the browser, and asks a person to take over for sign-ins | 🟡 | In its instructions (`openbot/package/agents.yaml`). Checked once on the real model: asked to check Gmail with Gmail not connected, it offered the Connect card instead of opening Gmail in its browser. Not a guardrail: OpenBot doesn't enforce it, so it's ⚠️ only as good as the model following it. Money, filing and passwords are still blocked by the guardrails whatever it does. |
 | Watch the Assistant's browser from the panel | 🟡 | `realmodel.py`: it reads a page and the panel shows its screen, refreshed every 2 s while it works. Board cards that are running have a Watch button. |
 | Take over the Assistant's browser, click and type, then hand it back (owners and admins) | 🟡 | `takeover.py` 8/8 on the local OpenBot: taking control stops the Assistant driving, a click on the live screen follows a link, hand back returns it, both are audited. When the Assistant asks for a person (for example at a sign-in), the panel says why with a Take over button. ⚠️ The screen is relayed through the web app (about 3 frames a second), not streamed. ⛔ Not yet tried on the live OpenBot, and passwords typed while driving go straight to the page: the app neither sees nor stores them, but it doesn't use OpenBot's private-value field either. |
 | Assistant panel: chat, page context, conversation kept across reloads, new conversation | 🟡 | `assistant.py` |
@@ -165,6 +168,8 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 6. Optionally replace the Composio key, which was shared in chat.
 
 ## Change log
+
+- **2026-11-30:** Build a workflow by chatting: the Assistant proposes it as a card and Add creates it through the same code as the builder (`lib/workflowDraft.ts`). The chat summary now lists categories and kinds of record with their stages. The Assistant's instructions say when to use its browser. The stand-in model is now kept in the repo.
 
 - **2026-11-30:** The Assistant runs on a real model through OpenRouter. Fixes found on it: a run waits for the report instead of ending on the model's empty tool-call messages; the chat matches its reply by our message id and waits up to about 90 s; the sent question stays on screen; the review item waits for the report to settle. New: the chat gets a summary of the business on every message; the panel shows the Assistant's browser; owners and admins can take it over and hand it back (`ws` is loaded unbundled, because bundling broke its masking). New opt-in suites `realmodel.py` and `takeover.py`.
 

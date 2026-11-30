@@ -50,6 +50,16 @@ async def main():
         secs, ans = await ask(O, panel, "Open http://example.com in your browser and tell me its heading. Only read.")
         ok(f"it reads a page in its browser and answers after its tool calls ({secs:.0f}s)", "Example Domain" in ans)
         ok("the panel shows its browser", await panel.locator('[aria-label="The Assistant\'s browser"]').count() == 1)
+        await panel.locator('textarea').first.fill("Set up a workflow that chases tenants whose rent is 5 days late. Just propose it, don't ask me questions."); await panel.get_by_role("button", name="Send").click()
+        card = panel.get_by_role("region").filter(has_text="Proposed workflow")
+        try: await card.first.wait_for(timeout=120000)
+        except Exception: pass
+        ctext = await card.first.inner_text() if await card.count() else ""
+        ok("asked in chat, it proposes a workflow card", bool(ctext))
+        ok("with one approval step, the app's", ctext.count("approv") >= 1 and sum(1 for l in ctext.splitlines() if l.strip().endswith("You approve")) <= 1 and not any("approves" in l.lower() and l[:2].strip().rstrip(".").isdigit() for l in ctext.splitlines()))
+        if await card.count():
+            await card.first.get_by_role("button", name="Add this workflow").click(); await O.wait_for_timeout(2500)
+            ok(f"Add makes it a workflow with a board ({O.url.replace(B, '')})", "?w=c-" in O.url and await O.locator("[data-column]").count() >= 3)
         ok(f"no page errors ({errs[:2]})", not errs)
         await br.close()
     print(f"\n{sum(R)}/{len(R)} passed"); sys.exit(0 if all(R) else 1)

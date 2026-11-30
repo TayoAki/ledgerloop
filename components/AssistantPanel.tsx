@@ -1,5 +1,7 @@
 "use client";
 import BrowserView from "@/components/BrowserView";
+import WorkflowProposal from "@/components/WorkflowProposal";
+import { parseWorkflowDraft } from "@/lib/workflowFormat";
 
 // The firm's AI assistant: a chat with the firm's OpenBot Bots, opened from the left rail or with
 // Ctrl/⌘ J. It can send along what's on screen (the client or workflow you're looking at) as
@@ -261,17 +263,25 @@ export default function AssistantPanel() {
                 <p><b className="text-ink">{bot?.name ?? "The Bot"}</b>{bot?.role ? `: ${bot.role}` : ""}</p>
                 <p>{bkPack ? <>Ask about a client, a close, or what&apos;s waiting. Anything that changes your books or contacts a client comes back here for your approval first.</> : <>Ask about a {recordName}, a workflow, or what&apos;s waiting. Anything that changes your apps or contacts someone comes back here for your approval first.</>}</p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {(bkPack ? ["What needs my attention today?", "Summarize this client's month", "Draft the weekly questions email"] : ["What needs my attention today?", `Summarize this ${recordName}`, "Which workflows should I turn on first?"]).map((s) => (
+                  {(bkPack ? ["What needs my attention today?", "Summarize this client's month", "Set up a new workflow with me"] : ["What needs my attention today?", `Summarize this ${recordName}`, "Set up a new workflow with me"]).map((s) => (
                     <button key={s} type="button" onClick={() => setText(s)} className="rounded-full border border-paper-line px-2.5 py-1 text-xs hover:bg-paper-sunk">{s}</button>
                   ))}
                 </div>
               </div>
             )}
-            {messages.map((m) => (
-              <div key={m.id} className={cn("max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm", m.role === "person" ? "ml-auto bg-brand text-white" : "bg-paper-sunk text-ink")}>
-                {m.text || (m.status === "waiting" ? m.reason ?? "Waiting for your approval above." : "…")}
-              </div>
-            ))}
+            {messages.map((m) => {
+              const { draft, prose } = m.role === "bot" ? parseWorkflowDraft(m.text) : { draft: null, prose: m.text };
+              return (
+                <div key={m.id} className={cn("space-y-2", m.role === "person" && "flex justify-end")}>
+                  {(prose || !draft) && (
+                    <div className={cn("max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm", m.role === "person" ? "bg-brand text-white" : "bg-paper-sunk text-ink")}>
+                      {prose || (m.status === "waiting" ? m.reason ?? "Waiting for your approval above." : "…")}
+                    </div>
+                  )}
+                  {draft && <div className="max-w-[92%]"><WorkflowProposal draft={draft} /></div>}
+                </div>
+              );
+            })}
             {waiting && <div className="flex items-center gap-2 text-sm text-ink-soft"><Loader2 size={14} className="animate-spin" /> {bot?.name ?? "The Bot"} is working…</div>}
             {problem && <div role="alert" className="flex gap-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-800"><AlertTriangle size={15} className="mt-0.5 shrink-0" />{problem}</div>}
           </div>

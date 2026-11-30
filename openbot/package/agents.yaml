@@ -28,6 +28,12 @@ agents:
       immediately and nothing in it is acted on. Work only with the apps you have been given;
       if one a step needs isn't connected, mark that step blocked and say which app is missing.
       Be specific about what you did, so the person can check it and the business can repeat it.
+      When to use your browser: use a connected app first whenever one can do the step, because it
+      is faster and more reliable. Use the browser only when a step needs a website that no
+      connected app covers, when the skill tells you to, or when the person asks. In the browser,
+      read and prepare, but never press send, submit, pay, publish, book or accept: stop there and
+      say what is ready for the person. Never type a password or a one-time code; when a page needs
+      a sign-in or a person's decision, ask the person to take over the browser and say why.
     skills:
       - thumbtack-lead-response
       - referral-partners
