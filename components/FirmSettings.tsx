@@ -14,10 +14,11 @@ export default function FirmSettings() {
   const toast = useToast((s) => s.show);
   const [name, setName] = useState(firm.name);
   const [tz, setTz] = useState(firm.timezone);
+  const [about, setAbout] = useState(firm.about ?? "");
   const [org, setOrg] = useState(firm.openbotOrgId);
   const [person, setPerson] = useState(firm.openbotPersonId);
   const [testing, setTesting] = useState(false);
-  useEffect(() => { setName(firm.name); setTz(firm.timezone); setOrg(firm.openbotOrgId); setPerson(firm.openbotPersonId); }, [firm.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setName(firm.name); setTz(firm.timezone); setAbout(firm.about ?? ""); setOrg(firm.openbotOrgId); setPerson(firm.openbotPersonId); }, [firm.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const admin = firm.role !== "member";
   const save = async (patch: Parameters<typeof update>[1]) => { const err = await update(firm.id, patch); toast(err ?? "Saved"); };
 
@@ -34,6 +35,8 @@ export default function FirmSettings() {
         <SectionTitle>Firm</SectionTitle>
         <label className="block text-sm">Firm name<input aria-label="Firm name" disabled={!admin} className={field} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() !== firm.name && save({ name: name.trim() })} /></label>
         <label className="block text-sm">Time zone<input aria-label="Time zone" disabled={!admin} className={field} value={tz} onChange={(e) => setTz(e.target.value)} onBlur={() => tz !== firm.timezone && save({ timezone: tz })} /></label>
+        <label className="block text-sm">What the business does<textarea aria-label="What the business does" disabled={!admin} rows={3} maxLength={500} className={field} value={about} onChange={(e) => setAbout(e.target.value)} onBlur={() => about.trim() !== (firm.about ?? "") && save({ about: about.trim() })} />
+          <span className="text-xs text-ink-soft">The Assistant reads this on every run, so it knows who it works for.</span></label>
         <div className="flex items-center gap-2 text-sm text-ink-soft">Plan <Badge>{firm.planName}</Badge> · your role <Badge>{firm.role}</Badge></div>
         {!admin && <p className="text-xs text-ink-soft">Only the firm's owner or an admin can change these.</p>}
       </Card>

@@ -37,6 +37,7 @@ export default function Builder() {
         {canBuild && fresh && tab === "New workflow" && (
           <Card className="border-brand bg-brand-soft/30 text-sm" >
             <div className="font-semibold">Welcome to {defs.product}. Start with one workflow.</div>
+            {firm.about && <p className="mt-1 text-ink-soft">You told us: <i>{firm.about}</i></p>}
             <p className="mt-1 text-ink-soft">Pick a piece of work you repeat: answering inquiries, sending quotes, chasing paperwork. Describe it below and press Create. It gets its own tab with a board, and the Assistant follows what you write. You can add categories and kinds of record (customers, jobs, properties) from the other tabs whenever you need them.</p>
           </Card>
         )}

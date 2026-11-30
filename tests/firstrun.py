@@ -20,11 +20,34 @@ async def main():
         errs=[]
         async def fresh():
             pg=await (await br.new_context(viewport={"width":1440,"height":1000})).new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); return pg
+        # 0. The template is picked from what they say the business does
+        S=await fresh(); await S.goto(B+"/signup")
+        box='textarea[aria-label="What does your business do"]'
+        async def picked(): return await S.locator('input[name="pack"]:checked').get_attribute("value")
+        cases=[("We manage 40 rental units and handle tenant screening for landlords","property"),
+               ("Two-person bookkeeping practice: monthly reconciliations and payroll in QuickBooks for restaurants","bookkeeping"),
+               ("We run a dog grooming salon with three groomers","blank"),
+               ("Short-term rental cleaning and Airbnb turnovers","property")]
+        for text,want in cases:
+            await S.fill(box,text); await S.wait_for_timeout(150); got=await picked()
+            ok(f"'{text[:40]}…' picks {want} ({got})", got==want)
+        await S.fill(box,"We manage rental properties")
+        ok("it says which template and why", "Property management" in await S.locator('[role="status"]').inner_text() and "rental" in await S.locator('[role="status"]').inner_text())
+        await S.fill(box,"dog grooming"); ok("no match says they'll start from scratch", "start from scratch" in await S.locator('[role="status"]').inner_text())
+        await S.check('input[name="pack"][value="bookkeeping"]'); await S.fill(box,"We manage rental properties"); await S.wait_for_timeout(150)
+        ok("a template picked by hand isn't overridden by typing", await picked()=="bookkeeping")
+        # signing up without touching the radios takes the matched template and saves the description
+        await signup(S,"lee@lakeside.test","Lakeside Leasing",sample=False,about="We lease apartments to tenants for about 20 landlords.")
+        ok("the matched template is used", sql("select pack from \"Firm\" where name='Lakeside Leasing'")=="property")
+        ok("the description is saved on the firm", sql("select about from \"Firm\" where name='Lakeside Leasing'").startswith("We lease apartments"))
+        await S.goto(B+"/settings"); await S.wait_for_timeout(1500)
+        ok("it can be edited in Settings", "We lease apartments" in await S.locator('textarea[aria-label="What the business does"]').input_value())
         # 1. Blank start
         A=await fresh()
-        await signup(A,"sam@blankco.test","Blank Co",sample=False,pack="blank")
+        await signup(A,"sam@blankco.test","Blank Co",sample=False,pack="blank",about="We run a dog grooming salon.")
         ok(f"a blank start opens the builder ({A.url.replace(B,'')})", "/build" in A.url and "first=1" in A.url)
         ok("the builder welcomes them and says what to do", await A.locator("text=Start with one workflow").count()==1)
+        ok("and repeats what they said the business does", await A.locator("text=We run a dog grooming salon.").count()==1)
         ok("the tab is named for the pack's product", (await A.title()).startswith("Workflow assistant · Blank Co"))
         await A.goto(B+"/"); await A.wait_for_timeout(1800)
         s=await guide_steps(A)

@@ -82,6 +82,8 @@ model Firm {
   sampleData           Boolean      @default(false)
   /// The template pack the firm started from: bookkeeping, property or blank.
   pack                 String       @default("bookkeeping")
+  /// What the business does, in the owner's words. Picks the template at sign-up and tells the Assistant who it works for.
+  about                String       @default("")
   dataSource           String       @default("hosted")
   openbotOrgId         String       @default("")
   openbotPersonId      String       @default("")

@@ -4,7 +4,7 @@ The single source of truth for what works, what doesn't, and how we know. It liv
 repo, not in anyone's memory, and every change that adds, removes or breaks something updates it
 in the same commit (see `CLAUDE.md`).
 
-**Last updated:** 2026-11-29 · first-run guide, product name per pack, Google sign-up keeps the pack.
+**Last updated:** 2026-11-30 · sign-up picks the template from what the business does.
 **Status key:**
 - ✅ **Works:** tested and passing. The test that proves it is named.
 - 🟡 **Works, not yet proven live:** passes against stand-ins (mock model, stripe-mock, local OpenBot) but hasn't run against the real service.
@@ -23,8 +23,8 @@ in the same commit (see `CLAUDE.md`).
 | `runs.py` | 13 |
 | `dashboard.py` | 17 |
 | `generated.py` | 13 |
-| `industry.py` | 18 |
-| `firstrun.py` | 20 |
+| `industry.py` | 19 |
+| `firstrun.py` | 31 |
 | `billtest.py` | checkout and billing portal |
 
 The OpenBot package has its own check: `node openbot/tools/validate.js` (loader rules plus 38 guardrail cases).
@@ -83,7 +83,10 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | Getting-started guide on the home page | ✅ | `firstrun.py`. Steps tick themselves off from the firm's data (own workflow built, an app connected, an Assistant run) and the guide can be hidden; hiding is saved per firm. Owners and admins only. |
 | A blank start opens the builder with a welcome | ✅ | `firstrun.py` |
 | Home page numbers fit the business | ✅ | `firstrun.py`. Bookkeeping keeps its practice numbers; other packs get generic ones (waiting on you, workflows on, records, Assistant runs). |
-| The guide asks what the business does and picks a pack for them | ⛔ | The pack is chosen on the sign-up form from three options. |
+| Sign-up asks what the business does and picks the closest template | ✅ | `firstrun.py`. Word matching against each pack's keywords (`lib/packs/match.ts`), shown with the words that matched; no match means a blank start; a template picked by hand is never overridden. ⚠️ Word matching, not AI: an unusual description can pick the wrong template, so the choice stays visible and changeable. |
+| What the business does is saved on the firm, editable in Settings › Firm | ✅ | `firstrun.py` |
+| The Assistant is told what the business does on every run, labelled as information | 🟡 | `industry.py`, against the stand-in model. |
+| More industries (home services, cleaning, law and others) | ⛔ | Gathering guide and zip format written; packs not imported yet, and there's no importer. |
 | Import or export a firm's workflows as a template | ⛔ | |
 
 ## Bots (OpenBot)
@@ -147,6 +150,8 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 6. Optionally replace the Composio key, which was shared in chat.
 
 ## Change log
+
+- **2026-11-30:** Sign-up asks "What does your business do?", picks the closest template from it, saves it on the firm (new `Firm.about` column) and passes it to the Assistant on every run.
 
 - **2026-11-29:** First run: a getting-started guide on the home page, blank starts open the builder, the product name follows the pack, home numbers fit the business, and Google sign-up keeps the pack. New suite `firstrun.py`.
 

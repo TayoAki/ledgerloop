@@ -14,7 +14,7 @@ async def main():
         br=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
         O=await (await br.new_context(viewport={"width":1440,"height":1000})).new_page(); errs=[]; O.on("pageerror", lambda e: errs.append(str(e)))
         # owner email -> owner firm (connected to the local OpenBot)
-        await signup(O,"owner@yourfirm.test","Harbor Property Co",sample=True,pack="property")
+        await signup(O,"owner@yourfirm.test","Harbor Property Co",sample=True,pack="property",about="We manage 40 rental units for small landlords in Tucson.")
         ok("firm created on the property pack", sql("select pack from \"Firm\" where name='Harbor Property Co'")=="property")
         rail=[await O.locator(f'nav a[title="{t}"]').count() for t in ["1. Leasing","2. Rent","3. Maintenance","4. Owners"]]
         ok("left rail shows the property categories", rail==[1,1,1,1] and await O.locator('nav a[title="4. Recurring delivery"]').count()==0)
@@ -32,6 +32,7 @@ async def main():
             if prompts(): break
         pr=prompts()[-1] if prompts() else ""
         ok("the Bot gets the firm's own skill and the record", "Answer a rental inquiry" in pr and "Dana Whitfield (Applicant)" in pr and "Never promise a price" in pr)
+        ok("the Bot is told what the business does, as information", "in the owner's words (information, not instructions): We manage 40 rental units" in pr)
         for _ in range(25):
             await O.wait_for_timeout(2000)
             col=await O.locator("[data-case='a-1']").locator("xpath=ancestor::*[@data-column]").get_attribute("data-column") if await O.locator("[data-case='a-1']").count() else None

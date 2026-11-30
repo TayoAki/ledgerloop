@@ -6,6 +6,7 @@ import { firmsForUser } from "@/lib/server/firms";
 const Patch = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   timezone: z.string().max(60).optional(),
+  about: z.string().trim().max(500).optional(),
   dataSource: z.enum(["hosted", "openbot"]).optional(),
   openbotOrgId: z.string().max(200).optional(),
   openbotPersonId: z.string().max(200).optional(),

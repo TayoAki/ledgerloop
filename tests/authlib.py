@@ -14,9 +14,10 @@ async def login(pg, email, path="/login"):
     await pg.goto(B+path); await pg.fill('input[aria-label="Work email"]', email)
     await pg.locator('button[type=submit]').first.click(); await pg.wait_for_timeout(300)
     await pg.goto(link_for(email, n)); await pg.wait_for_load_state("networkidle")
-async def signup(pg, email, firm, sample=True, plan="", pack=""):
+async def signup(pg, email, firm, sample=True, plan="", pack="", about=""):
     n=loglen()
     await pg.goto(B+"/signup"+(f"?plan={plan}" if plan else "")); await pg.fill('input[aria-label="Firm name"]', firm); await pg.fill('input[aria-label="Work email"]', email)
+    if about: await pg.fill('textarea[aria-label="What does your business do"]', about)
     if pack: await pg.check(f'input[name="pack"][value="{pack}"]')
     if sample: await pg.check('input[aria-label="Start with a sample practice"]')
     await pg.get_by_role("button", name="Create my firm").click(); await pg.wait_for_timeout(300)

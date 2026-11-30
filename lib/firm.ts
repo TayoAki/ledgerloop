@@ -20,6 +20,7 @@ export interface Firm {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   timezone: string;
+  about?: string;
   sampleData: boolean;
   pack: string;
   dataSource: DataSourceKind;
@@ -41,7 +42,7 @@ interface FirmStore {
   setFirms: (firms: Firm[]) => void;
   setActive: (id: string) => void;
   refresh: () => Promise<void>;
-  updateFirm: (id: string, patch: Partial<Pick<Firm, "name" | "timezone" | "dataSource" | "openbotOrgId" | "openbotPersonId">>) => Promise<string | null>;
+  updateFirm: (id: string, patch: Partial<Pick<Firm, "name" | "timezone" | "about" | "dataSource" | "openbotOrgId" | "openbotPersonId">>) => Promise<string | null>;
   createFirm: (name: string, sampleData?: boolean) => Promise<{ id?: string; error?: string }>;
 }
 
