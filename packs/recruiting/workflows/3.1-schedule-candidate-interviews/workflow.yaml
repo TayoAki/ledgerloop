@@ -1,0 +1,36 @@
+id: rc-schedule-candidate-interviews
+code: '3.1'
+name: Schedule candidate interviews
+category: 3
+applies_to:
+  type: candidate
+  stages:
+  - Submitted
+  - Interview
+trigger: A hiring contact authorizes an interview and shares availability.
+approve: Recruiter rechecks availability and sends the invitations.
+guardrail: Hold if a time zone, attendee, accommodation routing or interview length is unresolved. Never expose other
+  candidates. Recruiters own selection decisions. Use job-related evidence only. Never rank or exclude candidates, infer
+  protected traits or disclose materials beyond the permitted role.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Interview authorized
+  detail: A hiring contact authorizes an interview and shares availability.
+- kind: agent
+  label: Match availability
+  detail: Check the candidate’s authorized thread and interviewer availability sheet with explicit time zones. Use the
+    authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check the proposed slot
+  detail: Hold if a time zone, attendee, accommodation routing or interview length is unresolved. Never expose other
+    candidates.
+- kind: agent
+  label: Draft separate confirmations
+  detail: Show each recipient the same time in their local zone, format and authorized meeting details. Mark the slot
+    tentative until staff books it.
+- kind: approval
+  label: Review before release
+  detail: Recruiter rechecks availability and sends the invitations.

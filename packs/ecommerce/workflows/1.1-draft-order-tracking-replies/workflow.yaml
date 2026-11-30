@@ -1,0 +1,41 @@
+id: ec-draft-order-tracking-replies
+code: '1.1'
+name: Draft order tracking replies
+category: 1
+applies_to:
+  type: order
+  stages:
+  - Placed
+  - Packed
+  - Shipped
+  - Delivered
+trigger: A buyer asks where an order is.
+approve: Support lead checks the latest carrier entry and sends the reply.
+guardrail: Distinguish label creation, carrier acceptance and delivery scans. Hold stale or mismatched tracking and never
+  promise arrival.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Tracking question received
+  detail: A buyer asks where an order is.
+- kind: agent
+  label: Read fulfillment status
+  detail: Use the matched order export, carrier scan timestamp and verified tracking reference available to the support
+    team. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check the last scan
+  detail: Distinguish label creation, carrier acceptance and delivery scans. Hold stale or mismatched tracking and never
+    promise arrival.
+- kind: branch
+  label: Classify the shipment event
+  detail: For label creation only, ask fulfillment to verify handoff. For a carrier scan, report its timestamp and status.
+    For a delivered status the buyer disputes, hand the case to support without closing it.
+- kind: agent
+  label: Draft the tracking reply
+  detail: State the latest verified event and any carrier-provided estimate with attribution. Flag delivery disputes
+    for staff.
+- kind: approval
+  label: Review before release
+  detail: Support lead checks the latest carrier entry and sends the reply.

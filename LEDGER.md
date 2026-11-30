@@ -4,7 +4,7 @@ The single source of truth for what works, what doesn't, and how we know. It liv
 repo, not in anyone's memory, and every change that adds, removes or breaks something updates it
 in the same commit (see `CLAUDE.md`).
 
-**Last updated:** 2026-11-30 · sign-up picks the template from what the business does.
+**Last updated:** 2026-11-30 · 18 industry packs imported; SOPs written in-app.
 **Status key:**
 - ✅ **Works:** tested and passing. The test that proves it is named.
 - 🟡 **Works, not yet proven live:** passes against stand-ins (mock model, stripe-mock, local OpenBot) but hasn't run against the real service.
@@ -25,6 +25,8 @@ in the same commit (see `CLAUDE.md`).
 | `generated.py` | 13 |
 | `industry.py` | 19 |
 | `firstrun.py` | 31 |
+| `docs.py` | 14 |
+| `importer.py` | 24 (checker); `--app` adds the install, sign-up and run path |
 | `billtest.py` | checkout and billing portal |
 
 The OpenBot package has its own check: `node openbot/tools/validate.js` (loader rules plus 38 guardrail cases).
@@ -76,6 +78,7 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | Firms built before definitions moved into firm data get the bookkeeping pack automatically | ✅ | Code in `switchFirm`. Your live firm takes this path. |
 | Builder: new workflow, new category, new kind of record | ✅ | `industry.py` |
 | A new workflow gets a skill written from its description | ✅ | `industry.py`. The skill is editable on the SOP tab, and the workflow can be deleted there. |
+| SOPs & docs written by the app from each firm's own workflows, one page per workflow, plus a printable handbook | ✅ | `docs.py`. Trigger, what it works on, steps as edited, approval, rule, apps, the Assistant's instructions (with references) and any saved method. Nothing links out of the app. ⛔ Firms can't upload their own documents (price lists, templates) here yet; they live in a pack's references or a workflow's skill. |
 | Records pages: add, change stage, delete | ✅ | `industry.py` |
 | Custom record fields beyond text, number, date and email | ⛔ | |
 | Numbers declared per category for firm-made categories | ⛔ | They get the standard generated numbers. |
@@ -86,7 +89,13 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 | Sign-up asks what the business does and picks the closest template | ✅ | `firstrun.py`. Word matching against each pack's keywords (`lib/packs/match.ts`), shown with the words that matched; no match means a blank start; a template picked by hand is never overridden. ⚠️ Word matching, not AI: an unusual description can pick the wrong template, so the choice stays visible and changeable. |
 | What the business does is saved on the firm, editable in Settings › Firm | ✅ | `firstrun.py` |
 | The Assistant is told what the business does on every run, labelled as information | 🟡 | `industry.py`, against the stand-in model. |
-| More industries (home services, cleaning, law and others) | ⛔ | Gathering guide and zip format written; packs not imported yet, and there's no importer. |
+| Import template packs from a zip | ✅ | `importer.py`. `python3 scripts/import-packs.py packs.zip [--check]`: checks every file (ids, categories, stages, steps, the approval step, apps, skill header, referenced files, samples), reports by file, installs only packs that pass, and keeps their source in `packs/<id>/`. Reads only text files and refuses paths outside the zip. |
+| An imported pack on sign-up, picked from its keywords, with its pages, sample data and skills | ✅ | `importer.py --app`, with the example pack. The run part is against the stand-in model. |
+| Reference files reach the Assistant | ✅ | `importer.py`. Text files (.md, .txt, .csv) are folded into the skill, up to 8,000 characters each and 20,000 per workflow. ⛔ PDFs and Word files aren't read; the report asks for them as .md. |
+| Importing from inside the app | ⛔ | It's a command, then a deploy. Packs live in the code, not the database, so a new pack needs a deploy. |
+| 20 templates on sign-up: bookkeeping, property and 18 imported (auto repair, catering and events, cleaning, contractor, dental office, ecommerce, fitness studio, home services, insurance agency, landscaping, law firm, marketing agency, mortgage broker, nonprofit, real estate agent, recruiting, salon and spa, tax prep) | ✅ | `importer.py`, `docs.py`. Sources in `packs/<id>/`. 🟡 None has run against a real business's apps or the real model yet. |
+| Sign-up picks the right template for typical descriptions | ✅ | 29 of 30 sample descriptions in testing; matching uses word stems, whole keyword phrases count more, and a pick from single words is shown as a close call. ⚠️ Still word matching: a description that uses none of a pack's words gets a blank start. |
+| Apps beyond Gmail, QuickBooks, Drive and web research in a pack | ⛔ | The importer refuses others and says so. |
 | Import or export a firm's workflows as a template | ⛔ | |
 
 ## Bots (OpenBot)
@@ -150,6 +159,10 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 6. Optionally replace the Composio key, which was shared in chat.
 
 ## Change log
+
+- **2026-11-30:** Imported 18 industry packs from your zip. The importer now allows field keys with underscores, flags risky wording only when it isn't negated ("Never transfer funds" is the rule working), and checks the lengths the app accepts (skills up to 24,000 characters; trigger, approval and guardrail up to 600, both raised from the old caps). The matcher handles word stems and phrase strength. SOPs & docs now come from each firm's workflows instead of links to private Claude documents.
+
+- **2026-11-30:** Pack importer (`scripts/import-packs.py`), example home-services pack, sign-up list compacted for many templates, and the guide's step format changed to one key per line after the importer caught commas breaking the short style.
 
 - **2026-11-30:** Sign-up asks "What does your business do?", picks the closest template from it, saves it on the firm (new `Firm.about` column) and passes it to the Assistant on every run.
 

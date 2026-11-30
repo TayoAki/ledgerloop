@@ -1,0 +1,38 @@
+id: cleaning
+name: Cleaning service
+blurb: Turn walkthroughs into quotes, assign cleans and follow up on service or billing issues.
+product: Cleaning office assistant
+keywords:
+- house cleaning
+- office cleaning
+- janitorial service
+- move-out clean
+- cleaning crew
+- deep clean
+- maid service
+categories:
+- id: 1
+  name: Get customers
+- id: 2
+  name: Schedule
+- id: 3
+  name: Quality
+- id: 4
+  name: Billing
+record_types:
+- id: customer
+  name: Customer
+  plural: Customers
+  stages:
+  - Inquiry
+  - Quoted
+  - Booked
+  - Recurring
+  - Lost
+  fields:
+  - key: site_type
+    label: Site type
+    type: text
+  - key: service
+    label: Clean type
+    type: text

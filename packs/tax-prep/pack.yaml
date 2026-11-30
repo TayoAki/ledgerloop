@@ -1,0 +1,38 @@
+id: tax-prep
+name: Tax preparation office
+blurb: Prepare returning-client invitations, track documents and route preparation questions to reviewers.
+product: Tax office assistant
+keywords:
+- tax preparer
+- tax preparation office
+- tax organizer
+- return preparation
+- tax season
+- returning taxpayer
+- extension list
+categories:
+- id: 1
+  name: Intake
+- id: 2
+  name: Documents
+- id: 3
+  name: Preparation
+- id: 4
+  name: Follow-up
+record_types:
+- id: taxpayer
+  name: Taxpayer
+  plural: Taxpayers
+  stages:
+  - Returning
+  - Docs in
+  - Prepared
+  - Reviewed
+  - Filed
+  fields:
+  - key: file_ref
+    label: Office file
+    type: text
+  - key: desk
+    label: Assigned desk
+    type: text

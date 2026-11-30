@@ -1,0 +1,35 @@
+id: rc-prepare-30-day-placement-check-ins
+code: '4.1'
+name: Prepare 30-day placement check-ins
+category: 4
+applies_to:
+  type: candidate
+  stages:
+  - Placed
+trigger: A verified placement approaches its 30-day check-in.
+approve: Placement lead approves and sends the two private check-ins separately.
+guardrail: Do not share one party’s feedback with the other. Route complaints or requests for confidentiality to the
+  placement lead. Recruiters own selection decisions. Use job-related evidence only. Never rank or exclude candidates,
+  infer protected traits or disclose materials beyond the permitted role.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Placement check-in due
+  detail: A verified placement approaches its 30-day check-in.
+- kind: agent
+  label: Read placement notes
+  detail: Use the confirmed start date, role, assigned recruiter and agreed check-in route in Drive. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Keep feedback separate
+  detail: Do not share one party’s feedback with the other. Route complaints or requests for confidentiality to the placement
+    lead.
+- kind: agent
+  label: Draft two check-ins
+  detail: Ask the placed candidate about onboarding and support. Ask the client contact about role setup and outstanding
+    arrangements.
+- kind: approval
+  label: Review before release
+  detail: Placement lead approves and sends the two private check-ins separately.

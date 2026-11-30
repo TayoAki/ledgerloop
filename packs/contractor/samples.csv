@@ -1,0 +1,7 @@
+type,name,stage,project_type,phase
+project,Kitchen inquiry,Lead,Kitchen remodel,Walkthrough
+project,Bath bid,Bid,Bath remodel,Estimating
+project,Deck agreement,Signed,Deck,Prestart
+project,Office buildout,In progress,Interior fit-out,Finishes
+project,Hall closeout,Punch list,Addition,Touch-ups
+project,Entry archive,Closed,Entry remodel,Complete

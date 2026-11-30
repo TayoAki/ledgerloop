@@ -1,0 +1,32 @@
+id: fs-prepare-trial-follow-ups
+code: '1.1'
+name: Prepare trial follow-ups
+category: 1
+star: true
+applies_to:
+  type: member
+  stages:
+  - Trial
+trigger: A recorded introductory class is completed.
+approve: Membership lead checks trial status and sends the follow-up.
+guardrail: Hold no-shows, opt-outs and trials already converted to memberships. Never make health or outcome claims.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Trial completed
+  detail: A recorded introductory class is completed.
+- kind: agent
+  label: Read the trial record
+  detail: Look up attendance, the member’s contact preference and the current studio pass sheet in Drive. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check eligibility
+  detail: Hold no-shows, opt-outs and trials already converted to memberships. Never make health or outcome claims.
+- kind: agent
+  label: Draft the follow-up
+  detail: Mention the attended class and offer the approved information for a next visit. Keep any purchase optional.
+- kind: approval
+  label: Review before release
+  detail: Membership lead checks trial status and sends the follow-up.

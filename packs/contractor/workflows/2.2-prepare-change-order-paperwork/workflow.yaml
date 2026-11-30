@@ -1,0 +1,36 @@
+id: gc-prepare-change-order-paperwork
+code: '2.2'
+name: Prepare change-order paperwork
+category: 2
+applies_to:
+  type: project
+  stages:
+  - Signed
+  - In progress
+  - Punch list
+trigger: A project team member records a requested scope change.
+approve: Project manager approves the paperwork and obtains any required signatures.
+guardrail: Mark missing cost or schedule impact as pending. Never sign, authorize work or describe an unsigned proposal
+  as approved.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Scope change requested
+  detail: A project team member records a requested scope change.
+- kind: agent
+  label: Compare scope versions
+  detail: Match the request to the signed scope, current drawings and estimator-approved cost and time impact. Use the
+    authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check authorization
+  detail: Mark missing cost or schedule impact as pending. Never sign, authorize work or describe an unsigned proposal
+    as approved.
+- kind: agent
+  label: Draft the change order
+  detail: Record requester, baseline, proposed revision, price impact and milestone effects. Leave approval fields for
+    the authorized people.
+- kind: approval
+  label: Review before release
+  detail: Project manager approves the paperwork and obtains any required signatures.

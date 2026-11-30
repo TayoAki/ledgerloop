@@ -1,0 +1,35 @@
+id: cl-handle-a-cleaning-complaint
+code: '3.1'
+name: Handle a cleaning complaint
+category: 3
+applies_to:
+  type: customer
+  stages:
+  - Booked
+  - Recurring
+trigger: A customer reports an issue after a clean.
+approve: Service manager reviews the incident record and sends the acknowledgment.
+guardrail: Attribute unverified claims to the reporter. Escalate reported damage or injury to the manager before any
+  customer response.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Complaint received
+  detail: A customer reports an issue after a clean.
+- kind: agent
+  label: Read the report
+  detail: Match the message to the visit sheet and record which room or surface the customer identified. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Protect disputed facts
+  detail: Attribute unverified claims to the reporter. Escalate reported damage or injury to the manager before any customer
+    response.
+- kind: agent
+  label: Draft an acknowledgment
+  detail: Reflect the concern, identify the visit under review and ask for one detail the supervisor needs. Leave remedies
+    for the manager.
+- kind: approval
+  label: Review before release
+  detail: Service manager reviews the incident record and sends the acknowledgment.

@@ -1,0 +1,35 @@
+id: ec-prepare-return-requests
+code: '2.2'
+name: Prepare return requests
+category: 2
+applies_to:
+  type: order
+  stages:
+  - Delivered
+  - Returned
+trigger: A buyer asks to return or exchange an item.
+approve: Returns lead decides the outcome and sends any authorized instructions.
+guardrail: Flag missing proof, damaged items, prior returns and policy exceptions. Never authorize a refund, issue a
+  label or collect payment details.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Return requested
+  detail: A buyer asks to return or exchange an item.
+- kind: agent
+  label: Match the policy version
+  detail: Check the order, delivery date, item and applicable policy version in Drive against the customer’s authorized
+    message. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check exceptions
+  detail: Flag missing proof, damaged items, prior returns and policy exceptions. Never authorize a refund, issue a label
+    or collect payment details.
+- kind: agent
+  label: Draft a return case
+  detail: Summarize the request, supporting facts, policy section and decision needed. Prepare neutral acknowledgment
+    wording.
+- kind: approval
+  label: Review before release
+  detail: Returns lead decides the outcome and sends any authorized instructions.

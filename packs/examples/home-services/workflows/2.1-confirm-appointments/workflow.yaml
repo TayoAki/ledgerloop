@@ -1,0 +1,19 @@
+id: hs-confirm
+code: "2.1"
+name: Confirm and remind appointments
+category: 2
+applies_to: {type: job, stages: [Scheduled]}
+trigger: The day before each scheduled visit
+approve: Each confirmation message
+guardrail: Never move an appointment without the customer's yes
+connects: [Gmail]
+steps:
+  - kind: trigger
+    label: Day before
+    detail: Visits on tomorrow's schedule
+  - kind: agent
+    label: Draft confirmations
+    detail: Time window, technician, what to have ready
+  - kind: approval
+    label: You send
+    detail: Check the times

@@ -1,0 +1,33 @@
+id: ar-draft-estimate-approval-messages
+code: '2.1'
+name: Draft estimate approval messages
+category: 2
+applies_to:
+  type: repair-order
+  stages:
+  - Inspected
+trigger: A technician releases an estimate for customer authorization.
+approve: Service writer approves the message, sends it and records the customer’s decision.
+guardrail: Hold revised or conflicting estimates. Never imply approval, authorize work or add a repair absent from the
+  signed-off estimate.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Estimate released
+  detail: A technician releases an estimate for customer authorization.
+- kind: agent
+  label: Read the estimate version
+  detail: Use the signed-off technician estimate, line items, total and approved authorization route from the repair
+    order. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check approval scope
+  detail: Hold revised or conflicting estimates. Never imply approval, authorize work or add a repair absent from the
+    signed-off estimate.
+- kind: agent
+  label: Draft an authorization request
+  detail: Identify the estimate version, total and included work. Ask the customer to use the approved review route.
+- kind: approval
+  label: Review before release
+  detail: Service writer approves the message, sends it and records the customer’s decision.

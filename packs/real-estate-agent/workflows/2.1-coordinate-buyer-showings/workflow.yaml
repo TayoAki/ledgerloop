@@ -1,0 +1,33 @@
+id: re-coordinate-buyer-showings
+code: '2.1'
+name: Coordinate buyer showings
+category: 2
+applies_to:
+  type: contact
+  stages:
+  - Active
+trigger: A represented buyer asks to see one or more properties.
+approve: Buyer agent checks permissions and sends the itinerary.
+guardrail: Keep unconfirmed stops tentative and private access codes out of all drafts. Flag conflicting times or travel
+  gaps.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Showings requested
+  detail: A represented buyer asks to see one or more properties.
+- kind: agent
+  label: Read showing confirmations
+  detail: Match addresses to listing-agent confirmations in Gmail and the buyer’s approved itinerary in Drive.
+- kind: guardrail
+  label: Check access and timing
+  detail: Keep unconfirmed stops tentative and private access codes out of all drafts. Flag conflicting times or travel
+    gaps.
+- kind: agent
+  label: Draft the itinerary
+  detail: List confirmed stops in order with local times and meeting points. Put any outstanding request in a separate
+    line.
+- kind: approval
+  label: Review before release
+  detail: Buyer agent checks permissions and sends the itinerary.

@@ -1,0 +1,38 @@
+id: law-firm
+name: Small law firm
+blurb: Organize intake, matter handoffs, attorney-confirmed dates and bill review.
+product: Legal intake assistant
+keywords:
+- law firm
+- legal intake
+- law practice
+- attorney office
+- conflict check
+- matter opening
+- engagement letter
+categories:
+- id: 1
+  name: Intake
+- id: 2
+  name: Matters
+- id: 3
+  name: Deadlines
+- id: 4
+  name: Billing
+record_types:
+- id: matter
+  name: Matter
+  plural: Matters
+  stages:
+  - Inquiry
+  - Conflict check
+  - Engaged
+  - Open
+  - Closed
+  fields:
+  - key: matter_ref
+    label: Matter reference
+    type: text
+  - key: desk
+    label: Assigned desk
+    type: text

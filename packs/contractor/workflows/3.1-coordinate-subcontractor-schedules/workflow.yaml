@@ -1,0 +1,36 @@
+id: gc-coordinate-subcontractor-schedules
+code: '3.1'
+name: Coordinate subcontractor schedules
+category: 3
+applies_to:
+  type: project
+  stages:
+  - Signed
+  - In progress
+  - Punch list
+trigger: A construction milestone opens a trade scheduling window.
+approve: Superintendent confirms site readiness and sends the proposed trade window.
+guardrail: Hold overlaps, unverified predecessor completion or missing release from the site lead. Never authorize work
+  to start.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Trade window opened
+  detail: A construction milestone opens a trade scheduling window.
+- kind: agent
+  label: Read the look-ahead
+  detail: Match trade scope and availability to the current site sequence, access hours and signed-off prerequisites
+    in Drive. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check dependencies
+  detail: Hold overlaps, unverified predecessor completion or missing release from the site lead. Never authorize work
+    to start.
+- kind: agent
+  label: Draft the trade request
+  detail: Identify scope, proposed window and contact role. Mark the booking provisional until the superintendent confirms
+    it.
+- kind: approval
+  label: Review before release
+  detail: Superintendent confirms site readiness and sends the proposed trade window.

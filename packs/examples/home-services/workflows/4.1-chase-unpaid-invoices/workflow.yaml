@@ -1,0 +1,25 @@
+id: hs-chase-invoices
+code: "4.1"
+name: Chase unpaid invoices
+category: 4
+applies_to: {type: job, stages: [Invoiced]}
+trigger: Every Monday, for invoices past due
+approve: Every reminder, before it is sent
+guardrail: Never threaten collections or late fees that aren't in the signed terms; never take a payment
+connects: [QuickBooks, Gmail]
+steps:
+  - kind: trigger
+    label: Monday check
+    detail: Open invoices past their due date
+  - kind: tool
+    label: Pull the invoices
+    detail: Amount, due date, last reminder sent
+  - kind: branch
+    label: How late?
+    detail: Under 15 days, 15–45 days, over 45 days
+  - kind: agent
+    label: Draft the reminder
+    detail: Friendly, firm, or a call request, by lateness
+  - kind: approval
+    label: You send
+    detail: Review each reminder; over 45 days, you call

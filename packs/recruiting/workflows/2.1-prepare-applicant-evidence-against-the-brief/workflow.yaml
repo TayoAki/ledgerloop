@@ -1,0 +1,34 @@
+id: rc-prepare-applicant-evidence-against-the-brief
+code: '2.1'
+name: Prepare applicant evidence against the brief
+category: 2
+applies_to:
+  type: candidate
+  stages:
+  - Sourced
+  - Screened
+trigger: A recruiter requests an evidence sheet for a candidate and an approved requisition.
+approve: Recruiter reviews each source and makes every screening or disposition decision.
+guardrail: Use explicit work evidence only. Omit protected traits and proxies. Never score, rank, reject, shortlist or
+  infer qualifications. Recruiters own selection decisions. Use job-related evidence only. Never rank or exclude candidates,
+  infer protected traits or disclose materials beyond the permitted role.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Evidence sheet requested
+  detail: A recruiter requests an evidence sheet for a candidate and an approved requisition.
+- kind: tool
+  label: Pair the sources
+  detail: Read the permitted application and the current job-related criteria in the authorized Drive folder.
+- kind: guardrail
+  label: Limit the comparison
+  detail: Use explicit work evidence only. Omit protected traits and proxies. Never score, rank, reject, shortlist or
+    infer qualifications.
+- kind: agent
+  label: Prepare an evidence sheet
+  detail: For each requirement cite the application section and a factual example, or mark it unaddressed. Draft a neutral
+    follow-up question.
+- kind: approval
+  label: Recruiter reviews evidence
+  detail: Recruiter reviews each source and makes every screening or disposition decision.

@@ -1,0 +1,36 @@
+id: ce-prepare-vendor-booking-requests
+code: '3.1'
+name: Prepare vendor booking requests
+category: 3
+applies_to:
+  type: event
+  stages:
+  - Proposal
+  - Booked
+  - Final details
+trigger: An approved event plan calls for an outside supplier.
+approve: Event lead approves the vendor, terms and request before personally booking.
+guardrail: Hold conflicting terms, an unapproved deposit or missing cancellation wording. Never accept a vendor contract
+  or reserve stock.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Supplier needed
+  detail: An approved event plan calls for an outside supplier.
+- kind: agent
+  label: Read the vendor brief
+  detail: Match the approved supplier, service specification, load-in time and quote in Drive to the latest correspondence.
+    Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check booking authority
+  detail: Hold conflicting terms, an unapproved deposit or missing cancellation wording. Never accept a vendor contract
+    or reserve stock.
+- kind: agent
+  label: Draft the booking request
+  detail: Summarize the quantities and site logistics. Ask the supplier to confirm availability and final terms to the
+    event lead.
+- kind: approval
+  label: Review before release
+  detail: Event lead approves the vendor, terms and request before personally booking.

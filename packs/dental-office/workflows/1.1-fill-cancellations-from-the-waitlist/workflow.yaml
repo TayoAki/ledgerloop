@@ -1,0 +1,38 @@
+id: df-fill-cancellations-from-the-waitlist
+code: '1.1'
+name: Fill cancellations from the waitlist
+category: 1
+star: true
+applies_to:
+  type: patient
+  stages:
+  - New
+  - Scheduled
+  - Seen
+  - Recall due
+trigger: A booked slot is released and staff requests a waitlist match.
+approve: Front desk lead approves the next eligible contact and handles the offer.
+guardrail: Follow the office’s recorded waitlist order. Route clinical priority questions to a clinician. Never change
+  a booking. Stay within front-office administration. Never give medical or coverage advice, determine clinical priority,
+  diagnose, file or sign. Hold if the office has not approved the workspace for these records.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Slot released
+  detail: A booked slot is released and staff requests a waitlist match.
+- kind: tool
+  label: Read the approved schedule
+  detail: Use the restricted occupancy and waitlist extract, recorded appointment type, duration and contact permission
+    in Drive.
+- kind: guardrail
+  label: Check fit and priority
+  detail: Follow the office’s recorded waitlist order. Route clinical priority questions to a clinician. Never change
+    a booking.
+- kind: agent
+  label: Prepare one offer
+  detail: Identify the next eligible person and their permitted contact route. Give staff a reply-by time only if office
+    policy supplies one.
+- kind: approval
+  label: Approve the handoff
+  detail: Front desk lead approves the next eligible contact and handles the offer.

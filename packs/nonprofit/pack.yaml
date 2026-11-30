@@ -1,0 +1,71 @@
+id: nonprofit
+name: Small nonprofit
+blurb: Acknowledge gifts, track grant milestones and coordinate volunteers and events.
+product: Nonprofit office assistant
+keywords:
+- nonprofit
+- charity
+- donor stewardship
+- grant application
+- volunteer shifts
+- fundraising event
+- gift acknowledgment
+categories:
+- id: 1
+  name: Donors
+- id: 2
+  name: Grants
+- id: 3
+  name: Volunteers
+- id: 4
+  name: Events
+record_types:
+- id: donor
+  name: Donor
+  plural: Donors
+  stages:
+  - Prospect
+  - First gift
+  - Repeat
+  - Major
+  - Lapsed
+  fields:
+  - key: program
+    label: Program
+    type: text
+  - key: contact_route
+    label: Contact route
+    type: text
+- id: grant
+  name: Grant
+  plural: Grants
+  stages:
+  - Research
+  - Drafting
+  - Submitted
+  fields:
+  - key: program
+    label: Program
+    type: text
+- id: shift
+  name: Volunteer shift
+  plural: Volunteer shifts
+  stages:
+  - Planned
+  - Assigned
+  - Complete
+  fields:
+  - key: program
+    label: Program
+    type: text
+- id: event
+  name: Fundraising event
+  plural: Fundraising events
+  stages:
+  - Planning
+  - Confirmed
+  - Complete
+  fields:
+  - key: program
+    label: Program
+    type: text

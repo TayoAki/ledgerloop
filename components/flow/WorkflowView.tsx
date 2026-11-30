@@ -28,7 +28,6 @@ const STEP_LABEL: Record<string, string> = { done: "Done", needs_approval: "Need
 
 const FlowCanvas = dynamic(() => import("./FlowCanvas"), { ssr: false });
 const TABS = ["Canvas", "Runs", "SOP", "Settings"] as const;
-const SOP_URL = "https://claude.ai/artifact/Sx5yCcmpiwcPir6q9mij8B";
 
 export default function WorkflowView({ id }: { id: string }) {
   const wf = useWorkflowDef(id)!;
@@ -302,7 +301,7 @@ export default function WorkflowView({ id }: { id: string }) {
               ) : <p className="text-sm text-ink-soft">Run it with {bot.botName}, then on the Runs tab choose <b>Save as the way to do it</b> on a run that went well. Later runs repeat that method.</p>}
             </Card>
           )}
-          <a href={SOP_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-brand"><Link2 size={14} /> Open the full SOPs doc</a>
+          <Link href={`/docs/${id}`} className="inline-flex items-center gap-1.5 text-sm text-brand"><Link2 size={14} /> Open the SOP document</Link>
         </div>
       )}
       {tab === "Settings" && (

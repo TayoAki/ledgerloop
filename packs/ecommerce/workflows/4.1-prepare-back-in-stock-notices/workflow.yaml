@@ -1,0 +1,31 @@
+id: ec-prepare-back-in-stock-notices
+code: '4.1'
+name: Prepare back-in-stock notices
+category: 4
+applies_to:
+  type: item
+  stages:
+  - Active
+  - Low stock
+trigger: A SKU on the notification list has confirmed sellable stock.
+approve: Merchandising lead verifies stock and consent and sends approved notices.
+guardrail: Exclude reserved or quarantined units, unsubscribed contacts and sign-ups already notified for this restock.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Restock confirmed
+  detail: A SKU on the notification list has confirmed sellable stock.
+- kind: tool
+  label: Match receipts to sign-ups
+  detail: Read the dated inventory snapshot and SKU-specific notification permissions from the authorized Drive exports.
+- kind: guardrail
+  label: Check sellable status
+  detail: Exclude reserved or quarantined units, unsubscribed contacts and sign-ups already notified for this restock.
+- kind: agent
+  label: Draft a product notice
+  detail: Use the approved product name and current listing reference. Avoid guarantees about future availability and
+    expose no recipient list.
+- kind: approval
+  label: Review before release
+  detail: Merchandising lead verifies stock and consent and sends approved notices.

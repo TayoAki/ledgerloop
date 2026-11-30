@@ -1,0 +1,32 @@
+id: np-track-grant-deadlines
+code: '2.1'
+name: Track grant deadlines
+category: 2
+applies_to:
+  type: grant
+  stages:
+  - Research
+  - Drafting
+  - Submitted
+trigger: A grant lead adds a funder notice or revised milestone.
+approve: Grants lead verifies milestone sources and approves the internal tracker.
+guardrail: Flag time zones, inconsistent versions and missing dates. Never submit an application or certify information.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Grant notice added
+  detail: A grant lead adds a funder notice or revised milestone.
+- kind: tool
+  label: Read the funder notice
+  detail: Use the dated notice stored in Drive and the program’s grant work plan. Distinguish internal review from the
+    funder deadline.
+- kind: guardrail
+  label: Check date certainty
+  detail: Flag time zones, inconsistent versions and missing dates. Never submit an application or certify information.
+- kind: agent
+  label: Build the milestone list
+  detail: For each confirmed date, record deliverable, source page, owner and approved internal review date.
+- kind: approval
+  label: Approve the handoff
+  detail: Grants lead verifies milestone sources and approves the internal tracker.

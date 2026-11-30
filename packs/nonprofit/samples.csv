@@ -1,0 +1,10 @@
+type,name,stage,program,contact_route
+donor,First supporter,First gift,Arts fund,Email
+donor,Repeat supporter,Repeat,Food program,Letter
+donor,Major supporter,Major,General fund,Office call
+donor,Lapsed supporter,Lapsed,Arts fund,Email
+donor,Prospective supporter,Prospect,General fund,Letter
+grant,Spring grant,Drafting,Arts fund,
+shift,Pantry shift,Assigned,Food program,
+shift,Box packing,Planned,Food program,
+event,Benefit evening,Confirmed,Arts fund,

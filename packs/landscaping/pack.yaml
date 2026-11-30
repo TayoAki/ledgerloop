@@ -1,0 +1,38 @@
+id: landscaping
+name: Landscaping and lawn care
+blurb: Prepare estimates, plan seasonal routes and reconcile maintenance invoices.
+product: Landscape office assistant
+keywords:
+- lawn care
+- mowing route
+- landscaper
+- grounds maintenance
+- mulch installation
+- leaf cleanup
+- turf maintenance
+categories:
+- id: 1
+  name: Sales
+- id: 2
+  name: Seasonal work
+- id: 3
+  name: Crews
+- id: 4
+  name: Billing
+record_types:
+- id: property
+  name: Property
+  plural: Properties
+  stages:
+  - Lead
+  - Estimate
+  - Contract
+  - Active
+  - Renewal
+  fields:
+  - key: service
+    label: Service
+    type: text
+  - key: route
+    label: Route
+    type: text

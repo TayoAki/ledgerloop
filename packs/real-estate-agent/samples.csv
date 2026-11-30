@@ -1,0 +1,6 @@
+type,name,stage,side,area
+contact,Portal inquiry,Lead,Buyer,North
+contact,Showing request,Active,Buyer,East
+contact,Sale in progress,Under contract,Seller,West
+contact,Completed purchase,Closed,Buyer,South
+contact,Anniversary outreach,Past client,Seller,Central

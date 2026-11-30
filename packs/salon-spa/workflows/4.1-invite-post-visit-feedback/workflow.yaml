@@ -1,0 +1,33 @@
+id: ss-invite-post-visit-feedback
+code: '4.1'
+name: Invite post-visit feedback
+category: 4
+applies_to:
+  type: client
+  stages:
+  - Regular
+  - Booked
+trigger: The feedback batch opens for completed appointments.
+approve: Salon manager verifies the completed visit and sends the invitation.
+guardrail: Skip repeat invitations for the same visit and contacts without permission. Apply the same criteria across
+  satisfaction levels.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Feedback batch opened
+  detail: The feedback batch opens for completed appointments.
+- kind: agent
+  label: Read completion flags
+  detail: Use the signed-off visit list and contact permission in Drive, then check Gmail for an earlier request.
+- kind: guardrail
+  label: Check eligibility
+  detail: Skip repeat invitations for the same visit and contacts without permission. Apply the same criteria across
+    satisfaction levels.
+- kind: agent
+  label: Draft the invitation
+  detail: Invite honest feedback and provide the manager’s approved private feedback route.
+- kind: approval
+  label: Review before release
+  detail: Salon manager verifies the completed visit and sends the invitation.

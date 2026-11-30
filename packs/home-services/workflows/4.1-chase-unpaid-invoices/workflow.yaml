@@ -1,0 +1,37 @@
+id: hs-chase-unpaid-invoices
+code: '4.1'
+name: Chase unpaid invoices
+category: 4
+star: true
+applies_to:
+  type: job
+  stages:
+  - Invoiced
+trigger: Every Monday, review open invoices after their due date.
+approve: Owner reviews and sends each email or makes the call for the oldest balances.
+guardrail: Skip paid or disputed balances and any invoice reminded in the last seven days. Never take a payment or add
+  a fee.
+connects:
+- QuickBooks
+- Gmail
+steps:
+- kind: trigger
+  label: Monday receivables check
+  detail: Every Monday, review open invoices after their due date.
+- kind: agent
+  label: Pull open balances
+  detail: Read the invoice, balance, due date, payment link and terms in QuickBooks. Check Gmail for the last contact.
+- kind: guardrail
+  label: Screen out exceptions
+  detail: Skip paid or disputed balances and any invoice reminded in the last seven days. Never take a payment or add
+    a fee.
+- kind: branch
+  label: Choose the follow-up
+  detail: Under 15 days late, draft a friendly nudge. From 15 through 45 days late, restate the signed terms. Over 45
+    days late, prepare an internal call note.
+- kind: agent
+  label: Prepare the draft or call note
+  detail: Use the current open balance and only a verified invoice link. For a call, summarize dates and prior contacts.
+- kind: approval
+  label: Review reminder or call note
+  detail: Owner reviews and sends each email or makes the call for the oldest balances.

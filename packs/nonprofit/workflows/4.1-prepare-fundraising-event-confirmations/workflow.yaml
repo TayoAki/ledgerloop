@@ -1,0 +1,35 @@
+id: np-prepare-fundraising-event-confirmations
+code: '4.1'
+name: Prepare fundraising event confirmations
+category: 4
+applies_to:
+  type: event
+  stages:
+  - Planning
+  - Confirmed
+trigger: Registration closes or an event logistics update is approved.
+approve: Events lead verifies event details and sends individual confirmations.
+guardrail: Hold unconfirmed registration and accessibility requests that staff have not resolved. Keep attendee and donor
+  lists private.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Event update approved
+  detail: Registration closes or an event logistics update is approved.
+- kind: agent
+  label: Read the event roster
+  detail: Match registration status, attendee contact permissions and current venue instructions in Drive. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check audience and access
+  detail: Hold unconfirmed registration and accessibility requests that staff have not resolved. Keep attendee and donor
+    lists private.
+- kind: agent
+  label: Draft the confirmation
+  detail: State event date, local check-in time, entrance and the coordinator’s approved contact route. Keep donation
+    information separate.
+- kind: approval
+  label: Review before release
+  detail: Events lead verifies event details and sends individual confirmations.

@@ -1,0 +1,33 @@
+id: lf-draft-engagement-letters
+code: '1.2'
+name: Draft engagement letters
+category: 1
+applies_to:
+  type: matter
+  stages:
+  - Conflict check
+  - Engaged
+trigger: Counsel records conflict clearance and authorizes an engagement draft.
+approve: Responsible attorney approves the draft and handles sending and signatures.
+guardrail: Stop unless clearance, client entity, scope, fee language and template version are confirmed by counsel. Stay
+  within administrative paperwork. Never give legal advice, clear conflicts, interpret obligations, file or sign. Limit
+  access to the assigned matter team.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Draft authorized
+  detail: Counsel records conflict clearance and authorizes an engagement draft.
+- kind: tool
+  label: Open the approved template
+  detail: Read the matter-specific attorney instruction and current engagement template in restricted Drive.
+- kind: guardrail
+  label: Verify drafting authority
+  detail: Stop unless clearance, client entity, scope, fee language and template version are confirmed by counsel.
+- kind: agent
+  label: Populate the draft
+  detail: Copy approved clauses verbatim, mark missing administrative fields and place the draft in the private review
+    queue.
+- kind: approval
+  label: Review before release
+  detail: Responsible attorney approves the draft and handles sending and signatures.

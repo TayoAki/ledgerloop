@@ -1,0 +1,39 @@
+id: ec-triage-customer-support-emails
+code: '2.1'
+name: Triage customer support emails
+category: 2
+star: true
+applies_to:
+  type: order
+  stages:
+  - Placed
+  - Packed
+  - Shipped
+  - Delivered
+  - Returned
+trigger: A new order-related message lands in the support inbox.
+approve: Support lead verifies the order match and sends the first response.
+guardrail: Hold identity mismatches, suspected fraud and sensitive payment questions for a person. Never reveal another
+  buyer’s order.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Support email received
+  detail: A new order-related message lands in the support inbox.
+- kind: agent
+  label: Identify the request
+  detail: Read the thread and match it to the minimum necessary order details in the authorized Drive export. Use the
+    authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check order ownership
+  detail: Hold identity mismatches, suspected fraud and sensitive payment questions for a person. Never reveal another
+    buyer’s order.
+- kind: agent
+  label: Draft the first response
+  detail: Classify the request as shipping, item issue, return or billing. Address the stated question using approved
+    policy or route it to the right person.
+- kind: approval
+  label: Review before release
+  detail: Support lead verifies the order match and sends the first response.

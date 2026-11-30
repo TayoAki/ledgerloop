@@ -1,0 +1,7 @@
+type,name,stage,service,preference,team,period
+client,First consultation,New,Styling,Email,,
+client,Booked cut,Booked,Haircut,Email,,
+client,Repeat visit,Regular,Barber service,Call,,
+client,Lapsed visit,Lapsed,Blowout,Email,,
+client,New spa inquiry,New,Spa appointment,Call,,
+shift,Saturday coverage,Proposed,,,Styling,Morning

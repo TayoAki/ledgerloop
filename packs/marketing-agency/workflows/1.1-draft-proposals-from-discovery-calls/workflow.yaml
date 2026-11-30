@@ -1,0 +1,33 @@
+id: ma-draft-proposals-from-discovery-calls
+code: '1.1'
+name: Draft proposals from discovery calls
+category: 1
+star: true
+applies_to:
+  type: client
+  stages:
+  - Prospect
+  - Proposal
+trigger: The account lead marks discovery notes ready for a proposal.
+approve: Account director confirms scope, price and timing and sends the proposal.
+guardrail: Flag missing budgets, approval owners or delivery dependencies. Never promise results or invent fees.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Discovery notes ready
+  detail: The account lead marks discovery notes ready for a proposal.
+- kind: tool
+  label: Read the discovery brief
+  detail: Use the client’s stated objective, requested channels and decision process alongside the agency’s approved
+    scope and fee sheet in Drive.
+- kind: guardrail
+  label: Check commitments
+  detail: Flag missing budgets, approval owners or delivery dependencies. Never promise results or invent fees.
+- kind: agent
+  label: Draft the proposal
+  detail: Describe deliverables, revision rounds, client inputs, timeline assumptions and approved fees. List unresolved
+    choices for the account director.
+- kind: approval
+  label: Review before release
+  detail: Account director confirms scope, price and timing and sends the proposal.

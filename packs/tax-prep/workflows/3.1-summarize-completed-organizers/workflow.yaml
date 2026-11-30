@@ -1,0 +1,35 @@
+id: tx-summarize-completed-organizers
+code: '3.1'
+name: Summarize completed organizers
+category: 3
+applies_to:
+  type: taxpayer
+  stages:
+  - Docs in
+  - Prepared
+trigger: A completed organizer is added to the restricted taxpayer file.
+approve: Assigned preparer reviews the summary and resolves substantive tax questions.
+guardrail: Preserve blanks and contradictory responses as questions. Never classify deductions, establish filing status
+  or calculate tax. Stay within administrative paperwork. Never give tax advice, determine eligibility or filing requirements,
+  calculate tax, submit an extension, file or sign.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Organizer received
+  detail: A completed organizer is added to the restricted taxpayer file.
+- kind: tool
+  label: Read organizer responses
+  detail: Use the authorized Google Drive workspace. Match the organizer version and reporting period to the assigned
+    file. Link each note to a section.
+- kind: guardrail
+  label: Flag uncertain answers
+  detail: Preserve blanks and contradictory responses as questions. Never classify deductions, establish filing status
+    or calculate tax.
+- kind: agent
+  label: Build a preparer summary
+  detail: List completed sections, missing attachments and items the taxpayer marked for discussion. Use minimal identifying
+    details.
+- kind: approval
+  label: Approve the handoff
+  detail: Assigned preparer reviews the summary and resolves substantive tax questions.

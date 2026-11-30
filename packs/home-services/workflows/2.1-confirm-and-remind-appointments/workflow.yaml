@@ -1,0 +1,31 @@
+id: hs-confirm-and-remind-appointments
+code: '2.1'
+name: Confirm and remind appointments
+category: 2
+applies_to:
+  type: job
+  stages:
+  - Scheduled
+trigger: A booked visit reaches the shop’s reminder window.
+approve: Dispatcher rechecks the time and sends the reminder.
+guardrail: Stop if a reschedule is pending, the window is on hold, or this reminder already appears in the Gmail thread.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Reminder due
+  detail: A booked visit reaches the shop’s reminder window.
+- kind: agent
+  label: Read the dispatch sheet
+  detail: Look up the assigned visit, local arrival window, technician and access notes in the current Drive schedule.
+- kind: guardrail
+  label: Check for changes
+  detail: Stop if a reschedule is pending, the window is on hold, or this reminder already appears in the Gmail thread.
+- kind: agent
+  label: Draft the reminder
+  detail: Give the date, local arrival window and reply route. Ask for access instructions without requesting door or
+    alarm codes.
+- kind: approval
+  label: Review before release
+  detail: Dispatcher rechecks the time and sends the reminder.

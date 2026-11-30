@@ -13,14 +13,11 @@ import { useStore } from "@/lib/store";
 import { useCategories, useRecordTypes, useDefs } from "@/lib/defs";
 import { useActiveFirm } from "@/lib/firm";
 import type { Step } from "@/data/workflows";
+import appTools from "@/lib/appTools.json";
 
 const input = "mt-1 w-full rounded-lg border border-paper-line bg-white px-3 py-2 text-sm outline-none focus:border-brand";
-const APP_TOOLS: Record<string, { label: string; tools: string[] }> = {
-  gmail: { label: "Gmail", tools: ["composio-gmail/GMAIL_FETCH_EMAILS", "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID", "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT"] },
-  quickbooks: { label: "QuickBooks", tools: ["composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS", "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT", "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT"] },
-  drive: { label: "Google Drive", tools: ["google-drive/search_files", "google-drive/read_file_content"] },
-  research: { label: "Web research", tools: ["@research/search", "@research/fetch"] },
-};
+// The apps a firm-written workflow can use, and the actions each grants: shared with the pack importer.
+const APP_TOOLS: Record<string, { label: string; tools: string[] }> = appTools;
 const TABS = ["New workflow", "New category", "New kind of record"] as const;
 
 export default function Builder() {

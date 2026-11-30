@@ -1,0 +1,9 @@
+flowchart TD
+  A["Eligibility review due"] --> B["Match the office record"]
+  B --> C{"Required checks passed?"}
+  C -->|"No"| H["Hold affected item for reviewer"]
+  C -->|"Yes"| D{"Is the response current and matched?"}
+  D -->|"Yes"| P1["Record response date and reference"]
+  P1 --> E["Approve the handoff"]
+  D -->|"No"| P2["Queue for coordinator verification"]
+  P2 --> E["Approve the handoff"]

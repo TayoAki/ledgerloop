@@ -1,0 +1,37 @@
+id: mb-prepare-new-inquiry-handoffs
+code: '1.1'
+name: Prepare new inquiry handoffs
+category: 1
+star: true
+applies_to:
+  type: loan
+  stages:
+  - Lead
+trigger: An inquiry is logged for a loan officer.
+approve: Loan officer approves the intake handoff and handles borrower contact.
+guardrail: Keep identifiers and financial documents out of general messages. Never assess eligibility, quote rates or
+  recommend credit products. Stay within loan paperwork and logistics. Never give credit advice, assess eligibility,
+  quote rates, issue a credit decision, file or sign.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Inquiry logged
+  detail: An inquiry is logged for a loan officer.
+- kind: tool
+  label: Read the restricted intake
+  detail: Use the assigned file reference, verified contact route and borrower’s stated request in restricted Drive.
+- kind: guardrail
+  label: Check minimum data
+  detail: Keep identifiers and financial documents out of general messages. Never assess eligibility, quote rates or
+    recommend credit products.
+- kind: branch
+  label: Route the inquiry
+  detail: If the inquiry only asks for appointment logistics, prepare a scheduling handoff. If it asks about products,
+    rates or eligibility, record the question verbatim for the loan officer.
+- kind: agent
+  label: Prepare the handoff
+  detail: State the callback preference, question in the borrower’s own words and assigned licensed reviewer.
+- kind: approval
+  label: Approve the handoff
+  detail: Loan officer approves the intake handoff and handles borrower contact.

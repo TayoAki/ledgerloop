@@ -1,0 +1,35 @@
+id: lf-prepare-the-court-deadline-calendar
+code: '3.1'
+name: Prepare the court deadline calendar
+category: 3
+applies_to:
+  type: matter
+  stages:
+  - Engaged
+  - Open
+trigger: Counsel supplies a confirmed court date or revised docket instruction.
+approve: Docketing attorney verifies each entry before staff updates the calendar.
+guardrail: Never derive a deadline from a rule or filing date. Hold missing time zones, conflicting dates or an unconfirmed
+  change. Stay within administrative paperwork. Never give legal advice, clear conflicts, interpret obligations, file
+  or sign. Limit access to the assigned matter team.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Docket instruction received
+  detail: Counsel supplies a confirmed court date or revised docket instruction.
+- kind: tool
+  label: Read the date instruction
+  detail: Use the authorized Google Drive workspace. Open the attorney-confirmed date, source order and any superseding
+    note in the restricted matter folder.
+- kind: guardrail
+  label: Check date certainty
+  detail: Never derive a deadline from a rule or filing date. Hold missing time zones, conflicting dates or an unconfirmed
+    change.
+- kind: agent
+  label: Prepare calendar entries
+  detail: Copy each verified date and time, event, internal owner and source reference into a review sheet. Flag superseded
+    entries.
+- kind: approval
+  label: Approve the handoff
+  detail: Docketing attorney verifies each entry before staff updates the calendar.

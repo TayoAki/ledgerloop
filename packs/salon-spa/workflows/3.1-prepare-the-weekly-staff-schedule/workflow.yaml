@@ -1,0 +1,31 @@
+id: ss-prepare-the-weekly-staff-schedule
+code: '3.1'
+name: Prepare the weekly staff schedule
+category: 3
+applies_to:
+  type: shift
+  stages:
+  - Proposed
+  - Confirmed
+trigger: The next week’s bookings and staff availability are ready.
+approve: Salon manager resolves gaps and distributes the approved staff schedule.
+guardrail: Flag double-booked stations or staff and services without an authorized provider. Leave gaps for the manager.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Roster week opened
+  detail: The next week’s bookings and staff availability are ready.
+- kind: agent
+  label: Read the staffing grid
+  detail: Match booked services and durations to staff availability, breaks, stations and approved service assignments
+    in Drive.
+- kind: guardrail
+  label: Check coverage
+  detail: Flag double-booked stations or staff and services without an authorized provider. Leave gaps for the manager.
+- kind: agent
+  label: Build the roster
+  detail: List shift, role and station by day, with a separate gap list. Keep client details off the team-wide roster.
+- kind: approval
+  label: Review before release
+  detail: Salon manager resolves gaps and distributes the approved staff schedule.

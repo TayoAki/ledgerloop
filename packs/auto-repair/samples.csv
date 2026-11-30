@@ -1,0 +1,6 @@
+type,name,stage,vehicle,service
+repair-order,Drop-off sample,Booked,Blue hatchback,Inspection
+repair-order,Estimate sample,Inspected,Gray van,Technician estimate
+repair-order,Parts wait,Approved,White sedan,Approved repair
+repair-order,Pickup sample,Done,Green wagon,Completed service
+repair-order,Follow-up sample,Picked up,Red coupe,Scheduled maintenance

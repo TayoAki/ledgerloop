@@ -1,0 +1,35 @@
+id: tx-prepare-returning-client-invitations
+code: '1.1'
+name: Prepare returning-client invitations
+category: 1
+star: true
+applies_to:
+  type: taxpayer
+  stages:
+  - Returning
+trigger: The office opens intake for a new preparation season.
+approve: Office manager confirms outreach permission and sends each invitation.
+guardrail: Skip opt-outs, clients already booked and files without authorization to contact. Keep prior-year tax details
+  out of reminders. Stay within administrative paperwork. Never give tax advice, determine eligibility or filing requirements,
+  calculate tax, submit an extension, file or sign.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Intake season opened
+  detail: The office opens intake for a new preparation season.
+- kind: tool
+  label: Read the returning list
+  detail: Use the authorized Google Drive workspace. Use the current intake roster, contact permissions and appointment
+    availability approved by the office manager.
+- kind: guardrail
+  label: Check prior contact
+  detail: Skip opt-outs, clients already booked and files without authorization to contact. Keep prior-year tax details
+    out of reminders.
+- kind: agent
+  label: Draft the invitation
+  detail: Invite the person to schedule through the office’s established route and explain where staff will provide the
+    current organizer.
+- kind: approval
+  label: Review before release
+  detail: Office manager confirms outreach permission and sends each invitation.

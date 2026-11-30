@@ -14,4 +14,11 @@ export interface Pack {
   blurb: string;
   defs: () => Defs;
   sampleRecords?: () => GenericRecord[];
+  /** Words that make sign-up pick this pack ("hvac", "plumbing"). Built-in packs keep theirs in match.ts. */
+  keywords?: string[];
+  /** Set on packs loaded from a zip by scripts/import-packs.py. */
+  imported?: boolean;
 }
+
+/** A pack as scripts/import-packs.py writes it to lib/packs/imported/<id>.json. */
+export interface ImportedPack { id: string; name: string; blurb: string; keywords: string[]; defs: Defs; samples: GenericRecord[] }

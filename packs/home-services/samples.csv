@@ -1,0 +1,6 @@
+type,name,stage,trade,service_zone
+job,Furnace visit,Request,HVAC,North
+job,Panel inspection,Quoted,Electrical,East
+job,Kitchen tap repair,Scheduled,Plumbing,South
+job,Filter replacement,Done,HVAC,West
+job,Water heater service,Invoiced,Plumbing,Central

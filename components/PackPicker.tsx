@@ -6,6 +6,7 @@ import { useState } from "react";
 import { PACKS } from "@/lib/packs";
 import { matchPack } from "@/lib/packs/match";
 import { inputCls } from "@/components/AuthCard";
+import { cn } from "@/lib/cn";
 
 export default function PackPicker({ defaultAbout = "" }: { defaultAbout?: string }) {
   const [about, setAbout] = useState(defaultAbout);
@@ -26,13 +27,16 @@ export default function PackPicker({ defaultAbout = "" }: { defaultAbout?: strin
             : <>No template fits that yet, so you&apos;ll <b>start from scratch</b> and describe your own workflows. Pick a template below if one is close.</>}
         </p>
       )}
-      <fieldset className="space-y-1.5"><legend className="mb-1">Template</legend>
-        {Object.values(PACKS).map((p) => (
-          <label key={p.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-paper-line p-2.5 has-[:checked]:border-brand has-[:checked]:bg-brand-soft/40">
-            <input type="radio" name="pack" value={p.id} checked={picked === p.id} onChange={() => setManual(p.id)} aria-label={p.name} className="mt-0.5" />
-            <span><b>{p.name}</b><span className="block text-xs text-ink-soft">{p.blurb}</span></span>
-          </label>
-        ))}
+      <fieldset className="space-y-1"><legend className="mb-1">Template</legend>
+        {/* One line per template; only the chosen one shows its description, so 20 templates stay scannable. */}
+        <div className={cn("space-y-1", Object.keys(PACKS).length > 5 && "max-h-72 overflow-y-auto pr-1")}>
+          {Object.values(PACKS).map((p) => (
+            <label key={p.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-paper-line px-2.5 py-2 has-[:checked]:border-brand has-[:checked]:bg-brand-soft/40">
+              <input type="radio" name="pack" value={p.id} checked={picked === p.id} onChange={() => setManual(p.id)} aria-label={p.name} className="mt-0.5" />
+              <span><b>{p.name}</b>{picked === p.id && <span className="block text-xs text-ink-soft">{p.blurb}</span>}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
     </div>
   );

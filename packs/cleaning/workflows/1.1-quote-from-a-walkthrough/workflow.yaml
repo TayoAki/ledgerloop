@@ -1,0 +1,33 @@
+id: cl-quote-from-a-walkthrough
+code: '1.1'
+name: Quote from a walkthrough
+category: 1
+star: true
+applies_to:
+  type: customer
+  stages:
+  - Inquiry
+  - Quoted
+trigger: A supervisor completes a walkthrough for a new clean.
+approve: Estimator checks the scope and rate and sends the estimate.
+guardrail: Hold when square footage, special surfaces or an add-on lacks an approved price.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Walkthrough completed
+  detail: A supervisor completes a walkthrough for a new clean.
+- kind: agent
+  label: Read the walkthrough
+  detail: Use the signed-off room list, surface notes, frequency and access window in Drive. Use the authorized Gmail
+    thread for correspondence on this record.
+- kind: guardrail
+  label: Check the rate sheet
+  detail: Hold when square footage, special surfaces or an add-on lacks an approved price.
+- kind: agent
+  label: Build the estimate
+  detail: Separate the first clean from recurring visits. List excluded rooms and optional work separately.
+- kind: approval
+  label: Review before release
+  detail: Estimator checks the scope and rate and sends the estimate.

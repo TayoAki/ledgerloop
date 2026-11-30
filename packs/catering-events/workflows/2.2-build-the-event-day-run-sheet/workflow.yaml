@@ -1,0 +1,33 @@
+id: ce-build-the-event-day-run-sheet
+code: '2.2'
+name: Build the event-day run sheet
+category: 2
+applies_to:
+  type: event
+  stages:
+  - Booked
+  - Final details
+trigger: The event lead marks final logistics ready for operations review.
+approve: Event captain approves the handoffs and shares a role-appropriate run sheet.
+guardrail: Flag delivery before access, uncovered handoffs and timeline conflicts. Keep private guest details off crew
+  copies.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Logistics ready
+  detail: The event lead marks final logistics ready for operations review.
+- kind: tool
+  label: Read final confirmations
+  detail: Use the current venue access confirmation, vendor arrivals, approved menu timeline and staffing sheet in Drive.
+- kind: guardrail
+  label: Check time conflicts
+  detail: Flag delivery before access, uncovered handoffs and timeline conflicts. Keep private guest details off crew
+    copies.
+- kind: agent
+  label: Draft the run sheet
+  detail: Put each action in local time order with location, role and dependency. Separate unresolved details from confirmed
+    times.
+- kind: approval
+  label: Review before release
+  detail: Event captain approves the handoffs and shares a role-appropriate run sheet.

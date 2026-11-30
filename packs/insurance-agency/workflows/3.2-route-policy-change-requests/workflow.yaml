@@ -1,0 +1,35 @@
+id: ia-route-policy-change-requests
+code: '3.2'
+name: Route policy change requests
+category: 3
+applies_to:
+  type: policyholder
+  stages:
+  - Bound
+  - Renewal due
+trigger: A policyholder asks to change information on an existing policy.
+approve: Licensed service representative checks the request and sends the acknowledgment.
+guardrail: Hold identity mismatches or unclear effective dates. Never bind, cancel, change coverage or confirm that a
+  change is effective. Licensed staff decide all coverage, binding, claims and policy changes. Never give insurance coverage
+  advice, issue proof, or file a claim.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Change requested
+  detail: A policyholder asks to change information on an existing policy.
+- kind: agent
+  label: Match the service record
+  detail: Locate the policy reference and authorized requester in the office index and latest Gmail thread.
+- kind: guardrail
+  label: Check authority
+  detail: Hold identity mismatches or unclear effective dates. Never bind, cancel, change coverage or confirm that a
+    change is effective.
+- kind: agent
+  label: Draft the handoff
+  detail: State the requested change in the customer’s words and identify the licensed reviewer. Acknowledge receipt
+    only.
+- kind: approval
+  label: Review before release
+  detail: Licensed service representative checks the request and sends the acknowledgment.

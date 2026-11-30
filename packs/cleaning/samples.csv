@@ -1,0 +1,6 @@
+type,name,stage,site_type,service
+customer,Studio walkthrough,Inquiry,Apartment,Deep clean
+customer,Office quote,Quoted,Office,Weekly clean
+customer,Move-out visit,Booked,Townhouse,Move-out clean
+customer,Evening route,Recurring,Office,Recurring clean
+customer,Dormant account,Lost,Apartment,Monthly clean

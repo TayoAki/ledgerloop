@@ -1,0 +1,39 @@
+id: ls-prepare-a-photo-based-estimate
+code: '1.1'
+name: Prepare a photo-based estimate
+category: 1
+star: true
+applies_to:
+  type: property
+  stages:
+  - Lead
+  - Estimate
+trigger: A prospect sends photos for a landscaping estimate.
+approve: Estimator verifies quantities and sends the estimate or site-visit request.
+guardrail: Check the source of each measurement. Do not infer dimensions from a photo or price work with unverified access,
+  grade or disposal volume.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Estimate photos received
+  detail: A prospect sends photos for a landscaping estimate.
+- kind: agent
+  label: Collect site details
+  detail: Match photos and measurements from the inquiry to the site brief and current rate card in Drive. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check measurable scope
+  detail: Check the source of each measurement. Do not infer dimensions from a photo or price work with unverified access,
+    grade or disposal volume.
+- kind: branch
+  label: Choose estimate scope
+  detail: If all quantities are measured, prepare the full estimate. If part is verified, price only that portion and
+    request a site visit for the rest. With no reliable measurements, prepare just a site-visit request.
+- kind: agent
+  label: Draft the scope
+  detail: List confirmed quantities, unit rates, haul-away terms and items awaiting inspection. Label any partial estimate.
+- kind: approval
+  label: Review before release
+  detail: Estimator verifies quantities and sends the estimate or site-visit request.

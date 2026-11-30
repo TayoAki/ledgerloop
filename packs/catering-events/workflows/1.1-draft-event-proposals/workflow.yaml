@@ -1,0 +1,34 @@
+id: ce-draft-event-proposals
+code: '1.1'
+name: Draft event proposals
+category: 1
+star: true
+applies_to:
+  type: event
+  stages:
+  - Inquiry
+  - Proposal
+trigger: A prospective client shares an event brief.
+approve: Event lead approves the price and capacity and sends the proposal.
+guardrail: Hold unverified venue access, unavailable dates or custom items without approved rates. Do not promise dietary
+  or allergen accommodations.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Event inquiry received
+  detail: A prospective client shares an event brief.
+- kind: agent
+  label: Read the inquiry
+  detail: Match the Gmail request to the current menu, service packages, capacity and price sheet in Drive.
+- kind: guardrail
+  label: Check feasibility
+  detail: Hold unverified venue access, unavailable dates or custom items without approved rates. Do not promise dietary
+    or allergen accommodations.
+- kind: agent
+  label: Draft the proposal
+  detail: Show guest count, service style, included labor, rentals, exclusions and validity date from approved sources.
+- kind: approval
+  label: Review before release
+  detail: Event lead approves the price and capacity and sends the proposal.

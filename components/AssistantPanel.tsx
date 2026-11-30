@@ -171,7 +171,7 @@ export default function AssistantPanel() {
   if (!open) return null;
 
   return (
-    <aside aria-label="Assistant" className="fixed bottom-8 right-0 top-0 z-40 flex w-[420px] max-w-[100vw] flex-col border-l border-paper-line bg-paper-card shadow-xl">
+    <aside aria-label="Assistant" className="print:hidden fixed bottom-8 right-0 top-0 z-40 flex w-[420px] max-w-[100vw] flex-col border-l border-paper-line bg-paper-card shadow-xl">
       <header className="flex items-center gap-2 border-b border-paper-line px-4 py-3">
         <Sparkles size={16} className="text-brand" />
         <span className="font-semibold">{assistantName}</span>

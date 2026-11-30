@@ -15,7 +15,7 @@ export default function TrialBanner() {
   else if (f.cancelAtPeriodEnd && f.currentPeriodEnd) text = `Your plan ends on ${new Date(f.currentPeriodEnd).toLocaleDateString()}.`;
   else return null;
   return (
-    <div role="status" className={`flex items-center gap-3 border-b px-4 py-1.5 text-xs ${tone}`}>
+    <div role="status" className={`flex items-center gap-3 border-b print:hidden px-4 py-1.5 text-xs ${tone}`}>
       <span>{text}</span>
       {(f.role === "owner") && <Link href="/billing" className="font-medium underline">{f.canWrite ? "Choose a plan" : "Go to Billing"}</Link>}
       {f.role !== "owner" && !f.canWrite && <span>Ask the firm's owner to choose a plan.</span>}

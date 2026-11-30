@@ -1,0 +1,32 @@
+id: hs-ask-for-a-service-review
+code: '3.2'
+name: Ask for a service review
+category: 3
+applies_to:
+  type: job
+  stages:
+  - Done
+  - Invoiced
+trigger: A completed job reaches the shop’s feedback window.
+approve: Office lead checks eligibility and sends the invitation.
+guardrail: Use the same invitation criteria regardless of sentiment. Skip opt-outs and repeat requests for the same visit.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Job completed
+  detail: A completed job reaches the shop’s feedback window.
+- kind: agent
+  label: Read completion status
+  detail: Match the signed-off job and service date in Drive to the customer's Gmail thread.
+- kind: guardrail
+  label: Check contact eligibility
+  detail: Use the same invitation criteria regardless of sentiment. Skip opt-outs and repeat requests for the same visit.
+- kind: agent
+  label: Draft the invitation
+  detail: Name the completed service and use the shop-approved feedback destination. Invite an honest account without
+    offering a reward.
+- kind: approval
+  label: Review before release
+  detail: Office lead checks eligibility and sends the invitation.

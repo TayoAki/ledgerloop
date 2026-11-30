@@ -1,0 +1,33 @@
+id: fs-prepare-class-waitlist-offers
+code: '3.1'
+name: Prepare class waitlist offers
+category: 3
+applies_to:
+  type: member
+  stages:
+  - Trial
+  - Member
+  - At risk
+trigger: A cancellation opens a seat in a full class.
+approve: Class coordinator verifies the seat and contacts the next eligible person.
+guardrail: Hold if the seat is already offered, class constraints are unclear or the person is already booked. Never
+  move anyone automatically.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Class seat released
+  detail: A cancellation opens a seat in a full class.
+- kind: tool
+  label: Read the class roster
+  detail: Check actual capacity, existing bookings and the ordered waitlist in the current Drive extract.
+- kind: guardrail
+  label: Respect queue order
+  detail: Hold if the seat is already offered, class constraints are unclear or the person is already booked. Never move
+    anyone automatically.
+- kind: agent
+  label: Prepare the seat offer
+  detail: Name the class, local time and any response window in studio policy. Log the pending offer for staff review.
+- kind: approval
+  label: Review before release
+  detail: Class coordinator verifies the seat and contacts the next eligible person.

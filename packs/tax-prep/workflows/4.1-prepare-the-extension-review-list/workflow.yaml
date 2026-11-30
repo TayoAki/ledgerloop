@@ -1,0 +1,37 @@
+id: tx-prepare-the-extension-review-list
+code: '4.1'
+name: Prepare the extension review list
+category: 4
+applies_to:
+  type: taxpayer
+  stages:
+  - Returning
+  - Docs in
+  - Prepared
+  - Reviewed
+trigger: The lead preparer requests a status review ahead of the office’s own cutoff.
+approve: Tax professional reviews the exception list and makes all extension and filing decisions.
+guardrail: Never decide who needs an extension, compute deadlines, discuss tax due or submit a filing. Exclude files
+  confirmed filed. Stay within administrative paperwork. Never give tax advice, determine eligibility or filing requirements,
+  calculate tax, submit an extension, file or sign.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Status review requested
+  detail: The lead preparer requests a status review ahead of the office’s own cutoff.
+- kind: tool
+  label: Read professional instructions
+  detail: Use the authorized Google Drive workspace. Use only the preparer-entered cutoff, file status and recorded extension-review
+    flags from the restricted tracker.
+- kind: guardrail
+  label: Check decision ownership
+  detail: Never decide who needs an extension, compute deadlines, discuss tax due or submit a filing. Exclude files confirmed
+    filed.
+- kind: agent
+  label: Assemble the review list
+  detail: Separate expressly flagged files from status conflicts. Record owner, missing items and the professional’s
+    next review time.
+- kind: approval
+  label: Approve the handoff
+  detail: Tax professional reviews the exception list and makes all extension and filing decisions.

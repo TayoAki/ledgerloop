@@ -1,0 +1,6 @@
+type,name,stage,patient_ref,contact_route
+patient,New intake,New,D-DEMO-A,Office call
+patient,Visit booked,Scheduled,D-DEMO-B,Office call
+patient,Visit complete,Seen,D-DEMO-C,Approved email
+patient,Recall queue,Recall due,D-DEMO-D,Office call
+patient,Waitlist entry,New,D-DEMO-E,Approved email

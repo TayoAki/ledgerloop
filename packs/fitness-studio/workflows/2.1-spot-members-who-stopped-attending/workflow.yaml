@@ -1,0 +1,33 @@
+id: fs-spot-members-who-stopped-attending
+code: '2.1'
+name: Spot members who stopped attending
+category: 2
+applies_to:
+  type: member
+  stages:
+  - Member
+  - At risk
+trigger: The studio runs its weekly attendance check.
+approve: Membership lead reviews the attendance exceptions before authorizing any outreach.
+guardrail: Exclude freezes, cancellations and incomplete attendance imports. Never infer health status or reasons for
+  absence.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Attendance review due
+  detail: The studio runs its weekly attendance check.
+- kind: agent
+  label: Read attendance and holds
+  detail: Compare the current attendance export, membership status and owner-approved inactivity window in Drive.
+- kind: guardrail
+  label: Check exclusions
+  detail: Exclude freezes, cancellations and incomplete attendance imports. Never infer health status or reasons for
+    absence.
+- kind: agent
+  label: Prepare a review queue
+  detail: List member reference, last recorded attendance, qualifying window and assigned contact owner. Flag data issues
+    separately.
+- kind: approval
+  label: Approve the handoff
+  detail: Membership lead reviews the attendance exceptions before authorizing any outreach.

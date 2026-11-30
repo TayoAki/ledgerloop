@@ -1,0 +1,11 @@
+flowchart TD
+  A["Missing item flagged"] --> B["Compare receipts to requests"]
+  B --> C{"Required checks passed?"}
+  C -->|"No"| H["Hold affected item for reviewer"]
+  C -->|"Yes"| D{"How does the request match receipts?"}
+  D -->|"Verified missing"| P1["Prepare a secure-channel request"]
+  P1 --> E["Review before release"]
+  D -->|"Possible match"| P2["Ask preparer to reconcile"]
+  P2 --> E["Review before release"]
+  D -->|"Fully matched"| P3["Record no outreach needed"]
+  P3 --> E["Review before release"]

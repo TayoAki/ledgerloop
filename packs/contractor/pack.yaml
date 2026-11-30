@@ -1,0 +1,39 @@
+id: contractor
+name: General contractor or remodeler
+blurb: Prepare bids, owner updates, trade schedules, change orders and billing checks.
+product: Project office assistant
+keywords:
+- general contractor
+- remodeler
+- renovation contractor
+- subcontractor scheduling
+- punch list
+- change order
+- construction bid
+categories:
+- id: 1
+  name: Bids
+- id: 2
+  name: Projects
+- id: 3
+  name: Subs
+- id: 4
+  name: Billing
+record_types:
+- id: project
+  name: Project
+  plural: Projects
+  stages:
+  - Lead
+  - Bid
+  - Signed
+  - In progress
+  - Punch list
+  - Closed
+  fields:
+  - key: project_type
+    label: Project type
+    type: text
+  - key: phase
+    label: Work phase
+    type: text

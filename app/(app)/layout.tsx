@@ -18,9 +18,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!firms.length) redirect("/onboarding");
   return (
     <Providers user={{ id: session.user.id, email: session.user.email ?? "", name: session.user.name ?? null }} firms={JSON.parse(JSON.stringify(firms))}>
-      <div className="flex h-screen flex-col">
+      <div className="flex h-screen flex-col print:block print:h-auto">
         <TrialBanner />
-        <div className="flex min-h-0 flex-1">
+        <div className="flex min-h-0 flex-1 print:block">
           <LeftRail />
           {children}
         </div>

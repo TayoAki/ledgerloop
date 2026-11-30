@@ -1,0 +1,30 @@
+id: cl-win-back-lapsed-cleaning-customers
+code: '1.2'
+name: Win back lapsed cleaning customers
+category: 1
+applies_to:
+  type: customer
+  stages:
+  - Lost
+trigger: The office reviews customers marked lost for potential rebooking.
+approve: Account lead approves eligible contacts and sends each invitation.
+guardrail: Skip opt-outs, unresolved complaints, pending bookings and records with no verified outreach permission.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Lapsed list ready
+  detail: The office reviews customers marked lost for potential rebooking.
+- kind: agent
+  label: Read service history
+  detail: Check the final visit, reason for leaving and contact permission in Drive against recent Gmail replies.
+- kind: guardrail
+  label: Respect contact stops
+  detail: Skip opt-outs, unresolved complaints, pending bookings and records with no verified outreach permission.
+- kind: agent
+  label: Draft the invitation
+  detail: Mention the former service frequency and ask whether they want current options. Include an easy way to decline.
+- kind: approval
+  label: Review before release
+  detail: Account lead approves eligible contacts and sends each invitation.

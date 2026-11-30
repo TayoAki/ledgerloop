@@ -41,7 +41,7 @@ export function LeftRail() {
   const assistantOpen = useAssistant((s) => s.open);
   const toggleAssistant = useAssistant((s) => s.toggle);
   return (
-    <nav className="flex w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-paper-line bg-paper-card py-3">
+    <nav className="flex w-16 shrink-0 print:hidden flex-col items-center gap-1 overflow-y-auto border-r border-paper-line bg-paper-card py-3">
       <FirmSwitcher />
       <button type="button" title="Search (Ctrl/⌘ K)" onClick={() => openSearch(true)} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-sunk">
         <Search size={19} />
@@ -102,7 +102,7 @@ export function BottomBar() {
     return () => window.clearTimeout(id);
   }, [product, firm.name, path, hydrated]);
   return (
-    <footer className="flex h-8 shrink-0 items-center gap-4 border-t border-paper-line bg-paper-card px-4 text-[11px] text-ink-soft">
+    <footer className="flex h-8 shrink-0 print:hidden items-center gap-4 border-t border-paper-line bg-paper-card px-4 text-[11px] text-ink-soft">
       <span className="font-medium text-ink" title={firm.dataSource === "openbot" ? `OpenBot org ${firm.openbotOrgId}` : `Saved to your ${product} account`}>
         {firm.name} · {firm.planName}{firm.dataSource === "openbot" ? " · OpenBot" : ""}
       </span>
@@ -127,16 +127,16 @@ export function Frame({
   sidebar, header, children, right, rightWidth = "w-80",
 }: { sidebar?: ReactNode; header?: ReactNode; children: ReactNode; right?: ReactNode; rightWidth?: string }) {
   return (
-    <div className="flex min-h-0 min-w-0 flex-1">
+    <div className="flex min-h-0 min-w-0 flex-1 print:block">
       {sidebar && (
-        <aside className="scroll-thin flex w-72 shrink-0 flex-col overflow-y-auto border-r border-paper-line bg-paper-card">{sidebar}</aside>
+        <aside className="scroll-thin flex w-72 print:hidden shrink-0 flex-col overflow-y-auto border-r border-paper-line bg-paper-card">{sidebar}</aside>
       )}
-      <main className="flex min-w-0 flex-1 flex-col">
+      <main className="flex min-w-0 flex-1 flex-col print:block">
         {header}
-        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto print:overflow-visible">{children}</div>
       </main>
       {right && (
-        <aside className={cn("scroll-thin shrink-0 overflow-y-auto border-l border-paper-line bg-paper-card", rightWidth)}>{right}</aside>
+        <aside className={cn("scroll-thin shrink-0 overflow-y-auto print:hidden border-l border-paper-line bg-paper-card", rightWidth)}>{right}</aside>
       )}
     </div>
   );

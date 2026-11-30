@@ -1,0 +1,6 @@
+type,name,stage,event_type,guests
+event,Studio lunch,Inquiry,Drop-off lunch,24
+event,Garden reception,Proposal,Reception,60
+event,Team dinner,Booked,Plated dinner,38
+event,Hall banquet,Final details,Buffet,85
+event,Spring breakfast,Done,Breakfast,20

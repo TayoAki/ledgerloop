@@ -1,0 +1,32 @@
+id: ls-prepare-monthly-maintenance-invoices
+code: '4.1'
+name: Prepare monthly maintenance invoices
+category: 4
+applies_to:
+  type: property
+  stages:
+  - Active
+  - Renewal
+trigger: The monthly maintenance billing period ends.
+approve: Billing lead approves the worksheet and handles invoice issuance.
+guardrail: Exclude unapproved extras, weather skips and duplicate visits until the owner resolves them.
+connects:
+- Google Drive
+- QuickBooks
+steps:
+- kind: trigger
+  label: Billing month closed
+  detail: The monthly maintenance billing period ends.
+- kind: agent
+  label: Match route logs
+  detail: Reconcile completed visits and approved extras in Drive to agreement rates and existing QuickBooks invoice
+    lines.
+- kind: guardrail
+  label: Hold unsupported charges
+  detail: Exclude unapproved extras, weather skips and duplicate visits until the owner resolves them.
+- kind: agent
+  label: Build billing lines
+  detail: Group supported charges by property and billing month, with source visit dates and exceptions clearly listed.
+- kind: approval
+  label: Review before release
+  detail: Billing lead approves the worksheet and handles invoice issuance.

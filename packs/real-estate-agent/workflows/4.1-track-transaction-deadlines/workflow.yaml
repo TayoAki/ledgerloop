@@ -1,0 +1,31 @@
+id: re-track-transaction-deadlines
+code: '4.1'
+name: Track transaction deadlines
+category: 4
+applies_to:
+  type: contact
+  stages:
+  - Under contract
+trigger: A contract packet or amendment is added to the transaction file.
+approve: Transaction coordinator verifies the dated source and approves the internal tracker.
+guardrail: Stop on ambiguous wording, conflicting versions or a missing confirmed date. Never calculate or interpret
+  a contractual deadline.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Contract packet updated
+  detail: A contract packet or amendment is added to the transaction file.
+- kind: tool
+  label: Read confirmed milestones
+  detail: Open the transaction checklist and dates already confirmed by the responsible agent or attorney in Drive.
+- kind: guardrail
+  label: Check version conflicts
+  detail: Stop on ambiguous wording, conflicting versions or a missing confirmed date. Never calculate or interpret a
+    contractual deadline.
+- kind: agent
+  label: Prepare the tracker
+  detail: For each verified milestone list the responsible person, source page, local time if stated and reminder owner.
+- kind: approval
+  label: Approve the handoff
+  detail: Transaction coordinator verifies the dated source and approves the internal tracker.

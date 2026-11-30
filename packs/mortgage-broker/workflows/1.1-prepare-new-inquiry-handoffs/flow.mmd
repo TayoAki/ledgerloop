@@ -1,0 +1,9 @@
+flowchart TD
+  A["Inquiry logged"] --> B["Read the restricted intake"]
+  B --> C{"Required checks passed?"}
+  C -->|"No"| H["Hold affected item for reviewer"]
+  C -->|"Yes"| D{"What did the borrower request?"}
+  D -->|"Appointment logistics"| P1["Prepare a scheduling handoff"]
+  P1 --> E["Approve the handoff"]
+  D -->|"Product or credit question"| P2["Record question for the loan officer"]
+  P2 --> E["Approve the handoff"]

@@ -1,0 +1,33 @@
+id: rc-prepare-a-candidate-submission-packet
+code: '2.2'
+name: Prepare a candidate submission packet
+category: 2
+applies_to:
+  type: candidate
+  stages:
+  - Screened
+  - Submitted
+trigger: A recruiter selects a candidate for presentation to a particular client.
+approve: Recruiter verifies permission and sends the approved packet to the named client.
+guardrail: Hold if consent does not cover this client and role. Omit private contact details and unrelated personal information.
+  Recruiters own selection decisions. Use job-related evidence only. Never rank or exclude candidates, infer protected
+  traits or disclose materials beyond the permitted role.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Submission selected
+  detail: A recruiter selects a candidate for presentation to a particular client.
+- kind: agent
+  label: Read submission authorization
+  detail: Match the recorded candidate permission, requisition and authorized résumé version in Drive.
+- kind: guardrail
+  label: Check disclosure scope
+  detail: Hold if consent does not cover this client and role. Omit private contact details and unrelated personal information.
+- kind: agent
+  label: Build the packet
+  detail: Include the approved résumé reference, candidate-confirmed availability and factual experience relevant to
+    the brief.
+- kind: approval
+  label: Review before release
+  detail: Recruiter verifies permission and sends the approved packet to the named client.

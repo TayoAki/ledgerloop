@@ -1,0 +1,32 @@
+id: re-prepare-weekly-listing-reports
+code: '3.1'
+name: Prepare weekly listing reports
+category: 3
+applies_to:
+  type: contact
+  stages:
+  - Active
+  - Under contract
+trigger: The weekly reporting cutoff arrives for an active seller listing.
+approve: Listing agent approves the figures and sends the seller update.
+guardrail: Separate views, inquiries and showings. Suppress identifying buyer details and flag missing reporting days.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Reporting week ended
+  detail: The weekly reporting cutoff arrives for an active seller listing.
+- kind: agent
+  label: Read the activity log
+  detail: Use the dated showing log, portal activity export and authorized feedback summaries in Drive. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check attribution
+  detail: Separate views, inquiries and showings. Suppress identifying buyer details and flag missing reporting days.
+- kind: agent
+  label: Draft a seller update
+  detail: Summarize changes since the last report, recurring feedback and decisions for the listing agent.
+- kind: approval
+  label: Review before release
+  detail: Listing agent approves the figures and sends the seller update.

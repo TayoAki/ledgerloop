@@ -1,0 +1,34 @@
+id: re-reply-to-portal-leads
+code: '1.1'
+name: Reply to portal leads
+category: 1
+star: true
+applies_to:
+  type: contact
+  stages:
+  - Lead
+trigger: A listing portal forwards an inquiry to the team inbox.
+approve: Agent confirms the listing facts and sends the reply.
+guardrail: Pause if the listing is stale, already assigned elsewhere or representation is unclear. Stick to verified
+  property facts.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Portal inquiry received
+  detail: A listing portal forwards an inquiry to the team inbox.
+- kind: agent
+  label: Identify the listing
+  detail: Read the forwarded question and match its listing reference to the agent’s current fact sheet in Drive. Use
+    the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check current status
+  detail: Pause if the listing is stale, already assigned elsewhere or representation is unclear. Stick to verified property
+    facts.
+- kind: agent
+  label: Draft a first reply
+  detail: Answer the specific listing question and ask one practical question about a viewing or next contact.
+- kind: approval
+  label: Review before release
+  detail: Agent confirms the listing facts and sends the reply.

@@ -1,0 +1,35 @@
+id: ar-prepare-drop-off-confirmations
+code: '1.1'
+name: Prepare drop-off confirmations
+category: 1
+star: true
+applies_to:
+  type: repair-order
+  stages:
+  - Booked
+trigger: A confirmed repair order reaches the shop’s drop-off reminder window.
+approve: Service writer checks the booking and sends the drop-off note.
+guardrail: Hold duplicate reminders, changed dates and after-hours instructions lacking shop approval. Never promise
+  a diagnosis or completion time.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Drop-off reminder due
+  detail: A confirmed repair order reaches the shop’s drop-off reminder window.
+- kind: agent
+  label: Read the booking card
+  detail: Match vehicle description, local time, service request and approved arrival instructions in the appointment
+    extract. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check booking changes
+  detail: Hold duplicate reminders, changed dates and after-hours instructions lacking shop approval. Never promise a
+    diagnosis or completion time.
+- kind: agent
+  label: Draft the drop-off note
+  detail: Confirm arrival time, desk location and how to update the request. Omit vehicle identifiers unnecessary for
+    the recipient.
+- kind: approval
+  label: Review before release
+  detail: Service writer checks the booking and sends the drop-off note.

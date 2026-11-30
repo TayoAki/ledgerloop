@@ -1,0 +1,35 @@
+id: ia-prepare-certificate-requests
+code: '3.1'
+name: Prepare certificate requests
+category: 3
+applies_to:
+  type: policyholder
+  stages:
+  - Bound
+  - Renewal due
+trigger: A customer or certificate holder requests evidence of insurance.
+approve: Licensed service representative approves the intake and handles certificate issuance.
+guardrail: Route endorsement requests, special wording and identity mismatches to licensed staff. Never issue or change
+  a certificate. Licensed staff decide all coverage, binding, claims and policy changes. Never give insurance coverage
+  advice, issue proof, or file a claim.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Certificate requested
+  detail: A customer or certificate holder requests evidence of insurance.
+- kind: agent
+  label: Capture the request
+  detail: Read the Gmail request and match the named insured and requested holder to the approved service record in Drive.
+- kind: guardrail
+  label: Flag requested wording
+  detail: Route endorsement requests, special wording and identity mismatches to licensed staff. Never issue or change
+    a certificate.
+- kind: agent
+  label: Prepare a service ticket
+  detail: Transcribe holder details, delivery preference, requested wording and source thread. Mark each coverage question
+    for review.
+- kind: approval
+  label: Review before release
+  detail: Licensed service representative approves the intake and handles certificate issuance.

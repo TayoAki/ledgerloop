@@ -1,0 +1,37 @@
+id: hs-answer-service-requests
+code: '1.1'
+name: Answer service requests
+category: 1
+star: true
+applies_to:
+  type: job
+  stages:
+  - Request
+trigger: A new repair or installation inquiry lands in the service inbox.
+approve: Dispatcher reviews the reply and sends it to the requester.
+guardrail: Hold for dispatch if the address is outside the service map or the caller describes an urgent hazard. Follow
+  the shop’s escalation policy.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Request received
+  detail: A new repair or installation inquiry lands in the service inbox.
+- kind: agent
+  label: Read the inquiry
+  detail: Read the latest Gmail thread for the problem, service location and preferred contact.
+- kind: guardrail
+  label: Check the service area
+  detail: Hold for dispatch if the address is outside the service map or the caller describes an urgent hazard. Follow
+    the shop’s escalation policy.
+- kind: agent
+  label: Find visit windows
+  detail: Use the current dispatcher-approved availability sheet in Drive. Offer up to two suitable windows and say when
+    a time still needs confirmation.
+- kind: agent
+  label: Draft the first reply
+  detail: Name the reported problem in the customer's words. Ask only for missing booking details.
+- kind: approval
+  label: Review before release
+  detail: Dispatcher reviews the reply and sends it to the requester.

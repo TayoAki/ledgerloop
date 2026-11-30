@@ -1,0 +1,8 @@
+type,name,stage,role_family,requisition
+candidate,Profile sample,Sourced,Design,R-DEMO-A
+candidate,Screen sample,Screened,Operations,R-DEMO-B
+candidate,Submission sample,Submitted,Support,R-DEMO-C
+candidate,Interview sample,Interview,Analytics,R-DEMO-D
+candidate,Placement sample,Placed,Production,R-DEMO-E
+requisition,Design opening,Brief received,Design,R-DEMO-A
+requisition,Operations opening,Approved,Operations,R-DEMO-B

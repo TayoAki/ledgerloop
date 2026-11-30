@@ -1,0 +1,9 @@
+flowchart TD
+  A[Monday check] --> B[Pull open invoices from QuickBooks]
+  B --> C{How late?}
+  C -- under 15 days --> D[Draft friendly reminder]
+  C -- 15 to 45 days --> E[Draft firm reminder with the terms]
+  C -- over 45 days --> F[Prepare a call note for the owner]
+  D --> G[Owner reviews and sends]
+  E --> G
+  F --> H[Owner calls]

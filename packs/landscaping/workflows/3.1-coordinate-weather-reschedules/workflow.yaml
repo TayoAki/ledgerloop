@@ -1,0 +1,35 @@
+id: ls-coordinate-weather-reschedules
+code: '3.1'
+name: Coordinate weather reschedules
+category: 3
+applies_to:
+  type: property
+  stages:
+  - Contract
+  - Active
+trigger: A crew lead flags a route as weather-affected.
+approve: Crew lead confirms the replacement window and sends the notice.
+guardrail: Hold unconfirmed windows and sites with contractual access restrictions. Never decide whether a site is safe
+  to work.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Route disrupted
+  detail: A crew lead flags a route as weather-affected.
+- kind: agent
+  label: Open route status
+  detail: Use the lead’s route closure note and latest available makeup windows in Drive. Use the authorized Gmail thread
+    for correspondence on this record.
+- kind: guardrail
+  label: Check replacement capacity
+  detail: Hold unconfirmed windows and sites with contractual access restrictions. Never decide whether a site is safe
+    to work.
+- kind: agent
+  label: Draft schedule changes
+  detail: List affected properties in route order. Prepare one notice per property with the original visit and the confirmed
+    change or next update.
+- kind: approval
+  label: Review before release
+  detail: Crew lead confirms the replacement window and sends the notice.

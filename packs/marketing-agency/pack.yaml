@@ -1,0 +1,38 @@
+id: marketing-agency
+name: Marketing or design agency
+blurb: Turn discovery notes into proposals, coordinate assets and approvals, and report campaign results.
+product: Agency delivery assistant
+keywords:
+- marketing agency
+- design studio
+- creative agency
+- content calendar
+- brand campaign
+- agency retainer
+- campaign reporting
+categories:
+- id: 1
+  name: New business
+- id: 2
+  name: Onboarding
+- id: 3
+  name: Delivery
+- id: 4
+  name: Reporting
+record_types:
+- id: client
+  name: Client
+  plural: Clients
+  stages:
+  - Prospect
+  - Proposal
+  - Onboarding
+  - Active
+  - Churned
+  fields:
+  - key: engagement
+    label: Engagement
+    type: text
+  - key: lead_role
+    label: Account owner
+    type: text

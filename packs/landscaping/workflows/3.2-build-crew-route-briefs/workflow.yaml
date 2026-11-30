@@ -1,0 +1,33 @@
+id: ls-build-crew-route-briefs
+code: '3.2'
+name: Build crew route briefs
+category: 3
+applies_to:
+  type: property
+  stages:
+  - Contract
+  - Active
+trigger: The next workday’s crew assignments are ready to review.
+approve: Crew supervisor reviews the brief and distributes the route.
+guardrail: Flag locked access, equipment conflicts and jobs with a missing work order. Leave questionable stops for the
+  supervisor.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Next route ready
+  detail: The next workday’s crew assignments are ready to review.
+- kind: agent
+  label: Read the route sheet
+  detail: Collect confirmed stops, work orders, crew capacity and equipment assignments from Drive.
+- kind: guardrail
+  label: Check prerequisites
+  detail: Flag locked access, equipment conflicts and jobs with a missing work order. Leave questionable stops for the
+    supervisor.
+- kind: agent
+  label: Draft route cards
+  detail: List stop order, time windows, agreed work and equipment pickup. Keep private entry instructions in the authorized
+    site file.
+- kind: approval
+  label: Review before release
+  detail: Crew supervisor reviews the brief and distributes the route.

@@ -1,0 +1,34 @@
+id: ar-prepare-parts-delay-updates
+code: '3.1'
+name: Prepare parts delay updates
+category: 3
+applies_to:
+  type: repair-order
+  stages:
+  - Approved
+trigger: A supplier changes a part’s availability on an approved repair.
+approve: Service writer checks the source and sends the update.
+guardrail: Distinguish a supplier estimate from confirmed receipt. Never guarantee completion from a shipping estimate
+  or approve a substitute.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Supplier update received
+  detail: A supplier changes a part’s availability on an approved repair.
+- kind: agent
+  label: Match the supplier update
+  detail: Read the supplier message and confirm the part reference and repair order in the shop’s authorized Drive extract.
+    Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check timing language
+  detail: Distinguish a supplier estimate from confirmed receipt. Never guarantee completion from a shipping estimate
+    or approve a substitute.
+- kind: agent
+  label: Draft the status note
+  detail: Name the affected repair, supplier’s current estimate and the next planned update if the service writer has
+    set one.
+- kind: approval
+  label: Review before release
+  detail: Service writer checks the source and sends the update.

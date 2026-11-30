@@ -1,0 +1,35 @@
+id: ia-prepare-first-notice-of-loss-intake
+code: '4.1'
+name: Prepare first notice of loss intake
+category: 4
+applies_to:
+  type: policyholder
+  stages:
+  - Bound
+  - Renewal due
+trigger: A policyholder reports an incident to the agency.
+approve: Claims service lead reviews the intake and decides how to notify the carrier.
+guardrail: Flag immediate safety concerns for the office’s on-duty human reviewer. Never assign fault, determine coverage
+  or file a claim. Licensed staff decide all coverage, binding, claims and policy changes. Never give insurance coverage
+  advice, issue proof, or file a claim.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Loss reported
+  detail: A policyholder reports an incident to the agency.
+- kind: agent
+  label: Record reported facts
+  detail: Use the authorized message and agency intake sheet to capture incident date, location, source and callback
+    preference. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Escalate urgent reports
+  detail: Flag immediate safety concerns for the office’s on-duty human reviewer. Never assign fault, determine coverage
+    or file a claim.
+- kind: agent
+  label: Draft a factual intake
+  detail: Separate the reporter’s account from missing facts and attach only the approved source reference.
+- kind: approval
+  label: Approve the handoff
+  detail: Claims service lead reviews the intake and decides how to notify the carrier.

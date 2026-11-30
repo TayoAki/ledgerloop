@@ -1,0 +1,11 @@
+flowchart TD
+  A["Estimate photos received"] --> B["Collect site details"]
+  B --> C{"Required checks passed?"}
+  C -->|"No"| H["Hold affected item for reviewer"]
+  C -->|"Yes"| D{"Are quantities verified?"}
+  D -->|"All quantities"| P1["Price the verified scope"]
+  P1 --> E["Review before release"]
+  D -->|"Some quantities"| P2["Price measured work and flag a visit"]
+  P2 --> E["Review before release"]
+  D -->|"None"| P3["Draft a site visit request"]
+  P3 --> E["Review before release"]

@@ -1,0 +1,11 @@
+flowchart TD
+  A["Monday review"] --> B["Match balance, terms and last contact"]
+  B --> C{"Eligible for follow-up?"}
+  C -->|"Paid, disputed or reminded in last 7 days"| Z["Skip this run"]
+  C -->|"Open and eligible"| D{"How many days overdue?"}
+  D -->|"1 to 14 days"| T1["Prepare a friendly reminder"]
+  T1 --> R1["Owner reviews and sends"]
+  D -->|"15 to 45 days"| T2["Prepare a reminder quoting signed terms"]
+  T2 --> R2["Owner reviews and sends"]
+  D -->|"46 or more days"| T3["Prepare an internal call note"]
+  T3 --> R3["Owner reviews and calls"]

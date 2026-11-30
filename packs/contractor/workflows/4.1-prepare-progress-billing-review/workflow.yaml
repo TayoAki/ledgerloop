@@ -1,0 +1,32 @@
+id: gc-prepare-progress-billing-review
+code: '4.1'
+name: Prepare progress billing review
+category: 4
+applies_to:
+  type: project
+  stages:
+  - In progress
+  - Punch list
+  - Closed
+trigger: The project reaches a contracted billing checkpoint.
+approve: Project accountant and manager verify earned milestones before issuing a bill.
+guardrail: Hold unsigned changes, incomplete milestones and duplicated charges. Never post invoices or adjust retention.
+connects:
+- Google Drive
+- QuickBooks
+steps:
+- kind: trigger
+  label: Draw checkpoint reached
+  detail: The project reaches a contracted billing checkpoint.
+- kind: agent
+  label: Match milestones to invoices
+  detail: Compare signed payment schedule and field sign-off in Drive with previously billed lines in QuickBooks.
+- kind: guardrail
+  label: Check earned amounts
+  detail: Hold unsigned changes, incomplete milestones and duplicated charges. Never post invoices or adjust retention.
+- kind: agent
+  label: Prepare a draw worksheet
+  detail: Show milestone evidence, previously billed amount, proposed current amount and items held for the manager.
+- kind: approval
+  label: Review before release
+  detail: Project accountant and manager verify earned milestones before issuing a bill.

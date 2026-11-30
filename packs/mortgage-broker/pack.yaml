@@ -1,0 +1,38 @@
+id: mortgage-broker
+name: Mortgage broker
+blurb: Prepare application handoffs, document reminders, lock-date checks and closing logistics.
+product: Loan office assistant
+keywords:
+- mortgage broker
+- loan officer
+- borrower documents
+- mortgage application
+- rate lock
+- loan processing
+- mortgage closing
+categories:
+- id: 1
+  name: Leads
+- id: 2
+  name: Applications
+- id: 3
+  name: Processing
+- id: 4
+  name: Closing
+record_types:
+- id: loan
+  name: Loan
+  plural: Loans
+  stages:
+  - Lead
+  - Application
+  - Processing
+  - Approved
+  - Closed
+  fields:
+  - key: loan_ref
+    label: File reference
+    type: text
+  - key: desk
+    label: Assigned desk
+    type: text

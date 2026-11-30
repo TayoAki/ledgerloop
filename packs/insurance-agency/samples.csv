@@ -1,0 +1,6 @@
+type,name,stage,line,review_month
+policyholder,Shop inquiry,Prospect,Commercial property,April
+policyholder,Van quote,Quoted,Commercial auto,May
+policyholder,Studio policy,Bound,Business liability,June
+policyholder,Renewal review,Renewal due,Homeowners,July
+policyholder,Fleet certificate,Bound,Commercial auto,August

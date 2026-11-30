@@ -1,0 +1,32 @@
+id: ec-prepare-low-stock-alerts
+code: '3.1'
+name: Prepare low-stock alerts
+category: 3
+applies_to:
+  type: item
+  stages:
+  - Active
+  - Low stock
+trigger: The inventory team publishes a fresh stock and reservations export.
+approve: Inventory lead verifies the count and handles any purchasing decision.
+guardrail: Skip stale or negative unexplained counts. Do not subtract reservations twice, place an order or promise replenishment.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Stock snapshot ready
+  detail: The inventory team publishes a fresh stock and reservations export.
+- kind: tool
+  label: Read available units
+  detail: Use the authorized Google Drive workspace. Use the owner-approved stock definition, reorder threshold, reservations
+    and incoming stock from the dated SKU sheet.
+- kind: guardrail
+  label: Check the count basis
+  detail: Skip stale or negative unexplained counts. Do not subtract reservations twice, place an order or promise replenishment.
+- kind: agent
+  label: Build a shortage queue
+  detail: List SKU, available units, threshold, inbound status and count time. Separate count discrepancies from confirmed
+    shortages.
+- kind: approval
+  label: Approve the handoff
+  detail: Inventory lead verifies the count and handles any purchasing decision.

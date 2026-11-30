@@ -1,0 +1,32 @@
+id: ma-prepare-monthly-performance-reports
+code: '4.1'
+name: Prepare monthly performance reports
+category: 4
+applies_to:
+  type: client
+  stages:
+  - Active
+trigger: The reporting month closes and dated channel exports become available.
+approve: Account lead reviews metric definitions and signs off on client delivery.
+guardrail: Flag missing dates, changed definitions or zero denominators. Do not claim that a campaign caused a change
+  on observational data alone.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Channel exports ready
+  detail: The reporting month closes and dated channel exports become available.
+- kind: tool
+  label: Match reporting periods
+  detail: Read the authorized exports and client measurement plan in Drive. Identify date range, attribution window and
+    currency.
+- kind: guardrail
+  label: Check comparability
+  detail: Flag missing dates, changed definitions or zero denominators. Do not claim that a campaign caused a change
+    on observational data alone.
+- kind: agent
+  label: Draft the report
+  detail: Show totals, the comparable prior period, a plain-language observation and one question for the account lead.
+- kind: approval
+  label: Review before release
+  detail: Account lead reviews metric definitions and signs off on client delivery.

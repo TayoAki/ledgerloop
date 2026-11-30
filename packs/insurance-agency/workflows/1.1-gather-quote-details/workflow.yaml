@@ -1,0 +1,34 @@
+id: ia-gather-quote-details
+code: '1.1'
+name: Gather quote details
+category: 1
+star: true
+applies_to:
+  type: policyholder
+  stages:
+  - Prospect
+trigger: A prospect asks the agency for a new quote.
+approve: Licensed producer reviews the missing items and sends the intake request.
+guardrail: Use only fields on the approved checklist. Route sensitive identifiers to the agency’s approved secure channel.
+  Never recommend coverage. Licensed staff decide all coverage, binding, claims and policy changes. Never give insurance
+  coverage advice, issue proof, or file a claim.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Quote inquiry received
+  detail: A prospect asks the agency for a new quote.
+- kind: agent
+  label: Read the approved intake list
+  detail: Match the requested line of business to the producer’s intake checklist in Drive and the authorized Gmail inquiry.
+- kind: guardrail
+  label: Limit collection
+  detail: Use only fields on the approved checklist. Route sensitive identifiers to the agency’s approved secure channel.
+    Never recommend coverage.
+- kind: agent
+  label: Draft the missing-items note
+  detail: Identify what is already on file, ask for the remaining items and name the assigned producer for questions.
+- kind: approval
+  label: Review before release
+  detail: Licensed producer reviews the missing items and sends the intake request.

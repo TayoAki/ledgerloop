@@ -1,0 +1,11 @@
+flowchart TD
+  A["Tracking question received"] --> B["Read fulfillment status"]
+  B --> C{"Required checks passed?"}
+  C -->|"No"| H["Hold affected item for reviewer"]
+  C -->|"Yes"| D{"What does the latest verified event show?"}
+  D -->|"Label only"| P1["Prepare a handoff inquiry"]
+  P1 --> E["Review before release"]
+  D -->|"Carrier scan"| P2["Summarize the carrier event"]
+  P2 --> E["Review before release"]
+  D -->|"Delivery disputed"| P3["Prepare a support investigation note"]
+  P3 --> E["Review before release"]

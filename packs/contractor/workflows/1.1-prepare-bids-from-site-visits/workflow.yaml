@@ -1,0 +1,34 @@
+id: gc-prepare-bids-from-site-visits
+code: '1.1'
+name: Prepare bids from site visits
+category: 1
+star: true
+applies_to:
+  type: project
+  stages:
+  - Lead
+  - Bid
+trigger: A site lead completes a walkthrough for a proposed project.
+approve: Estimator reviews quantities, allowances and terms and sends the bid.
+guardrail: Hold unknown measurements, expired trade quotes or rates without approval. Keep allowances visibly separate
+  from fixed items.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Walkthrough completed
+  detail: A site lead completes a walkthrough for a proposed project.
+- kind: tool
+  label: Read the takeoff
+  detail: Use verified quantities, approved trade quotes, scope notes and current bid worksheet in Drive.
+- kind: guardrail
+  label: Check bid inputs
+  detail: Hold unknown measurements, expired trade quotes or rates without approval. Keep allowances visibly separate
+    from fixed items.
+- kind: agent
+  label: Draft bid sections
+  detail: Organize scope, quantities, exclusions, client selections and approved prices by trade. List any assumptions
+    requiring sign-off.
+- kind: approval
+  label: Review before release
+  detail: Estimator reviews quantities, allowances and terms and sends the bid.

@@ -1,0 +1,40 @@
+id: real-estate-agent
+name: Real estate team
+blurb: Follow up with leads, coordinate showings and keep clients informed through closing.
+product: Real estate assistant
+keywords:
+- real estate agent
+- buyer agent
+- listing agent
+- real estate brokerage
+- open house
+- real estate team
+- home showings
+categories:
+- id: 1
+  name: Leads
+- id: 2
+  name: Buyers
+- id: 3
+  name: Listings
+- id: 4
+  name: Closings
+- id: 5
+  name: Past clients
+record_types:
+- id: contact
+  name: Contact
+  plural: Contacts
+  stages:
+  - Lead
+  - Active
+  - Under contract
+  - Closed
+  - Past client
+  fields:
+  - key: side
+    label: Representation side
+    type: text
+  - key: area
+    label: Market area
+    type: text

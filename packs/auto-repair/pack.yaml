@@ -1,0 +1,38 @@
+id: auto-repair
+name: Auto repair shop
+blurb: Coordinate vehicle drop-offs, estimate permissions, parts updates and pickup messages.
+product: Service writer assistant
+keywords:
+- auto repair shop
+- auto mechanic
+- repair order
+- service writer
+- vehicle inspection
+- parts delay
+- vehicle pickup
+categories:
+- id: 1
+  name: Bookings
+- id: 2
+  name: Estimates
+- id: 3
+  name: Shop
+- id: 4
+  name: Follow-up
+record_types:
+- id: repair-order
+  name: Repair order
+  plural: Repair orders
+  stages:
+  - Booked
+  - Inspected
+  - Approved
+  - Done
+  - Picked up
+  fields:
+  - key: vehicle
+    label: Vehicle description
+    type: text
+  - key: service
+    label: Service request
+    type: text

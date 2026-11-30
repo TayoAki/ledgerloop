@@ -1,0 +1,34 @@
+id: lf-prepare-monthly-bill-review
+code: '4.1'
+name: Prepare monthly bill review
+category: 4
+applies_to:
+  type: matter
+  stages:
+  - Open
+  - Closed
+trigger: The firm starts its monthly prebill review.
+approve: Billing attorney approves corrections and handles invoice release.
+guardrail: Flag duplicate entries, unapproved rates and sensitive narratives. Never revise rates, post a bill or share
+  matter details outside the review team. Stay within administrative paperwork. Never give legal advice, clear conflicts,
+  interpret obligations, file or sign. Limit access to the assigned matter team.
+connects:
+- Google Drive
+- QuickBooks
+steps:
+- kind: trigger
+  label: Prebills ready
+  detail: The firm starts its monthly prebill review.
+- kind: agent
+  label: Match time to prebills
+  detail: Compare authorized time summaries in restricted Drive to the matching QuickBooks draft bill.
+- kind: guardrail
+  label: Check exceptions
+  detail: Flag duplicate entries, unapproved rates and sensitive narratives. Never revise rates, post a bill or share
+    matter details outside the review team.
+- kind: agent
+  label: Build an exception list
+  detail: Group exceptions by matter reference and line date. Quote only the minimum text needed for attorney review.
+- kind: approval
+  label: Approve the handoff
+  detail: Billing attorney approves corrections and handles invoice release.

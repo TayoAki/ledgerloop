@@ -1,0 +1,53 @@
+id: recruiting
+name: Recruiting or staffing agency
+blurb: Prepare role briefs, evidence sheets, interview arrangements and placement follow-ups.
+product: Recruiting desk assistant
+keywords:
+- recruiting agency
+- staffing firm
+- talent agency
+- job requisition
+- candidate submission
+- placement agency
+- interview coordination
+categories:
+- id: 1
+  name: Clients
+- id: 2
+  name: Sourcing
+- id: 3
+  name: Interviews
+- id: 4
+  name: Placements
+record_types:
+- id: candidate
+  name: Candidate
+  plural: Candidates
+  stages:
+  - Sourced
+  - Screened
+  - Submitted
+  - Interview
+  - Placed
+  fields:
+  - key: role_family
+    label: Role family
+    type: text
+  - key: requisition
+    label: Requisition reference
+    type: text
+- id: requisition
+  name: Requisition
+  plural: Requisitions
+  stages:
+  - Brief received
+  - Approved
+  - Open
+  - Filled
+  fields:
+  - key: role_family
+    label: Role family
+    type: text
+  - key: requisition
+    label: Requisition reference
+    type: text

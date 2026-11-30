@@ -1,0 +1,32 @@
+id: ma-draft-a-content-calendar
+code: '3.1'
+name: Draft a content calendar
+category: 3
+applies_to:
+  type: client
+  stages:
+  - Onboarding
+  - Active
+trigger: A new planning period opens for an active campaign.
+approve: Editorial lead approves the calendar before sharing or publication.
+guardrail: Hold unlicensed assets, unsupported product claims and embargoed material until the named approver clears
+  them.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Planning period opened
+  detail: A new planning period opens for an active campaign.
+- kind: agent
+  label: Read the campaign brief
+  detail: Collect approved audience, pillars, assets, channel cadence and dates from Drive.
+- kind: guardrail
+  label: Check content rights
+  detail: Hold unlicensed assets, unsupported product claims and embargoed material until the named approver clears them.
+- kind: agent
+  label: Draft calendar entries
+  detail: For each slot give the proposed angle, channel, asset owner and review date. Mark dependencies beside the affected
+    slot.
+- kind: approval
+  label: Approve the handoff
+  detail: Editorial lead approves the calendar before sharing or publication.

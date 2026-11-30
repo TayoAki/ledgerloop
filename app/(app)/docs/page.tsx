@@ -1,29 +1,49 @@
-import { ExternalLink } from "lucide-react";
-import { Frame, PageHeader, SidebarHeader } from "@/components/shell";
-import { Card } from "@/components/ui";
+"use client";
 
-const docs = [
-  { title: "Bookkeeping Business SOPs", body: "25 standard operating procedures with templates.", href: "https://claude.ai/artifact/Sx5yCcmpiwcPir6q9mij8B" },
-  { title: "Agentic Workflows", body: "Agent design for every workflow: triggers, approvals, guardrails.", href: "https://claude.ai/artifact/FLKfcoYP6J5vHHxXqrmaNs" },
-  { title: "Research report", body: "Market, legal, pricing, tools and the operations playbook.", href: "https://claude.ai/artifact/4iZttTSTVCQCGXLUSScLim" },
-  { title: "Workflow whiteboard", body: "The six stages and 25 workflows at a glance.", href: "https://claude.ai/artifact/Vf6kFy8VaxyFJRmMCXN8u7" },
-];
+// The firm's SOPs, one per workflow, written by the app from its own definitions. A new
+// workflow gets its SOP here the moment it's created; nothing links out of the app.
+import Link from "next/link";
+import { BookOpen, Printer } from "lucide-react";
+import { Frame, PageHeader, SidebarHeader } from "@/components/shell";
+import { Card, Empty } from "@/components/ui";
+import { useCategories, useWorkflows, useDefs } from "@/lib/defs";
+import { skillFor } from "@/lib/connectors";
 
 export default function DocsPage() {
+  const cats = useCategories();
+  const wfs = useWorkflows();
+  const defs = useDefs();
   return (
     <Frame
-      sidebar={<><SidebarHeader title="SOPs & docs" subtitle="The agents' instructions live here" /><div className="p-4 text-sm text-ink-soft">Agents read the SOPs, templates, pricing rules and client profiles before every task. SOP changes always need your approval.</div></>}
-      header={<PageHeader title="Knowledge folder" subtitle="Source documents for every workflow" />}
+      sidebar={<><SidebarHeader title="SOPs & docs" subtitle="Written from your workflows" />
+        <div className="space-y-3 p-4 text-sm text-ink-soft">
+          <p>Each workflow has an SOP here: when it starts, its steps, where you approve, what it never does, and the instructions the Assistant follows.</p>
+          <p>Edit a workflow and its SOP changes with it. Save a good run&apos;s method and it&apos;s added.</p>
+          <Link href="/docs/handbook" className="flex items-center gap-1.5 font-medium text-brand"><Printer size={14} /> Print all as one handbook</Link>
+        </div></>}
+      header={<PageHeader title={`${defs.product} SOPs`} subtitle={`${wfs.length} workflows in ${cats.length} categories`} />}
     >
-      <div className="grid max-w-4xl grid-cols-2 gap-3 p-6">
-        {docs.map((d) => (
-          <a key={d.title} href={d.href} target="_blank" rel="noreferrer">
-            <Card className="h-full hover:border-brand">
-              <div className="flex items-center justify-between text-sm font-semibold">{d.title}<ExternalLink size={14} className="text-ink-faint" /></div>
-              <div className="mt-1 text-sm text-ink-soft">{d.body}</div>
-            </Card>
-          </a>
-        ))}
+      <div className="max-w-4xl space-y-6 p-6">
+        {!wfs.length && <Card><Empty title="No workflows yet" body="Build your first workflow and its SOP appears here." /></Card>}
+        {cats.map((c) => {
+          const list = wfs.filter((w) => w.group === c.id);
+          if (!list.length) return null;
+          return (
+            <section key={c.id}>
+              <h2 className="mb-2 text-sm font-semibold">{c.id}. {c.name}</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {list.map((w) => (
+                  <Link key={w.id} href={`/docs/${w.id}`} aria-label={`SOP ${w.code} ${w.name}`}>
+                    <Card className="h-full hover:border-brand">
+                      <div className="flex items-center gap-1.5 text-sm font-semibold"><BookOpen size={14} className="text-ink-faint" /> {w.code} {w.name}</div>
+                      <div className="mt-1 line-clamp-2 text-xs text-ink-soft">{skillFor(w)?.summary || w.trigger}</div>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </Frame>
   );

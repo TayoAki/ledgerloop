@@ -1,0 +1,34 @@
+id: ce-confirm-menus-and-headcounts
+code: '2.1'
+name: Confirm menus and headcounts
+category: 2
+applies_to:
+  type: event
+  stages:
+  - Booked
+  - Final details
+trigger: An event reaches its contracted menu or guaranteed-count cutoff.
+approve: Event lead and kitchen lead verify the details before a person sends the confirmation.
+guardrail: Flag count changes after cutoff, conflicting menu versions and allergen requests for the kitchen lead. Never
+  guarantee allergen safety.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Count cutoff approaching
+  detail: An event reaches its contracted menu or guaranteed-count cutoff.
+- kind: agent
+  label: Compare the event versions
+  detail: Check the signed agreement, most recent client count and latest kitchen-approved menu in Drive and Gmail.
+- kind: guardrail
+  label: Hold unresolved changes
+  detail: Flag count changes after cutoff, conflicting menu versions and allergen requests for the kitchen lead. Never
+    guarantee allergen safety.
+- kind: agent
+  label: Draft one confirmation
+  detail: Give the current count, menu version, cutoff and open questions. Identify changes that require approval before
+    quantities change.
+- kind: approval
+  label: Review before release
+  detail: Event lead and kitchen lead verify the details before a person sends the confirmation.

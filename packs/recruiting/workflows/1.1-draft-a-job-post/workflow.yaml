@@ -1,0 +1,35 @@
+id: rc-draft-a-job-post
+code: '1.1'
+name: Draft a job post
+category: 1
+star: true
+applies_to:
+  type: requisition
+  stages:
+  - Brief received
+  - Approved
+trigger: A client releases a requisition brief for drafting.
+approve: Recruiting lead and authorized client contact approve the draft before a person posts it.
+guardrail: Flag unapproved requirements and wording unrelated to the work. Never invent pay, eligibility conditions or
+  client approvals. Recruiters own selection decisions. Use job-related evidence only. Never rank or exclude candidates,
+  infer protected traits or disclose materials beyond the permitted role.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Requisition released
+  detail: A client releases a requisition brief for drafting.
+- kind: tool
+  label: Read the role brief
+  detail: Use the approved responsibilities, work location, hours and published pay range if supplied in Drive.
+- kind: guardrail
+  label: Check job requirements
+  detail: Flag unapproved requirements and wording unrelated to the work. Never invent pay, eligibility conditions or
+    client approvals.
+- kind: agent
+  label: Draft the post
+  detail: Separate required duties from preferences, include the approved application route and list unresolved details
+    for the recruiter.
+- kind: approval
+  label: Review before release
+  detail: Recruiting lead and authorized client contact approve the draft before a person posts it.

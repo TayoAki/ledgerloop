@@ -1,0 +1,34 @@
+id: ss-confirm-and-remind-bookings
+code: '1.1'
+name: Confirm and remind bookings
+category: 1
+star: true
+applies_to:
+  type: client
+  stages:
+  - Booked
+  - Regular
+trigger: A booked service enters the salon’s reminder window.
+approve: Front desk lead verifies the appointment and sends the reminder.
+guardrail: Skip cancelled visits, completed reminders and pending changes. Never shift a booking without staff confirmation.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Reminder window opened
+  detail: A booked service enters the salon’s reminder window.
+- kind: agent
+  label: Read the appointment
+  detail: Check stylist, time, duration, site and contact permission in the Drive booking extract and latest reply. Use
+    the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check current status
+  detail: Skip cancelled visits, completed reminders and pending changes. Never shift a booking without staff confirmation.
+- kind: agent
+  label: Draft a brief reminder
+  detail: State the local time, service and how to request a change. Copy any cancellation wording only from the approved
+    policy.
+- kind: approval
+  label: Review before release
+  detail: Front desk lead verifies the appointment and sends the reminder.

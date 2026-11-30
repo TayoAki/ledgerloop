@@ -1,0 +1,37 @@
+id: ce-prepare-deposit-and-balance-reminders
+code: '4.1'
+name: Prepare deposit and balance reminders
+category: 4
+applies_to:
+  type: event
+  stages:
+  - Proposal
+  - Booked
+  - Final details
+  - Done
+trigger: A deposit or final balance reaches its agreed reminder date.
+approve: Billing lead confirms the milestone and sends the reminder.
+guardrail: Skip paid or disputed items, unapproved changes and recent duplicate reminders in Gmail. Never take payment
+  or add fees.
+connects:
+- Google Drive
+- QuickBooks
+- Gmail
+steps:
+- kind: trigger
+  label: Billing milestone reached
+  detail: A deposit or final balance reaches its agreed reminder date.
+- kind: agent
+  label: Read the billing milestone
+  detail: Match the signed event payment schedule in Drive to the correct QuickBooks invoice and open balance.
+- kind: guardrail
+  label: Check current balance
+  detail: Skip paid or disputed items, unapproved changes and recent duplicate reminders in Gmail. Never take payment
+    or add fees.
+- kind: agent
+  label: Draft the reminder
+  detail: Name the event, milestone and verified balance. Use an existing invoice link only when verified by the billing
+    lead.
+- kind: approval
+  label: Review before release
+  detail: Billing lead confirms the milestone and sends the reminder.

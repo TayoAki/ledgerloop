@@ -1,0 +1,37 @@
+id: dental-office
+name: Dental or medical front office
+blurb: Coordinate appointment gaps, eligibility paperwork, recalls and patient feedback.
+product: Front desk assistant
+keywords:
+- dental office
+- dentist front desk
+- dental recall
+- dental practice
+- medical front office
+- patient waitlist
+- hygiene appointments
+categories:
+- id: 1
+  name: Appointments
+- id: 2
+  name: Insurance
+- id: 3
+  name: Recalls
+- id: 4
+  name: Reviews
+record_types:
+- id: patient
+  name: Patient
+  plural: Patients
+  stages:
+  - New
+  - Scheduled
+  - Seen
+  - Recall due
+  fields:
+  - key: patient_ref
+    label: Office reference
+    type: text
+  - key: contact_route
+    label: Approved contact route
+    type: text

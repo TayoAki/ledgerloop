@@ -1,0 +1,30 @@
+id: ma-route-creative-review-and-revisions
+code: '3.2'
+name: Route creative review and revisions
+category: 3
+applies_to:
+  type: client
+  stages:
+  - Active
+trigger: A client returns feedback on a creative proof.
+approve: Producer approves the revision list and sends it to the designated reviewers.
+guardrail: Flag contradictory comments and changes outside agreed rounds. Never treat an informal comment as final approval.
+connects:
+- Gmail
+- Google Drive
+steps:
+- kind: trigger
+  label: Proof feedback received
+  detail: A client returns feedback on a creative proof.
+- kind: agent
+  label: Identify the proof
+  detail: Match Gmail feedback to the proof version and authorized reviewer list in Drive.
+- kind: guardrail
+  label: Check conflicting directions
+  detail: Flag contradictory comments and changes outside agreed rounds. Never treat an informal comment as final approval.
+- kind: agent
+  label: Draft the revision list
+  detail: Group requests by asset and page, name the decision owner and keep unanswered questions visible.
+- kind: approval
+  label: Review before release
+  detail: Producer approves the revision list and sends it to the designated reviewers.

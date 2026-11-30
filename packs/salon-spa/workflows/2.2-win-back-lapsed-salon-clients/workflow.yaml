@@ -1,0 +1,33 @@
+id: ss-win-back-lapsed-salon-clients
+code: '2.2'
+name: Win back lapsed salon clients
+category: 2
+applies_to:
+  type: client
+  stages:
+  - Lapsed
+trigger: The salon reviews its list of lapsed clients.
+approve: Salon manager approves eligible contacts and sends the note.
+guardrail: Skip opt-outs, unresolved complaints and duplicate outreach. Use an offer only if the manager has approved
+  its terms.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Lapsed list opened
+  detail: The salon reviews its list of lapsed clients.
+- kind: agent
+  label: Read contact history
+  detail: Check the recorded lapsed status, last outreach and preferred route in the client register. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check for open concerns
+  detail: Skip opt-outs, unresolved complaints and duplicate outreach. Use an offer only if the manager has approved
+    its terms.
+- kind: agent
+  label: Draft a return invitation
+  detail: Keep the note pressure-free and ask what timing would be convenient. Include an opt-out route.
+- kind: approval
+  label: Review before release
+  detail: Salon manager approves eligible contacts and sends the note.

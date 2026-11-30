@@ -1,0 +1,34 @@
+id: ar-prepare-service-due-reminders
+code: '4.1'
+name: Prepare service-due reminders
+category: 4
+applies_to:
+  type: repair-order
+  stages:
+  - Picked up
+trigger: A service writer’s recorded follow-up date arrives.
+approve: Service writer verifies the recorded interval and sends the reminder.
+guardrail: Hold if the interval or mileage is missing or the work is already booked. Never infer mechanical condition
+  or invent a service interval.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Follow-up date reached
+  detail: A service writer’s recorded follow-up date arrives.
+- kind: agent
+  label: Read the prior work order
+  detail: Check the technician-recorded service item, follow-up date, permission and any later appointments. Use the
+    authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check the recorded basis
+  detail: Hold if the interval or mileage is missing or the work is already booked. Never infer mechanical condition
+    or invent a service interval.
+- kind: agent
+  label: Draft the reminder
+  detail: Refer to the shop’s recorded follow-up and ask whether the customer wants an appointment or has had the service
+    elsewhere.
+- kind: approval
+  label: Review before release
+  detail: Service writer verifies the recorded interval and sends the reminder.

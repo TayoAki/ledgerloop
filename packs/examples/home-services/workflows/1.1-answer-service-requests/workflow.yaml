@@ -1,0 +1,23 @@
+id: hs-service-request
+code: "1.1"
+name: Answer service requests
+category: 1
+star: true
+applies_to: {type: job, stages: [Request]}
+trigger: New service request by email or web form
+approve: The reply, before it goes to the customer
+guardrail: Never promise a price or an arrival time that isn't on the schedule
+connects: [Gmail]
+steps:
+  - kind: trigger
+    label: Request arrives
+    detail: Email or website form
+  - kind: agent
+    label: Read and sort
+    detail: Urgent (no heat, leak) or routine; what's wrong; where
+  - kind: agent
+    label: Draft the reply
+    detail: Offer the next two open slots from the schedule
+  - kind: approval
+    label: You send
+    detail: Check the reply and the slot

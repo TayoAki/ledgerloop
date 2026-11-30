@@ -1,0 +1,53 @@
+id: ecommerce
+name: Small online store
+blurb: Triage support email, trace shipments, flag stock shortages and prepare return or marketing drafts.
+product: Store operations assistant
+keywords:
+- online store
+- ecommerce
+- fulfillment
+- shipping confirmation
+- order tracking
+- return merchandise
+- stock keeping unit
+- shoppable catalog
+categories:
+- id: 1
+  name: Orders
+- id: 2
+  name: Support
+- id: 3
+  name: Inventory
+- id: 4
+  name: Marketing
+record_types:
+- id: order
+  name: Order
+  plural: Orders
+  stages:
+  - Placed
+  - Packed
+  - Shipped
+  - Delivered
+  - Returned
+  fields:
+  - key: item
+    label: Item
+    type: text
+  - key: units
+    label: Units
+    type: number
+- id: item
+  name: Catalog item
+  plural: Catalog items
+  stages:
+  - Active
+  - Low stock
+  - Retired
+  fields:
+  - key: item
+    label: Item
+    type: text
+  - key: units
+    label: Units available
+    type: number

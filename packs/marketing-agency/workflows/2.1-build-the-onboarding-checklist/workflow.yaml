@@ -1,0 +1,31 @@
+id: ma-build-the-onboarding-checklist
+code: '2.1'
+name: Build the onboarding checklist
+category: 2
+applies_to:
+  type: client
+  stages:
+  - Onboarding
+trigger: A signed client engagement enters onboarding.
+approve: Producer approves owners and distributes the checklist after checking access.
+guardrail: Use delegated access or the client’s approved invitation process. Never request passwords, tokens or private
+  keys.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Engagement signed
+  detail: A signed client engagement enters onboarding.
+- kind: tool
+  label: Read the signed scope
+  detail: Check promised channels, milestones, account owners and access requirements in Drive.
+- kind: guardrail
+  label: Check access requests
+  detail: Use delegated access or the client’s approved invitation process. Never request passwords, tokens or private
+    keys.
+- kind: agent
+  label: Assign checklist items
+  detail: Give each item an owner, due date and completion evidence. Keep blocked kickoff tasks visible.
+- kind: approval
+  label: Review before release
+  detail: Producer approves owners and distributes the checklist after checking access.

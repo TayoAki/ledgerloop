@@ -1,0 +1,6 @@
+type,name,stage,service,route
+property,Courtyard beds,Lead,Mulching,East
+property,Meadow strip,Estimate,Mowing,North
+property,Sample green,Contract,Seasonal upkeep,South
+property,Orchard loop,Active,Grounds maintenance,West
+property,Hill garden,Renewal,Leaf cleanup,Central

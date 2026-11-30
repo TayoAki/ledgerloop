@@ -1,0 +1,39 @@
+id: home-services
+name: Home services
+blurb: Manage requests, technician quotes, visit windows and overdue job invoices.
+product: Service assistant
+keywords:
+- HVAC
+- plumber
+- plumbing contractor
+- electrician
+- furnace repair
+- air conditioning install
+- water heater
+- service call
+categories:
+- id: 1
+  name: Get jobs
+- id: 2
+  name: Schedule
+- id: 3
+  name: Do the work
+- id: 4
+  name: Get paid
+record_types:
+- id: job
+  name: Job
+  plural: Jobs
+  stages:
+  - Request
+  - Quoted
+  - Scheduled
+  - Done
+  - Invoiced
+  fields:
+  - key: trade
+    label: Trade
+    type: text
+  - key: service_zone
+    label: Service zone
+    type: text

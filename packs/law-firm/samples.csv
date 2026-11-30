@@ -1,0 +1,6 @@
+type,name,stage,matter_ref,desk
+matter,Intake sample,Inquiry,L-DEMO-A,Intake
+matter,Conflict sample,Conflict check,L-DEMO-B,Conflicts
+matter,Handoff sample,Engaged,L-DEMO-C,Intake
+matter,Calendar sample,Open,L-DEMO-D,Docket
+matter,Archive sample,Closed,L-DEMO-E,Records

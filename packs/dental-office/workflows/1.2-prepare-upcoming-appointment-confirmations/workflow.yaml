@@ -1,0 +1,33 @@
+id: df-prepare-upcoming-appointment-confirmations
+code: '1.2'
+name: Prepare upcoming appointment confirmations
+category: 1
+applies_to:
+  type: patient
+  stages:
+  - Scheduled
+trigger: A scheduled appointment enters the office’s confirmation window.
+approve: Front desk lead verifies the appointment and contacts the patient.
+guardrail: Stop for an unverified recipient, a cancellation or a pending time change. Route all symptom questions to
+  clinical staff. Stay within front-office administration. Never give medical or coverage advice, determine clinical
+  priority, diagnose, file or sign. Hold if the office has not approved the workspace for these records.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Confirmation due
+  detail: A scheduled appointment enters the office’s confirmation window.
+- kind: tool
+  label: Read appointment status
+  detail: Use the authorized Google Drive workspace. Use the current restricted schedule to verify local time, office
+    site, allowed contact route and previous confirmations.
+- kind: guardrail
+  label: Check communication preferences
+  detail: Stop for an unverified recipient, a cancellation or a pending time change. Route all symptom questions to clinical
+    staff.
+- kind: agent
+  label: Prepare the confirmation
+  detail: State the office name, date, local time and callback route. Leave clinical details out of the message.
+- kind: approval
+  label: Review before release
+  detail: Front desk lead verifies the appointment and contacts the patient.

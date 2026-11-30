@@ -16,8 +16,8 @@ const Body = z.object({
   playbook: z.array(z.object({ step: z.string().max(160), did: z.string().max(600) })).max(30).optional(),
   missing: z.array(z.string().max(40)).max(10).optional(),
   // For a workflow the firm defined: its definition, its own skill, and which Bot runs it.
-  def: z.object({ code: z.string().max(10), name: z.string().max(120), trigger: z.string().max(300), approve: z.string().max(300), guardrail: z.string().max(300) }).optional(),
-  skill: z.object({ title: z.string().max(120), instructions: z.string().max(6000) }).optional(),
+  def: z.object({ code: z.string().max(10), name: z.string().max(120), trigger: z.string().max(600), approve: z.string().max(600), guardrail: z.string().max(600) }).optional(),
+  skill: z.object({ title: z.string().max(120), instructions: z.string().max(24000) }).optional(),
   botId: z.string().regex(/^[a-z0-9-]{1,60}$/).optional(),
 });
 

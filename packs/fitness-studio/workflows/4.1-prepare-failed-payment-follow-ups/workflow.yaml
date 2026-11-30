@@ -1,0 +1,32 @@
+id: fs-prepare-failed-payment-follow-ups
+code: '4.1'
+name: Prepare failed payment follow-ups
+category: 4
+applies_to:
+  type: member
+  stages:
+  - Member
+  - At risk
+trigger: A failed membership payment appears in the authorized billing queue.
+approve: Billing lead verifies the account and sends the private reminder.
+guardrail: Skip resolved, disputed or duplicate items. Never retry a charge, take card details or suspend access.
+connects:
+- QuickBooks
+- Gmail
+steps:
+- kind: trigger
+  label: Payment failure logged
+  detail: A failed membership payment appears in the authorized billing queue.
+- kind: agent
+  label: Read billing status
+  detail: Check the current QuickBooks open balance and Gmail follow-up history for the matched member.
+- kind: guardrail
+  label: Check payment status
+  detail: Skip resolved, disputed or duplicate items. Never retry a charge, take card details or suspend access.
+- kind: agent
+  label: Draft a private reminder
+  detail: Use neutral wording and only an existing verified account route. Ask the member to contact the desk if already
+    resolved.
+- kind: approval
+  label: Review before release
+  detail: Billing lead verifies the account and sends the private reminder.

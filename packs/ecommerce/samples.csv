@@ -1,0 +1,8 @@
+type,name,stage,item,units
+order,Packing sample,Placed,Field notebook,2
+order,Packed parcel,Packed,Canvas pouch,1
+order,Transit sample,Shipped,Desk tray,1
+order,Delivered parcel,Delivered,Paper refill,3
+order,Return sample,Returned,Canvas pouch,1
+item,Notebook stock,Active,Field notebook,24
+item,Pouch stock,Low stock,Canvas pouch,3

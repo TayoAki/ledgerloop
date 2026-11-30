@@ -1,0 +1,6 @@
+type,name,stage,file_ref,desk
+taxpayer,Returning file,Returning,T-DEMO-A,Intake
+taxpayer,Documents file,Docs in,T-DEMO-B,Document desk
+taxpayer,Prepared file,Prepared,T-DEMO-C,Review
+taxpayer,Reviewed file,Reviewed,T-DEMO-D,Review
+taxpayer,Filed archive,Filed,T-DEMO-E,Records

@@ -1,0 +1,33 @@
+id: lf-prepare-the-matter-opening-handoff
+code: '2.1'
+name: Prepare the matter opening handoff
+category: 2
+applies_to:
+  type: matter
+  stages:
+  - Engaged
+trigger: Intake marks an engagement ready for internal handoff.
+approve: Matter lead reviews the private handoff and authorizes opening the file.
+guardrail: Hold if engagement evidence, designated lead or access authorization is missing. Leave file opening to the
+  matter lead. Stay within administrative paperwork. Never give legal advice, clear conflicts, interpret obligations,
+  file or sign. Limit access to the assigned matter team.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Engagement ready
+  detail: Intake marks an engagement ready for internal handoff.
+- kind: tool
+  label: Read the engagement record
+  detail: Check the executed engagement reference, assigned attorney and opening checklist in restricted Drive.
+- kind: guardrail
+  label: Check opening prerequisites
+  detail: Hold if engagement evidence, designated lead or access authorization is missing. Leave file opening to the
+    matter lead.
+- kind: agent
+  label: Assemble the opening brief
+  detail: List approved matter label, responsible team, outstanding administrative requests and source links for the
+    assigned staff.
+- kind: approval
+  label: Approve the handoff
+  detail: Matter lead reviews the private handoff and authorizes opening the file.

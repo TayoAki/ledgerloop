@@ -1,0 +1,35 @@
+id: mb-prepare-missing-document-reminders
+code: '2.1'
+name: Prepare missing-document reminders
+category: 2
+applies_to:
+  type: loan
+  stages:
+  - Application
+  - Processing
+trigger: An officer-approved application checklist shows items outstanding.
+approve: Processor verifies the checklist and contacts the borrower through the approved channel.
+guardrail: Hold ambiguous versions for the processor and exclude superseded requests. Never solicit sensitive files by
+  ordinary email. Stay within loan paperwork and logistics. Never give credit advice, assess eligibility, quote rates,
+  issue a credit decision, file or sign.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Checklist flagged
+  detail: An officer-approved application checklist shows items outstanding.
+- kind: tool
+  label: Compare checklist to receipts
+  detail: Use the authorized Google Drive workspace. Use the restricted checklist and document receipt index. Record
+    presence and version without copying sensitive contents.
+- kind: guardrail
+  label: Check outstanding status
+  detail: Hold ambiguous versions for the processor and exclude superseded requests. Never solicit sensitive files by
+    ordinary email.
+- kind: agent
+  label: Draft a minimal reminder
+  detail: List only confirmed missing document labels and refer the borrower to the office’s established secure submission
+    route.
+- kind: approval
+  label: Review before release
+  detail: Processor verifies the checklist and contacts the borrower through the approved channel.

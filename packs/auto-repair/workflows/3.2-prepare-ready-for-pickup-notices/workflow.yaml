@@ -1,0 +1,34 @@
+id: ar-prepare-ready-for-pickup-notices
+code: '3.2'
+name: Prepare ready-for-pickup notices
+category: 3
+applies_to:
+  type: repair-order
+  stages:
+  - Done
+trigger: A completed repair order is marked ready for service-writer review.
+approve: Service writer verifies the release flag and sends the pickup notice.
+guardrail: Stop on a missing release, unresolved technician note or conflicting pickup hours. Never declare a vehicle
+  safe to drive.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Release review due
+  detail: A completed repair order is marked ready for service-writer review.
+- kind: agent
+  label: Check release status
+  detail: Read the signed-off completion record, release status, pickup hours and any open item in the Drive repair order
+    extract. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check for holds
+  detail: Stop on a missing release, unresolved technician note or conflicting pickup hours. Never declare a vehicle
+    safe to drive.
+- kind: agent
+  label: Draft the pickup notice
+  detail: State the vehicle description and confirmed pickup window. Route repair or payment questions to the service
+    writer.
+- kind: approval
+  label: Review before release
+  detail: Service writer verifies the release flag and sends the pickup notice.

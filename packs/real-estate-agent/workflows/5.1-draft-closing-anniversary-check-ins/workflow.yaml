@@ -1,0 +1,31 @@
+id: re-draft-closing-anniversary-check-ins
+code: '5.1'
+name: Draft closing anniversary check-ins
+category: 5
+applies_to:
+  type: contact
+  stages:
+  - Closed
+  - Past client
+trigger: A past client reaches the team’s anniversary outreach window.
+approve: Relationship owner checks consent and sends the note.
+guardrail: Skip opted-out clients, duplicate household outreach and any contact with an open service issue.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Anniversary approaching
+  detail: A past client reaches the team’s anniversary outreach window.
+- kind: agent
+  label: Check the closing record
+  detail: Use the verified close month, relationship owner and contact permission in Drive and recent Gmail history.
+- kind: guardrail
+  label: Honor preferences
+  detail: Skip opted-out clients, duplicate household outreach and any contact with an open service issue.
+- kind: agent
+  label: Write a personal check-in
+  detail: Use a known detail from the transaction only when appropriate. Offer a simple way to reach the agent.
+- kind: approval
+  label: Review before release
+  detail: Relationship owner checks consent and sends the note.

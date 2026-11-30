@@ -1,0 +1,32 @@
+id: ls-prepare-spring-and-fall-renewals
+code: '2.1'
+name: Prepare spring and fall renewals
+category: 2
+applies_to:
+  type: property
+  stages:
+  - Active
+  - Renewal
+trigger: A maintenance agreement enters its spring or fall renewal window.
+approve: Account lead approves the dates and pricing and sends the renewal.
+guardrail: Hold automatic renewals, proposed price changes without approval and properties with an open cancellation.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Renewal window opened
+  detail: A maintenance agreement enters its spring or fall renewal window.
+- kind: agent
+  label: Read the agreement
+  detail: Open the current signed scope, season dates and owner-approved renewal pricing in Drive. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check renewal authority
+  detail: Hold automatic renewals, proposed price changes without approval and properties with an open cancellation.
+- kind: agent
+  label: Draft renewal options
+  detail: Show the season, visit frequency and changes from the current agreement. Ask the owner to confirm their preference.
+- kind: approval
+  label: Review before release
+  detail: Account lead approves the dates and pricing and sends the renewal.

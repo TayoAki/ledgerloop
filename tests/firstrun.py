@@ -26,14 +26,14 @@ async def main():
         async def picked(): return await S.locator('input[name="pack"]:checked').get_attribute("value")
         cases=[("We manage 40 rental units and handle tenant screening for landlords","property"),
                ("Two-person bookkeeping practice: monthly reconciliations and payroll in QuickBooks for restaurants","bookkeeping"),
-               ("We run a dog grooming salon with three groomers","blank"),
+               ("We restore vintage pinball machines","blank"),
                ("Short-term rental cleaning and Airbnb turnovers","property")]
         for text,want in cases:
             await S.fill(box,text); await S.wait_for_timeout(150); got=await picked()
             ok(f"'{text[:40]}…' picks {want} ({got})", got==want)
         await S.fill(box,"We manage rental properties")
         ok("it says which template and why", "Property management" in await S.locator('[role="status"]').inner_text() and "rental" in await S.locator('[role="status"]').inner_text())
-        await S.fill(box,"dog grooming"); ok("no match says they'll start from scratch", "start from scratch" in await S.locator('[role="status"]').inner_text())
+        await S.fill(box,"pinball restoration"); ok("no match says they'll start from scratch", "start from scratch" in await S.locator('[role="status"]').inner_text())
         await S.check('input[name="pack"][value="bookkeeping"]'); await S.fill(box,"We manage rental properties"); await S.wait_for_timeout(150)
         ok("a template picked by hand isn't overridden by typing", await picked()=="bookkeeping")
         # signing up without touching the radios takes the matched template and saves the description

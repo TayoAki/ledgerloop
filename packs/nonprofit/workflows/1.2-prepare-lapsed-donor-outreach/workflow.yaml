@@ -1,0 +1,34 @@
+id: np-prepare-lapsed-donor-outreach
+code: '1.2'
+name: Prepare lapsed donor outreach
+category: 1
+applies_to:
+  type: donor
+  stages:
+  - Lapsed
+trigger: The development team reviews its approved lapsed-donor segment.
+approve: Development lead reviews the selection and sends the outreach.
+guardrail: Skip new gifts, anonymous contacts without permission and do-not-contact records. Do not infer wealth or reasons
+  for lapsing.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Lapsed segment ready
+  detail: The development team reviews its approved lapsed-donor segment.
+- kind: agent
+  label: Read stewardship notes
+  detail: Check last supported program, consent and the most recent gift or contact against the approved register. Use
+    the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check suppressions
+  detail: Skip new gifts, anonymous contacts without permission and do-not-contact records. Do not infer wealth or reasons
+    for lapsing.
+- kind: agent
+  label: Draft a program update
+  detail: Use a verified program fact and a low-pressure invitation to hear more. Avoid suggesting an amount absent donor
+    instruction.
+- kind: approval
+  label: Review before release
+  detail: Development lead reviews the selection and sends the outreach.

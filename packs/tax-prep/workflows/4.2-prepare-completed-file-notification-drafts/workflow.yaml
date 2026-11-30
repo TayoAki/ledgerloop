@@ -1,0 +1,33 @@
+id: tx-prepare-completed-file-notification-drafts
+code: '4.2'
+name: Prepare completed-file notification drafts
+category: 4
+applies_to:
+  type: taxpayer
+  stages:
+  - Filed
+trigger: The preparer records a verified filing outcome and authorizes an administrative notice.
+approve: Preparer verifies the recorded outcome and releases the client message.
+guardrail: Do not equate transmission with acceptance. Hold if the receipt or approval is missing. Never file, sign or
+  advise. Stay within administrative paperwork. Never give tax advice, determine eligibility or filing requirements,
+  calculate tax, submit an extension, file or sign.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Outcome verified
+  detail: The preparer records a verified filing outcome and authorizes an administrative notice.
+- kind: tool
+  label: Read the release note
+  detail: Check the professional-verified receipt reference and approved client-facing wording in restricted Drive.
+- kind: guardrail
+  label: Verify outcome language
+  detail: Do not equate transmission with acceptance. Hold if the receipt or approval is missing. Never file, sign or
+    advise.
+- kind: agent
+  label: Draft the notice
+  detail: Repeat only the approved outcome and point to the existing secure delivery route for copies. Omit identifiers
+    and financial figures.
+- kind: approval
+  label: Review before release
+  detail: Preparer verifies the recorded outcome and releases the client message.

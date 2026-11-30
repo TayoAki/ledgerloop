@@ -1,0 +1,33 @@
+id: ia-prepare-the-60-day-renewal-review
+code: '2.1'
+name: Prepare the 60-day renewal review
+category: 2
+applies_to:
+  type: policyholder
+  stages:
+  - Bound
+  - Renewal due
+trigger: A policy enters the agency’s 60-day renewal review window.
+approve: Licensed producer checks the packet and handles the renewal discussion.
+guardrail: Flag conflicting dates or any unverified change. Leave interpretations, pricing decisions and recommendations
+  to the producer. Licensed staff decide all coverage, binding, claims and policy changes. Never give insurance coverage
+  advice, issue proof, or file a claim.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Renewal review due
+  detail: A policy enters the agency’s 60-day renewal review window.
+- kind: tool
+  label: Read the renewal file
+  detail: Open the authorized policy summary, expiration date, carrier notices and change log in Drive.
+- kind: guardrail
+  label: Check source versions
+  detail: Flag conflicting dates or any unverified change. Leave interpretations, pricing decisions and recommendations
+    to the producer.
+- kind: agent
+  label: Summarize for the producer
+  detail: List expiration, documents received, customer-reported changes and unanswered questions with source dates.
+- kind: approval
+  label: Approve the handoff
+  detail: Licensed producer checks the packet and handles the renewal discussion.

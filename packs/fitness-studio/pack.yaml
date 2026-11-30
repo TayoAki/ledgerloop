@@ -1,0 +1,37 @@
+id: fitness-studio
+name: Fitness studio
+blurb: Follow up on trials, manage class waitlists and prepare membership billing reminders.
+product: Studio membership assistant
+keywords:
+- fitness studio
+- yoga studio
+- pilates studio
+- gym membership
+- class pass
+- group fitness
+- studio waitlist
+categories:
+- id: 1
+  name: Trials
+- id: 2
+  name: Members
+- id: 3
+  name: Classes
+- id: 4
+  name: Billing
+record_types:
+- id: member
+  name: Member
+  plural: Members
+  stages:
+  - Trial
+  - Member
+  - At risk
+  - Cancelled
+  fields:
+  - key: plan
+    label: Plan
+    type: text
+  - key: home_class
+    label: Usual class
+    type: text

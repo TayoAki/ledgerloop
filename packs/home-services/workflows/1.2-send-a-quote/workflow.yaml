@@ -1,0 +1,34 @@
+id: hs-send-a-quote
+code: '1.2'
+name: Send a quote
+category: 1
+applies_to:
+  type: job
+  stages:
+  - Request
+  - Quoted
+trigger: A technician marks a site estimate ready for office review.
+approve: Estimator approves the scope and total and sends the quote.
+guardrail: Hold if quantities, taxes, exclusions or the current version are unclear. Use only technician-approved figures.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Estimate ready
+  detail: A technician marks a site estimate ready for office review.
+- kind: agent
+  label: Read the estimate
+  detail: Open the latest technician-approved estimate in Drive and match its job reference to the inquiry.
+- kind: guardrail
+  label: Check pricing authority
+  detail: Hold if quantities, taxes, exclusions or the current version are unclear. Use only technician-approved figures.
+- kind: agent
+  label: Draft the quote
+  detail: Copy the scope, line items, total and validity date exactly. Include one way to request a revision.
+- kind: agent
+  label: Check the recipient
+  detail: Match the service contact in the Gmail thread to the named recipient on the estimate.
+- kind: approval
+  label: Review before release
+  detail: Estimator approves the scope and total and sends the quote.

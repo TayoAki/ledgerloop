@@ -1,0 +1,38 @@
+id: df-prepare-insurance-eligibility-checks
+code: '2.1'
+name: Prepare insurance eligibility checks
+category: 2
+applies_to:
+  type: patient
+  stages:
+  - New
+  - Scheduled
+trigger: An upcoming visit enters the office’s eligibility-check window.
+approve: Insurance coordinator reviews the packet and handles payer contact.
+guardrail: Keep member identifiers in the authorized record. Treat missing, old or conflicting payer responses as unresolved.
+  Never promise coverage. Stay within front-office administration. Never give medical or coverage advice, determine clinical
+  priority, diagnose, file or sign. Hold if the office has not approved the workspace for these records.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Eligibility review due
+  detail: An upcoming visit enters the office’s eligibility-check window.
+- kind: tool
+  label: Match the office record
+  detail: Read the minimum required fields from the restricted office checklist and existing dated payer response in
+    Drive.
+- kind: guardrail
+  label: Flag gaps privately
+  detail: Keep member identifiers in the authorized record. Treat missing, old or conflicting payer responses as unresolved.
+    Never promise coverage.
+- kind: branch
+  label: Sort the check queue
+  detail: If a current payer response matches the visit, log its date and reference for staff. Otherwise put the office
+    reference in the verification queue for the insurance coordinator.
+- kind: agent
+  label: Prepare the check queue
+  detail: Use internal references, response date and missing items. Assign unresolved rows to the coordinator.
+- kind: approval
+  label: Approve the handoff
+  detail: Insurance coordinator reviews the packet and handles payer contact.

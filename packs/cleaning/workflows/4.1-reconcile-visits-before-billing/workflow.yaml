@@ -1,0 +1,32 @@
+id: cl-reconcile-visits-before-billing
+code: '4.1'
+name: Reconcile visits before billing
+category: 4
+applies_to:
+  type: customer
+  stages:
+  - Booked
+  - Recurring
+trigger: A billing period closes for completed cleans.
+approve: Billing lead reviews the reconciliation and decides which items to invoice.
+guardrail: Hold cancellations, duplicate dates and add-ons without customer authorization. Never post or collect a charge.
+connects:
+- Google Drive
+- QuickBooks
+steps:
+- kind: trigger
+  label: Billing period closed
+  detail: A billing period closes for completed cleans.
+- kind: agent
+  label: Match visits to charges
+  detail: Compare completed visit sheets in Drive with draft and open invoice lines in QuickBooks.
+- kind: guardrail
+  label: Check service evidence
+  detail: Hold cancellations, duplicate dates and add-ons without customer authorization. Never post or collect a charge.
+- kind: agent
+  label: Prepare a billing sheet
+  detail: List each visit, approved extras, matching invoice reference and exception. Show the billing lead which rows
+    need a decision.
+- kind: approval
+  label: Approve the handoff
+  detail: Billing lead reviews the reconciliation and decides which items to invoice.

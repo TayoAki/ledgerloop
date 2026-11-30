@@ -1,0 +1,31 @@
+id: cl-prepare-the-weekly-cleaner-schedule
+code: '2.1'
+name: Prepare the weekly cleaner schedule
+category: 2
+applies_to:
+  type: customer
+  stages:
+  - Booked
+  - Recurring
+trigger: The weekly roster is ready to build from confirmed cleans.
+approve: Crew lead approves the roster and distributes individual assignments.
+guardrail: Flag overlapping visits, travel gaps or jobs needing an unavailable team. Keep entry codes off the roster.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Weekly roster due
+  detail: The weekly roster is ready to build from confirmed cleans.
+- kind: tool
+  label: Read confirmed visits
+  detail: Open the owner-maintained bookings and crew availability sheet in Drive.
+- kind: guardrail
+  label: Check route fit
+  detail: Flag overlapping visits, travel gaps or jobs needing an unavailable team. Keep entry codes off the roster.
+- kind: agent
+  label: Lay out the week
+  detail: Group stops by crew and day with site nickname, access window, duration and supply notes. Mark gaps for the
+    lead.
+- kind: approval
+  label: Review before release
+  detail: Crew lead approves the roster and distributes individual assignments.

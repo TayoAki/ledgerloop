@@ -1,0 +1,37 @@
+id: insurance-agency
+name: Independent insurance agency
+blurb: Organize quote intake, renewal reviews, certificate requests and loss reports for licensed staff.
+product: Agency service assistant
+keywords:
+- independent insurance agency
+- insurance broker
+- policy renewal
+- commercial lines
+- personal lines
+- policyholder
+- certificate of insurance
+categories:
+- id: 1
+  name: New business
+- id: 2
+  name: Renewals
+- id: 3
+  name: Service
+- id: 4
+  name: Claims
+record_types:
+- id: policyholder
+  name: Policyholder
+  plural: Policyholders
+  stages:
+  - Prospect
+  - Quoted
+  - Bound
+  - Renewal due
+  fields:
+  - key: line
+    label: Line of business
+    type: text
+  - key: review_month
+    label: Review month
+    type: text

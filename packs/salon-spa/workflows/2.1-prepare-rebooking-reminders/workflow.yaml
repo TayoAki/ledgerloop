@@ -1,0 +1,34 @@
+id: ss-prepare-rebooking-reminders
+code: '2.1'
+name: Prepare rebooking reminders
+category: 2
+applies_to:
+  type: client
+  stages:
+  - Regular
+  - Booked
+trigger: A completed visit reaches the client’s recorded rebooking preference.
+approve: Stylist or front desk lead checks the timing and sends the invitation.
+guardrail: Skip anyone already rebooked, opted out or missing a recorded preference. Never invent a recommended treatment
+  interval.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Rebooking window opened
+  detail: A completed visit reaches the client’s recorded rebooking preference.
+- kind: agent
+  label: Read visit history
+  detail: Use the completed service, client-selected interval and future bookings in Drive. Use the authorized Gmail
+    thread for correspondence on this record.
+- kind: guardrail
+  label: Check outreach permission
+  detail: Skip anyone already rebooked, opted out or missing a recorded preference. Never invent a recommended treatment
+    interval.
+- kind: agent
+  label: Draft a rebooking note
+  detail: Mention the prior service only where permitted and offer to check current availability.
+- kind: approval
+  label: Review before release
+  detail: Stylist or front desk lead checks the timing and sends the invitation.

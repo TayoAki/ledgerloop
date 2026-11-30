@@ -1,0 +1,50 @@
+id: salon-spa
+name: Salon, barber or spa
+blurb: Prepare appointment confirmations, staff coverage and repeat-visit outreach.
+product: Salon desk assistant
+keywords:
+- hair salon
+- barbershop
+- day spa
+- salon booking
+- beauty studio
+- hair stylist
+- spa appointment
+categories:
+- id: 1
+  name: Bookings
+- id: 2
+  name: Retention
+- id: 3
+  name: Staff
+- id: 4
+  name: Reviews
+record_types:
+- id: client
+  name: Client
+  plural: Clients
+  stages:
+  - New
+  - Booked
+  - Regular
+  - Lapsed
+  fields:
+  - key: service
+    label: Service
+    type: text
+  - key: preference
+    label: Contact preference
+    type: text
+- id: shift
+  name: Shift
+  plural: Shifts
+  stages:
+  - Proposed
+  - Confirmed
+  fields:
+  - key: team
+    label: Team
+    type: text
+  - key: period
+    label: Shift period
+    type: text

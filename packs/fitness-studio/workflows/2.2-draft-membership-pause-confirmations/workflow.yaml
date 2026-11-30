@@ -1,0 +1,32 @@
+id: fs-draft-membership-pause-confirmations
+code: '2.2'
+name: Draft membership pause confirmations
+category: 2
+applies_to:
+  type: member
+  stages:
+  - Member
+  - At risk
+trigger: A manager approves a membership pause and asks the desk to confirm it.
+approve: Membership manager verifies the approved terms and sends the confirmation.
+guardrail: Stop if the dates or billing treatment are missing. Never change the membership or promise a credit.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Pause approved
+  detail: A manager approves a membership pause and asks the desk to confirm it.
+- kind: agent
+  label: Read the pause decision
+  detail: Match the dated authorization to the member record, approved pause dates and contact route. Use the authorized
+    Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check billing wording
+  detail: Stop if the dates or billing treatment are missing. Never change the membership or promise a credit.
+- kind: agent
+  label: Draft the confirmation
+  detail: Restate the approved pause dates and any documented return step exactly. Refer questions to the manager.
+- kind: approval
+  label: Review before release
+  detail: Membership manager verifies the approved terms and sends the confirmation.

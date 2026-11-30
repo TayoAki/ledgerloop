@@ -1,0 +1,19 @@
+id: home-services
+name: Home services
+blurb: Quotes, scheduling, reminders and getting paid for HVAC, plumbing and electrical shops.
+product: Service assistant
+keywords: [hvac, plumbing, plumber, electrician, electrical, furnace, air conditioning, water heater, service call, heating]
+categories:
+  - {id: 1, name: Get jobs}
+  - {id: 2, name: Schedule}
+  - {id: 3, name: Do the work}
+  - {id: 4, name: Get paid}
+record_types:
+  - id: job
+    name: Job
+    plural: Jobs
+    stages: [Request, Quoted, Scheduled, Done, Invoiced]
+    fields:
+      - {key: address, label: Address, type: text}
+      - {key: phone, label: Phone, type: text}
+      - {key: amount, label: Quote amount, type: number}

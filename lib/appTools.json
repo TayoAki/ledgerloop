@@ -1,0 +1,32 @@
+{
+ "gmail": {
+  "label": "Gmail",
+  "tools": [
+   "composio-gmail/GMAIL_FETCH_EMAILS",
+   "composio-gmail/GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
+   "composio-gmail/GMAIL_CREATE_EMAIL_DRAFT"
+  ]
+ },
+ "quickbooks": {
+  "label": "QuickBooks",
+  "tools": [
+   "composio-quickbooks/QUICKBOOKS_QUERY_ACCOUNTS",
+   "composio-quickbooks/QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
+   "composio-quickbooks/QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT"
+  ]
+ },
+ "drive": {
+  "label": "Google Drive",
+  "tools": [
+   "google-drive/search_files",
+   "google-drive/read_file_content"
+  ]
+ },
+ "research": {
+  "label": "Web research",
+  "tools": [
+   "@research/search",
+   "@research/fetch"
+  ]
+ }
+}

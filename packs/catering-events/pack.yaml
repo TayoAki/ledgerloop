@@ -1,0 +1,38 @@
+id: catering-events
+name: Catering and event planning
+blurb: Draft event proposals, confirm guest counts and coordinate suppliers and balances.
+product: Event office assistant
+keywords:
+- caterer
+- event planner
+- catering proposal
+- banquet
+- event headcount
+- menu confirmation
+- event vendor
+categories:
+- id: 1
+  name: Inquiries
+- id: 2
+  name: Planning
+- id: 3
+  name: Vendors
+- id: 4
+  name: Billing
+record_types:
+- id: event
+  name: Event
+  plural: Events
+  stages:
+  - Inquiry
+  - Proposal
+  - Booked
+  - Final details
+  - Done
+  fields:
+  - key: event_type
+    label: Event type
+    type: text
+  - key: guests
+    label: Requested guests
+    type: number

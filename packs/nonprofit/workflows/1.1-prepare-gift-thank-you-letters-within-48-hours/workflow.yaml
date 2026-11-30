@@ -1,0 +1,36 @@
+id: np-prepare-gift-thank-you-letters-within-48-hours
+code: '1.1'
+name: Prepare gift thank-you letters within 48 hours
+category: 1
+star: true
+applies_to:
+  type: donor
+  stages:
+  - First gift
+  - Repeat
+  - Major
+trigger: A posted gift enters the acknowledgment queue, with a target of 48 hours from receipt.
+approve: Development lead reviews the acknowledgment and sends it by the donor’s permitted route.
+guardrail: Hold anonymous-publication questions, noncash gifts, benefits received or mismatched amounts for staff. Never
+  claim deductibility.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Posted gift received
+  detail: A posted gift enters the acknowledgment queue, with a target of 48 hours from receipt.
+- kind: tool
+  label: Read the gift record
+  detail: Use the authorized Google Drive workspace. Match posted gift date, amount, designation, acknowledgment preference
+    and prior thank-you history in the approved donor register.
+- kind: guardrail
+  label: Check acknowledgment type
+  detail: Hold anonymous-publication questions, noncash gifts, benefits received or mismatched amounts for staff. Never
+    claim deductibility.
+- kind: agent
+  label: Draft a private thank-you
+  detail: Thank the donor for the recorded designation, preserve anonymity preferences and show the queue owner any near-due
+    items.
+- kind: approval
+  label: Review before release
+  detail: Development lead reviews the acknowledgment and sends it by the donor’s permitted route.

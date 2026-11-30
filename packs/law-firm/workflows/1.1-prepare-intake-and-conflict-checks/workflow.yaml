@@ -1,0 +1,36 @@
+id: lf-prepare-intake-and-conflict-checks
+code: '1.1'
+name: Prepare intake and conflict checks
+category: 1
+star: true
+applies_to:
+  type: matter
+  stages:
+  - Inquiry
+  - Conflict check
+trigger: An intake coordinator opens a new inquiry for conflict screening.
+approve: Conflicts attorney reviews the worksheet and records any clearance decision.
+guardrail: Hold unclear spellings or possible matches for counsel. Never clear a conflict or tell a caller the firm represents
+  them. Stay within administrative paperwork. Never give legal advice, clear conflicts, interpret obligations, file or
+  sign. Limit access to the assigned matter team.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Intake opened
+  detail: An intake coordinator opens a new inquiry for conflict screening.
+- kind: agent
+  label: Read the restricted intake
+  detail: Collect the prospective party, adverse parties and aliases from the authorized intake and conflict index in
+    Drive.
+- kind: guardrail
+  label: Stop on unresolved identity
+  detail: Hold unclear spellings or possible matches for counsel. Never clear a conflict or tell a caller the firm represents
+    them.
+- kind: agent
+  label: Prepare the lookup sheet
+  detail: Record search terms, matched internal references and open identity questions. Include only details the conflicts
+    reviewer needs.
+- kind: approval
+  label: Approve the handoff
+  detail: Conflicts attorney reviews the worksheet and records any clearance decision.

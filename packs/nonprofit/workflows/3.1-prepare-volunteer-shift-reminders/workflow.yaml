@@ -1,0 +1,33 @@
+id: np-prepare-volunteer-shift-reminders
+code: '3.1'
+name: Prepare volunteer shift reminders
+category: 3
+applies_to:
+  type: shift
+  stages:
+  - Assigned
+trigger: An assigned volunteer shift reaches the coordinator’s reminder window.
+approve: Volunteer coordinator checks assignments and sends each private reminder.
+guardrail: Skip unconfirmed swaps, cancelled shifts and volunteers without contact permission. Never expose the full
+  roster or private contact list.
+connects:
+- Google Drive
+- Gmail
+steps:
+- kind: trigger
+  label: Shift reminder due
+  detail: An assigned volunteer shift reaches the coordinator’s reminder window.
+- kind: agent
+  label: Read the shift roster
+  detail: Match the assigned volunteer, site, local time, role and preferred route to the latest roster and response
+    history. Use the authorized Gmail thread for correspondence on this record.
+- kind: guardrail
+  label: Check assignments
+  detail: Skip unconfirmed swaps, cancelled shifts and volunteers without contact permission. Never expose the full roster
+    or private contact list.
+- kind: agent
+  label: Draft the reminder
+  detail: Give arrival point, shift time, coordinator contact route and a simple way to report a change.
+- kind: approval
+  label: Review before release
+  detail: Volunteer coordinator checks assignments and sends each private reminder.

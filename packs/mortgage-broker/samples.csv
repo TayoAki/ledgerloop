@@ -1,0 +1,6 @@
+type,name,stage,loan_ref,desk
+loan,Lead sample,Lead,M-DEMO-A,Intake
+loan,Application sample,Application,M-DEMO-B,Intake
+loan,Processing sample,Processing,M-DEMO-C,Processing
+loan,Closing sample,Approved,M-DEMO-D,Closing
+loan,Archived loan,Closed,M-DEMO-E,Records

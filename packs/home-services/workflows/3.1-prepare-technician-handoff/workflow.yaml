@@ -1,0 +1,30 @@
+id: hs-prepare-technician-handoff
+code: '3.1'
+name: Prepare technician handoff
+category: 3
+applies_to:
+  type: job
+  stages:
+  - Scheduled
+trigger: A scheduled job enters the next dispatch run.
+approve: Service manager approves the internal handoff before assigning it.
+guardrail: Hold if scope acceptance, site access or a required part is unconfirmed. List the missing item for dispatch.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Job on dispatch list
+  detail: A scheduled job enters the next dispatch run.
+- kind: tool
+  label: Open the job sheet
+  detail: Read the accepted scope, site contact route and dispatch window from the Drive job folder.
+- kind: guardrail
+  label: Check job readiness
+  detail: Hold if scope acceptance, site access or a required part is unconfirmed. List the missing item for dispatch.
+- kind: agent
+  label: Build the handoff
+  detail: Summarize the customer's report, approved scope, parts status and arrival window. Keep private access details
+    in the restricted job record.
+- kind: approval
+  label: Approve the handoff
+  detail: Service manager approves the internal handoff before assigning it.

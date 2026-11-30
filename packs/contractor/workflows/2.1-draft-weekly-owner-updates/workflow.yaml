@@ -1,0 +1,33 @@
+id: gc-draft-weekly-owner-updates
+code: '2.1'
+name: Draft weekly owner updates
+category: 2
+applies_to:
+  type: project
+  stages:
+  - Signed
+  - In progress
+  - Punch list
+trigger: The weekly project reporting cutoff arrives.
+approve: Project manager verifies milestones and sends the owner update.
+guardrail: Label tentative work and unresolved dependencies. Never present an unapproved change, cost or completion date
+  as settled.
+connects:
+- Google Drive
+steps:
+- kind: trigger
+  label: Reporting week ended
+  detail: The weekly project reporting cutoff arrives.
+- kind: tool
+  label: Read the site log
+  detail: Use the superintendent’s dated work log, approved photos and current look-ahead schedule in Drive.
+- kind: guardrail
+  label: Check milestone claims
+  detail: Label tentative work and unresolved dependencies. Never present an unapproved change, cost or completion date
+    as settled.
+- kind: agent
+  label: Draft the update
+  detail: Cover completed work, next scheduled activities, open selections and the decision date for each owner action.
+- kind: approval
+  label: Review before release
+  detail: Project manager verifies milestones and sends the owner update.
