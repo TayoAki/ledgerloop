@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Home, Workflow, Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Layers, Boxes, Briefcase, ClipboardList, Plus, Database, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles } from "lucide-react";
+import { Home, Workflow, Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Layers, Boxes, Briefcase, ClipboardList, Plus, Database, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles, Mail } from "lucide-react";
 import { useAssistant } from "@/components/AssistantPanel";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
@@ -22,6 +22,7 @@ const nav = [
   { href: "/workflows", icon: Workflow, label: "Workflows" },
   { href: "/clients", icon: Users, label: "Clients" },
   { href: "/records", icon: Database, label: "Records" },
+  { href: "/mail", icon: Mail, label: "Mail" },
   { href: "/alerts", icon: Bell, label: "Alerts" },
   { href: "/docs", icon: FileText, label: "SOPs & docs" },
   { href: "/settings", icon: Settings, label: "Settings" },

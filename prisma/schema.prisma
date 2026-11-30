@@ -54,7 +54,7 @@ model VerificationToken {
 
 // ---- Firms -----------------------------------------------------------------------------------
 enum Plan {
-  owner    // your own firm: free, no limits
+  owner // your own firm: free, no limits
   solo
   practice
   firm
@@ -67,30 +67,37 @@ enum Role {
 }
 
 model Firm {
-  id                   String       @id @default(cuid())
+  id                   String         @id @default(cuid())
   name                 String
-  slug                 String       @unique
-  plan                 Plan         @default(solo)
+  slug                 String         @unique
+  plan                 Plan           @default(solo)
   /// trialing | active | past_due | canceled | incomplete | unpaid | complimentary
-  status               String       @default("trialing")
+  status               String         @default("trialing")
   trialEndsAt          DateTime?
   currentPeriodEnd     DateTime?
-  cancelAtPeriodEnd    Boolean      @default(false)
-  stripeCustomerId     String?      @unique
-  stripeSubscriptionId String?      @unique
-  timezone             String       @default("America/New_York")
-  sampleData           Boolean      @default(false)
+  cancelAtPeriodEnd    Boolean        @default(false)
+  stripeCustomerId     String?        @unique
+  stripeSubscriptionId String?        @unique
+  timezone             String         @default("America/New_York")
+  sampleData           Boolean        @default(false)
   /// The template pack the firm started from: bookkeeping, property or blank.
-  pack                 String       @default("bookkeeping")
+  pack                 String         @default("bookkeeping")
   /// What the business does, in the owner's words. Picks the template at sign-up and tells the Assistant who it works for.
-  about                String       @default("")
-  dataSource           String       @default("hosted")
-  openbotOrgId         String       @default("")
-  openbotPersonId      String       @default("")
-  createdAt            DateTime     @default(now())
+  about                String         @default("")
+  dataSource           String         @default("hosted")
+  openbotOrgId         String         @default("")
+  openbotPersonId      String         @default("")
+  createdAt            DateTime       @default(now())
   members              Membership[]
   invites              Invite[]
   state                FirmState?
+  /// When new mail was last filed into records.
+  mailSyncedAt         DateTime?
+  mailThreads          MailThread[]
+  recordKeys           RecordKey[]
+  placements           Placement[]
+  organizeScans        OrganizeScan[]
+  auditEvents          AuditEvent[]
   events               BillingEvent[]
 }
 
@@ -135,4 +142,80 @@ model BillingEvent {
   type      String
   createdAt DateTime @default(now())
   firm      Firm?    @relation(fields: [firmId], references: [id], onDelete: SetNull)
+}
+
+// ── Mail into records (borrowed from Timmy's projects) ───────────────────────────────────────
+// Server-only: no screen writes these except through /api/firms/[id]/organize, which checks the role.
+// Only headers are kept (subject, addresses, time): never a message body.
+
+/// A mail thread the firm has seen, and the record it's filed under (a client, a job…).
+model MailThread {
+  firmId   String
+  threadId String
+  subject  String
+  /// The outside addresses on it, lowercased.
+  people   String[]
+  lastAt   DateTime
+  recordId String?
+  /// scan | auto | person: who filed it.
+  filedBy  String?
+  firm     Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+  @@id([firmId, threadId])
+  @@index([firmId, recordId])
+}
+
+/// Whose mail goes to a record: "org:acme.com" or "person:jo@gmail.com".
+model RecordKey {
+  firmId    String
+  recordId  String
+  key       String
+  createdAt DateTime @default(now())
+  firm      Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+  @@id([firmId, key, recordId])
+  @@index([firmId, recordId])
+}
+
+/// What a person said belongs where. Wins over everything worked out.
+///   kind company: subject "person:<email>", target "org:<domain>" or null (at no company)
+///   kind record:  subject "thread:<id>",    target a record id or null (in no record)
+model Placement {
+  firmId  String
+  subject String
+  kind    String
+  target  String?
+  setBy   String
+  setAt   DateTime @default(now())
+  firm    Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+  @@id([firmId, subject, kind])
+}
+
+/// A scan's findings until they are kept; cleared then, since they quote subjects and addresses.
+model OrganizeScan {
+  id        String   @id @default(cuid())
+  firmId    String
+  /// running | ready | failed | applied
+  status    String
+  proposals Json     @default("[]")
+  known     Int      @default(0)
+  error     String?
+  startedAt DateTime @default(now())
+  firm      Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+  @@index([firmId, startedAt])
+}
+
+/// One line per thing done to a firm's mail filing: scans, keeps, placements, merges.
+model AuditEvent {
+  id     String   @id @default(cuid())
+  firmId String
+  actor  String
+  action String
+  detail Json     @default("{}")
+  at     DateTime @default(now())
+  firm   Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+  @@index([firmId, at])
 }

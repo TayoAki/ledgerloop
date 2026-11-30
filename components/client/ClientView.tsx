@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import RecordMail from "@/components/RecordMail";
 import { useEffect, useState } from "react";
 import { AlertCircle, Mail, FileText, Bot, Play } from "lucide-react";
 import { Frame, PageHeader } from "@/components/shell";
@@ -190,17 +191,8 @@ export default function ClientView({ id }: { id: string }) {
       )}
       {tab === "Messages" && (
         <div className="max-w-2xl space-y-3 p-6">
-          {[
-            { from: "You (agent draft, approved)", when: "Nov 25", body: "Hi! 4 quick questions this week — a one-line answer for each is perfect…" },
-            { from: c.owner, when: "Nov 25", body: "1) Fuel for the crew truck 2) Client refund 3) Personal, sorry! 4) New ladder." },
-            { from: "Agent", when: "Nov 25", body: "Applied answers: 3 categorized, 1 moved to owner's draw. Question list cleared." },
-          ].map((m, i) => (
-            <Card key={i} className={cn(m.from === c.owner ? "ml-10" : "mr-10")}>
-              <div className="flex justify-between text-xs text-ink-soft"><span className="font-medium text-ink">{m.from}</span><span>{m.when}</span></div>
-              <div className="mt-1 text-sm">{m.body}</div>
-            </Card>
-          ))}
-          <p className="text-xs text-ink-faint">All client communication is email-based. No calls.</p>
+          <RecordMail recordId={c.id} name={c.name} />
+          <p className="text-xs text-ink-faint">Mail is filed here by who it&apos;s from. Find and correct it on the <Link href="/mail" className="text-brand">Mail</Link> page.</p>
         </div>
       )}
     </Frame>

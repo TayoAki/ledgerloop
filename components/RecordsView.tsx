@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useStore } from "@/lib/store";
 import { useRecordTypes, useWorkflows } from "@/lib/defs";
 import { cn } from "@/lib/cn";
+import RecordMail from "@/components/RecordMail";
 
 export default function RecordsView({ typeId }: { typeId?: string }) {
   const types = useRecordTypes();
@@ -22,6 +23,7 @@ export default function RecordsView({ typeId }: { typeId?: string }) {
   const t = types.find((x) => x.id === typeId) ?? types.find((x) => x.id !== "client") ?? types[0];
   const [name, setName] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState<string | null>(null);
   const rows = t ? records.filter((r) => r.typeId === t.id) : [];
   const usedBy = t ? workflows.filter((w) => w.appliesTo?.type === t.id) : [];
 
@@ -41,8 +43,17 @@ export default function RecordsView({ typeId }: { typeId?: string }) {
   if (!t) return <Frame sidebar={sidebar} header={<PageHeader title="Records" />}><div className="p-6 text-sm text-ink-soft">No kinds of record yet.</div></Frame>;
   if (t.id === "client") return <Frame sidebar={sidebar} header={<PageHeader title="Clients" />}><div className="p-6 text-sm"><Link href="/clients" className="text-brand">Clients have their own pages →</Link></div></Frame>;
 
+  const sel = rows.find((r) => r.id === open);
+  const right = sel ? (
+    <div className="space-y-3 p-4">
+      <div className="flex items-start justify-between"><div><div className="text-xs text-ink-soft">{t.name} · {sel.stage}</div><div className="text-base font-semibold">{sel.name}</div></div>
+        <button type="button" aria-label="Close" className="text-ink-faint hover:text-ink" onClick={() => setOpen(null)}>✕</button></div>
+      {Object.entries(sel.fields).filter(([, v]) => v).map(([k, v]) => <div key={k} className="text-sm"><span className="text-ink-soft">{t.fields.find((x) => x.key === k)?.label ?? k}:</span> {v}</div>)}
+      <RecordMail recordId={sel.id} name={sel.name} />
+    </div>
+  ) : undefined;
   return (
-    <Frame sidebar={sidebar} header={<PageHeader title={t.plural} subtitle={`${rows.length} ${rows.length === 1 ? t.name.toLowerCase() : t.plural.toLowerCase()} · used by ${usedBy.length ? usedBy.map((w) => w.name).join(", ") : "no workflows yet"}`} />}>
+    <Frame sidebar={sidebar} right={right} rightWidth="w-96" header={<PageHeader title={t.plural} subtitle={`${rows.length} ${rows.length === 1 ? t.name.toLowerCase() : t.plural.toLowerCase()} · used by ${usedBy.length ? usedBy.map((w) => w.name).join(", ") : "no workflows yet"}`} />}>
       <div className="space-y-4 p-6">
         <Card>
           <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim().length < 2) return; addRecord(t.id, name, t.stages[0], fields); setName(""); setFields({}); toast(`${t.name} added`); }}>
@@ -62,7 +73,7 @@ export default function RecordsView({ typeId }: { typeId?: string }) {
                 <div className="space-y-2 p-2">
                   {here.map((r) => (
                     <div key={r.id} data-record={r.id} className="rounded-lg border border-paper-line bg-paper-card p-2.5 text-sm">
-                      <div className="flex items-start gap-1"><b className="flex-1">{r.name}</b><button type="button" aria-label={`Delete ${r.name}`} onClick={() => { if (window.confirm(`Delete ${r.name}?`)) deleteRecord(r.id); }} className="text-ink-faint hover:text-rose"><Trash2 size={12} /></button></div>
+                      <div className="flex items-start gap-1"><button type="button" className="flex-1 text-left font-semibold hover:text-brand" aria-label={`Open ${r.name}`} onClick={() => setOpen(r.id)}>{r.name}</button><button type="button" aria-label={`Delete ${r.name}`} onClick={() => { if (window.confirm(`Delete ${r.name}?`)) deleteRecord(r.id); }} className="text-ink-faint hover:text-rose"><Trash2 size={12} /></button></div>
                       {Object.entries(r.fields).filter(([, v]) => v).slice(0, 3).map(([k, v]) => <div key={k} className="text-xs text-ink-soft">{t.fields.find((x) => x.key === k)?.label ?? k}: {v}</div>)}
                       <select aria-label={`Stage of ${r.name}`} value={r.stage} onChange={(e) => moveRecord(r.id, e.target.value)} className="mt-1.5 w-full rounded border border-paper-line bg-white px-1.5 py-1 text-xs">
                         {t.stages.map((s2) => <option key={s2}>{s2}</option>)}

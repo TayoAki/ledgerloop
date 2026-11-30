@@ -22,6 +22,7 @@ export async function runWithBot(firmId: string, wfId: string, clientId: string,
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       workflowId: wfId,
+      ...(clientId ? { recordId: clientId } : {}),
       client: c ? `${c.name}, owner ${c.owner}, ${c.niche}, stage ${c.stage}, fee $${c.fee}/month${c.email ? `, email ${c.email}` : ""}.`
         : rec ? `${rec.name} (${s.defs.recordTypes.find((t) => t.id === rec.typeId)?.name ?? rec.typeId}), stage ${rec.stage}${Object.entries(rec.fields).map(([k, v]) => `, ${k}: ${v}`).join("")}.` : undefined,
       // A workflow the firm wrote (or a non-bookkeeping pack) carries its own definition and skill.

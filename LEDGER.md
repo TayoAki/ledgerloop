@@ -160,6 +160,8 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 
 ## Change log
 
+- **2026-11-30:** Mail into records, borrowed from Timmy's projects: find clients in mail, review and keep, new mail files itself, corrections that stick, merge, audit; the client Messages tab now shows real mail, and the Assistant sees a record's mail subjects. New tables `MailThread`, `RecordKey`, `Placement`, `OrganizeScan`, `AuditEvent`.
+
 - **2026-11-30:** Imported 18 industry packs from your zip. The importer now allows field keys with underscores, flags risky wording only when it isn't negated ("Never transfer funds" is the rule working), and checks the lengths the app accepts (skills up to 24,000 characters; trigger, approval and guardrail up to 600, both raised from the old caps). The matcher handles word stems and phrase strength. SOPs & docs now come from each firm's workflows instead of links to private Claude documents.
 
 - **2026-11-30:** Pack importer (`scripts/import-packs.py`), example home-services pack, sign-up list compacted for many templates, and the guide's step format changed to one key per line after the importer caught commas breaking the short style.
