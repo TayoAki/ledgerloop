@@ -110,12 +110,12 @@ function HomePage() {
           <FilterBtn key={f} active={filter === f} onClick={() => setFilter(f)} label={f === "all" ? "All items" : urgencyLabel[f as "now"]} n={count(f)} />
         ))}
         <div className="my-1 border-t border-paper-line" />
-        <FilterBtn active={filter === "waiting"} onClick={() => setFilter("waiting")} label="Waiting on client" n={count("waiting")} icon={<Hourglass size={13} />} />
+        <FilterBtn active={filter === "waiting"} onClick={() => setFilter("waiting")} label={bk ? "Waiting on client" : "Waiting on someone"} n={count("waiting")} icon={<Hourglass size={13} />} />
         <div className="my-1 border-t border-paper-line" />
         <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">By category</div>
         {groups.map((g) => <FilterBtn key={g.id} active={filter === `g${g.id}`} onClick={() => setFilter(`g${g.id}`)} label={`${g.id}. ${g.name}`} n={count(`g${g.id}`)} />)}
       </div>
-      <div className="border-t border-paper-line p-4">
+      {bk && <div className="border-t border-paper-line p-4">
         <SectionTitle>By client</SectionTitle>
         <div className="space-y-2">
           {Array.from(new Set(pending.map((i) => i.clientId))).map((cid) => {
@@ -132,7 +132,7 @@ function HomePage() {
             );
           })}
         </div>
-      </div>
+      </div>}
       <div className="mt-auto border-t border-paper-line p-4 text-xs text-ink-soft">
         <div className="flex items-center gap-1.5 font-medium text-ink"><Clock size={13} /> Daily review block</div>
         <div className="mt-1">Bulk-approve the high-confidence items first, then work through the rest. Items marked <b>Now</b> have a hard deadline.</div>

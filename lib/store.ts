@@ -299,7 +299,8 @@ export const useStore = create<Store>()(
         const agent = r?.agent;
         if (!r || !agent || agent.status === u.status && !u.report) return;
         const w = get().defs.workflows.find((x) => x.id === r.workflowId);
-        const c = get().clients.find((x) => x.id === r.clientId);
+        // The subject is a client, another kind of record (a job, a repair order), or the business itself.
+        const c = get().clients.find((x) => x.id === r.clientId) ?? (get().records ?? []).find((x) => x.id === r.clientId);
         const outcome: Run["outcome"] = u.status === "done" ? (w?.approve && get().wf[r.workflowId]?.steps.some((x) => x.kind === "approval") ? "Waiting" : "Auto") : u.status === "failed" ? "Failed" : u.status === "waiting" ? "Waiting" : "Running";
         const note = u.status === "done" ? (u.report?.summary || u.text?.slice(0, 240) || "Finished") : u.status === "failed" ? `${agent.botName} couldn't finish: ${(u.text || "no answer").slice(0, 200)}` : u.status === "waiting" ? `${agent.botName} is waiting for your approval${u.reason ? `: ${u.reason.slice(0, 160)}` : ""}` : r.note;
         const caseKey = r.clientId || "firm";
@@ -309,7 +310,7 @@ export const useStore = create<Store>()(
           // A finished run with something to approve lands in the review queue, as manual runs do.
           queue: u.status === "done" && outcome === "Waiting" && w ? [{
             id: uid("q"), kind: r.workflowId === "monthly-close" ? "Close sign-off" : "Run result", workflowId: r.workflowId, clientId: r.clientId,
-            title: `${w.name} — ${c?.name ?? "Your firm"}`, summary: `${agent.botName} ran it · ${u.report?.steps.length ?? 0} steps reported`,
+            title: `${w.name} — ${c?.name ?? (get().defs.pack === "bookkeeping" ? "Your firm" : "The business")}`, summary: `${agent.botName} ran it · ${u.report?.steps.length ?? 0} steps reported`,
             due: "Just now", urgency: "today", confidence: 0.9,
             draft: [u.report?.summary ?? u.text ?? "", ...(u.report?.followups?.length ? ["", "For you:", ...u.report.followups.map((f) => `• ${f}`)] : [])].join("\n").trim(),
             facts: [{ label: "Bot", value: agent.botName }, { label: "Steps done", value: String(u.report?.steps.filter((x) => x.status === "done").length ?? 0) }],

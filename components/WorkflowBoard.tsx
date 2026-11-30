@@ -71,6 +71,13 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
   const isClient = (wf.appliesTo?.type ?? "client") === "client";
   const n = numbersFor(cases, st.steps, queue, runs, wfId);
   const last = cols.length - 2; // index of the Done column
+  // When the Assistant reports back, bring its card into view: later columns can be off to the right.
+  const lastReport = runs.find((r) => r.workflowId === wfId && r.agent && r.agent.status !== "running");
+  useEffect(() => {
+    if (!lastReport) return;
+    const el = document.querySelector(`[data-case="${CSS.escape(lastReport.clientId || FIRM_SUBJECT)}"]`);
+    el?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [lastReport?.id, lastReport?.agent?.status]); // eslint-disable-line react-hooks/exhaustive-deps
   const runningFor = (clientId: string) => runs.find((r) => r.workflowId === wfId && r.clientId === clientId && r.agent?.status === "running");
 
   async function run(subjectId: string) {
@@ -104,6 +111,7 @@ export default function WorkflowBoard({ wfId }: { wfId: string }) {
 
       <SpecialPanel wfId={wfId} />
 
+      {cols.length > 5 && <p className="text-xs text-ink-soft">{cols.length} columns, one per step: scroll sideways to see them all →</p>}
       <div className="overflow-x-auto pb-2">
         <div className="flex min-w-max gap-3" role="list" aria-label={`${wf.name} board`}>
           {cols.map((col) => {

@@ -2,7 +2,7 @@
 // Start a workflow run with the Bot that owns it, for one client or the firm. Shared by the
 // workflow page and the generated boards, so a run starts the same way from anywhere.
 import { useStore } from "@/lib/store";
-import { skillFor } from "@/lib/connectors";
+import { skillFor, BOT_NAMES } from "@/lib/connectors";
 import { getWorkflowDef } from "@/lib/defs";
 
 /** Who runs a workflow: its pack Bot, or the Bot chosen for a custom workflow. */
@@ -34,6 +34,7 @@ export async function runWithBot(firmId: string, wfId: string, clientId: string,
   });
   const body = await res.json();
   if (!res.ok) throw new Error(body.title ?? "Couldn't start the run");
-  const runId = s.startAgentRun(wfId, clientId, { botId: body.botId, botName: body.botName, conversationId: body.conversationId, messageId: body.messageId, status: "running" });
-  return { runId, botName: body.botName as string };
+  const botName = BOT_NAMES[body.botId as string] ?? body.botName;
+  const runId = s.startAgentRun(wfId, clientId, { botId: body.botId, botName, conversationId: body.conversationId, messageId: body.messageId, status: "running" });
+  return { runId, botName: botName as string };
 }
