@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 
 export const useSearch = create<{ open: boolean; setOpen: (v: boolean) => void }>((set) => ({ open: false, setOpen: (open) => set({ open }) }));
 
-type Hit = { group: string; icon: typeof Search; label: string; sub?: string; href?: string; run?: () => void; score: number };
+type Hit = { group: string; icon: typeof Search; label: string; sub?: string; href?: string; run?: () => void; score: number; name?: string };
 const GROUPS = ["Actions", "Workflows", "Records", "Needs you", "Categories", "SOPs", "Mail", "Settings & pages", "Ask"];
 
 /** 3: starts with it · 2: a word starts with it · 1: contains it · 0: no match. Every word typed must match. */
@@ -66,7 +66,7 @@ export default function SearchPalette() {
       { group: "Actions", icon: Plus, label: "New workflow", sub: "Describe it and it gets its own tab", href: "/build", score: 0 },
       { group: "Actions", icon: Mail, label: `Find ${(defs.recordTypes[0]?.plural ?? "clients").toLowerCase()} in your mail`, sub: "Mail", href: "/mail", score: 0 },
       { group: "Actions", icon: FileText, label: "Print the SOP handbook", sub: "SOPs & docs", href: "/docs/handbook", score: 0 },
-      ...workflows.map((w) => ({ group: "Workflows", icon: Workflow, label: `${w.code} ${w.name}`, sub: w.trigger, href: `/workflows/${w.id}`, score: 0 })),
+      ...workflows.map((w) => ({ group: "Workflows", icon: Workflow, label: `${w.code} ${w.name}`, name: w.name, sub: w.trigger, href: `/workflows/${w.id}`, score: 0 })),
       ...clients.map((c) => ({ group: "Records", icon: Users, label: c.name, sub: `Client · ${c.stage}${c.niche ? ` · ${c.niche}` : ""}`, href: `/clients/${c.id}`, score: 0 })),
       ...records.map((r) => ({ group: "Records", icon: Database, label: r.name, sub: `${typeName(r.typeId)} · ${r.stage}`, href: `/records/${r.typeId}`, score: 0 })),
       ...queue.filter((x) => x.status !== "done").map((x) => ({ group: "Needs you", icon: Inbox, label: x.title, sub: x.summary, href: `/?item=${x.id}`, score: 0 })),
@@ -82,7 +82,10 @@ export default function SearchPalette() {
       return [...all.filter((h) => h.group === "Needs you").slice(0, 3), ...all.filter((h) => h.group === "Actions"), ...all.filter((h) => h.group === "Categories"), ...all.filter((h) => h.group === "Settings & pages").slice(0, 5)];
     }
     // A workflow's code ("1.1") finds it first.
-    const hits = all.map((h) => ({ ...h, score: Math.max(rank(h.label, t) * 2, rank(h.sub ?? "", t)) + (h.group === "Workflows" && h.label.startsWith(t + " ") ? 10 : 0) }))
+    // The whole phrase counts most: a name that is exactly what was typed, then one that contains it.
+    const tl = t.toLowerCase();
+    const phrase = (h: Hit) => { const n = (h.name ?? h.label).toLowerCase(); return n === tl ? 6 : n.startsWith(tl) ? 3 : n.includes(tl) ? 1.5 : 0; };
+    const hits = all.map((h) => ({ ...h, score: Math.max(rank(h.name ?? h.label, t) * 2, rank(h.label, t) * 2, rank(h.sub ?? "", t)) + phrase(h) + (h.group === "Workflows" && h.label.startsWith(t + " ") ? 10 : 0) }))
       .filter((h) => h.score > 0)
       .sort((a, b) => b.score - a.score || GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));
     const capped: Hit[] = [];

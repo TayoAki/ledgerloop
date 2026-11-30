@@ -17,7 +17,7 @@ in the same commit (see `CLAUDE.md`).
 |---|---|
 | `e2e.py` | 30 |
 | `verify.py` | 28 |
-| `sweep.py` | 25 workflows |
+| `sweep.py` | 25 workflows (fails if any check, search or page error fails) |
 | `assistant.py` | 17 |
 | `apps.py` | 9 |
 | `runs.py` | 13 |
@@ -160,7 +160,7 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 
 ## Change log
 
-- **2026-11-30:** Labelled, collapsible left rail (your work vs your business), one account menu with settings and sign-out, search across everything with "Ask the Assistant", Assistant panel wording per business. One-time account reset on start-up (`scripts/reset-once.mjs`, only when `RESET_ALL_ACCOUNTS_ONCE` is set, once per value, never blocks start-up).
+- **2026-11-30:** Labelled, collapsible left rail (your work vs your business); the canvas test-run log shrinks to a pill when done so it never covers steps; search ranks an exact name first (sweep found only 2 of 25 workflows by name before), one account menu with settings and sign-out, search across everything with "Ask the Assistant", Assistant panel wording per business. One-time account reset on start-up (`scripts/reset-once.mjs`, only when `RESET_ALL_ACCOUNTS_ONCE` is set, once per value, never blocks start-up).
 
 - **2026-11-30:** Fixes found while screenshotting a new home-services business: a review item names the job instead of "Your firm"; the Bot's name is capitalised; the board scrolls to a card when the Assistant reports, and says when there are more columns; the picked template is listed first on sign-up; "By client" and "Waiting on client" only for bookkeeping.
 

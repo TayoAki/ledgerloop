@@ -62,6 +62,7 @@ export default function WorkflowView({ id }: { id: string }) {
   const [runIndex, setRunIndex] = useState<number | null>(null);
   const [runPaused, setRunPaused] = useState(false);
   const [runLog, setRunLog] = useState<string[]>([]);
+  const [logOpen, setLogOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const sel = st.steps.find((s) => s.id === selId) ?? null;
@@ -208,11 +209,19 @@ export default function WorkflowView({ id }: { id: string }) {
       {tab === "Canvas" && (
         <div className="relative h-full min-h-[520px] bg-paper">
           <FlowCanvas wfId={id} selectedId={selId} onSelect={onSelect} runIndex={runIndex} runPaused={runPaused} />
-          {runLog.length > 0 && (
-            <div className="absolute left-4 top-4 z-10 w-80 rounded-xl border border-paper-line bg-white/95 p-3 shadow-md">
+          {runLog.length > 0 && runIndex === null && !runPaused && !logOpen && (
+            // Finished: a small pill, so the log never sits over the steps.
+            <div className="absolute right-4 top-4 z-10 flex items-center gap-2 rounded-full border border-paper-line bg-white/95 px-3 py-1.5 text-xs shadow-sm">
+              <FlaskConical size={12} className="text-sky" /><span>{runLog.at(-1)}</span>
+              <button type="button" className="text-brand" onClick={() => setLogOpen(true)}>Show log</button>
+              <button type="button" className="text-ink-faint" onClick={() => setRunLog([])} aria-label="Close test log"><X size={12} /></button>
+            </div>
+          )}
+          {runLog.length > 0 && (runIndex !== null || runPaused || logOpen) && (
+            <div className="absolute right-4 top-4 z-10 w-80 rounded-xl border border-paper-line bg-white/95 p-3 shadow-md">
               <div className="mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-semibold"><FlaskConical size={13} className="text-sky" /> Test run</span>
-                {runIndex === null ? <button type="button" className="text-xs text-ink-faint" onClick={() => setRunLog([])} aria-label="Close test log"><X size={13} /></button>
+                {runIndex === null ? <button type="button" className="text-xs text-ink-faint" onClick={() => setLogOpen(false)} aria-label="Hide test log"><X size={13} /></button>
                   : <button type="button" className="text-xs text-rose" onClick={stopTest}>Stop</button>}
               </div>
               <ol className="max-h-48 space-y-1 overflow-y-auto text-xs text-ink-soft">{runLog.map((l, i) => <li key={i}>{l}</li>)}</ol>

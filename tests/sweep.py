@@ -78,4 +78,9 @@ async def main():
         left = await pg.locator("main .space-y-2 > div").all_inner_texts()
         await b.close()
     print(json.dumps({"results":res,"search_found":found,"queue_before":q0,"queue_after_runs":q1,"queue_after_bulk":q2,"left":[l.split("\n")[0] for l in left],"errors":errs}, indent=1))
+    # Fail loudly: every workflow found by searching its name, every check true, no page errors.
+    bad=[(r["wf"],k) for r in res for k,v in r.items() if v is False]
+    if found!=len(wfs) or bad or errs:
+        print(f"SWEEP FAILED: search found {found}/{len(wfs)}; failed checks {bad[:5]}; errors {errs[:2]}"); sys.exit(1)
+    print(f"{len(wfs)}/{len(wfs)} workflows passed")
 asyncio.run(main())
