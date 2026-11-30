@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 R=[]
 def ok(k,v): R.append(bool(v)); print(("PASS " if v else "FAIL ")+k)
 async def qcount(pg):
-    t=await pg.locator('nav a[title="Review queue"] span').all_inner_texts(); return int(t[0]) if t else 0
+    t=[x for x in await pg.locator('nav a[title="Review queue"] span').all_inner_texts() if x.strip().isdigit()]; return int(t[0]) if t else 0
 def webhook(payload, secret="whsec_localtest", bad=False):
     body=json.dumps(payload); ts=str(int(time.time()))
     sig=hmac.new(secret.encode(), f"{ts}.{body}".encode(), hashlib.sha256).hexdigest()
@@ -88,7 +88,7 @@ async def main():
         ok("second firm opens after creating it", await O.locator("footer", has_text="Side Practice").count()==1)
         ok("second firm for the owner is a paid trial", sql("select plan||'/'||status from \"Firm\" where name='Side Practice'")=="solo/trialing")
         # sign out
-        await O.get_by_role("button", name="Switch firm").click(); await O.get_by_role("button", name="Sign out").click(); await O.wait_for_timeout(1500)
+        await O.get_by_role("button", name="Account").click(); await O.get_by_role("menuitem", name="Sign out").click(); await O.wait_for_timeout(1500)
         await O.goto(B+"/"); ok("signing out ends the session", "/login" in O.url)
         ok("no page errors", not errs)
         await br.close()

@@ -12,8 +12,10 @@ import { useStore } from "@/lib/store";
 import { getWorkflowDef as getWorkflow, useDefs, assistantNameFor } from "@/lib/defs";
 import { cn } from "@/lib/cn";
 
-export const useAssistant = create<{ open: boolean; focusBot: string | null; nonce: number; setOpen: (v: boolean) => void; toggle: () => void; openWith: (botId: string) => void }>((set) => ({
-  open: false, focusBot: null, nonce: 0, setOpen: (open) => set({ open }), toggle: () => set((s) => ({ open: !s.open })),
+export const useAssistant = create<{ open: boolean; focusBot: string | null; nonce: number; draft: string; setOpen: (v: boolean) => void; toggle: () => void; openWith: (botId: string) => void; ask: (text: string) => void }>((set) => ({
+  open: false, focusBot: null, nonce: 0, draft: "", setOpen: (open) => set({ open }), toggle: () => set((s) => ({ open: !s.open })),
+  /** Open the panel with a question typed in, ready to send (from search). */
+  ask: (text) => set({ open: true, draft: text }),
   /** Open the panel on one Bot's saved conversation (for example a workflow run). */
   openWith: (botId) => set((s) => ({ open: true, focusBot: botId, nonce: s.nonce + 1 })),
 }));
@@ -60,7 +62,10 @@ function useScreenContext(): string {
 export default function AssistantPanel() {
   const { open, setOpen, toggle, focusBot, nonce } = useAssistant();
   const firm = useActiveFirm();
-  const assistantName = assistantNameFor(useDefs().product);
+  const panelDefs = useDefs();
+  const assistantName = assistantNameFor(panelDefs.product);
+  const bkPack = panelDefs.pack === "bookkeeping";
+  const recordName = (panelDefs.recordTypes[0]?.name ?? "record").toLowerCase();
   const screen = useScreenContext();
   const [status, setStatus] = useState<Status | null>(null);
   const [botId, setBotId] = useState(DEFAULT_BOT);
@@ -68,6 +73,8 @@ export default function AssistantPanel() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [text, setText] = useState("");
+  const draft = useAssistant((s) => s.draft);
+  useEffect(() => { if (draft) { setText(draft); useAssistant.setState({ draft: "" }); } }, [draft]);
   const [withScreen, setWithScreen] = useState(true);
   const [waiting, setWaiting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -223,9 +230,9 @@ export default function AssistantPanel() {
             {messages.length === 0 && !waiting && (
               <div className="space-y-2 text-sm text-ink-soft">
                 <p><b className="text-ink">{bot?.name ?? "The Bot"}</b>{bot?.role ? `: ${bot.role}` : ""}</p>
-                <p>Ask about a client, a close, or what&apos;s waiting. Anything that changes your books or contacts a client comes back here for your approval first.</p>
+                <p>{bkPack ? <>Ask about a client, a close, or what&apos;s waiting. Anything that changes your books or contacts a client comes back here for your approval first.</> : <>Ask about a {recordName}, a workflow, or what&apos;s waiting. Anything that changes your apps or contacts someone comes back here for your approval first.</>}</p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {["What needs my attention today?", "Summarize this client's month", "Draft the weekly questions email"].map((s) => (
+                  {(bkPack ? ["What needs my attention today?", "Summarize this client's month", "Draft the weekly questions email"] : ["What needs my attention today?", `Summarize this ${recordName}`, "Which workflows should I turn on first?"]).map((s) => (
                     <button key={s} type="button" onClick={() => setText(s)} className="rounded-full border border-paper-line px-2.5 py-1 text-xs hover:bg-paper-sunk">{s}</button>
                   ))}
                 </div>

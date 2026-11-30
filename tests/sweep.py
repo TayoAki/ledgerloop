@@ -16,7 +16,7 @@ async def main():
         await signup(pg, f'test{int(time.time()*1000)}@sweep.test', 'Test Practice', sample=True)
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.goto(B+"/"); await pg.wait_for_timeout(1000)
-        q0 = int((await pg.locator('nav a[title="Review queue"] span').all_inner_texts() or ["0"])[0])
+        q0 = int(next((x for x in await pg.locator('nav a[title="Review queue"] span').all_inner_texts() if x.strip().isdigit()), "0"))
         for wid, code, name in wfs:
             r={"wf":f"{code} {name}"}
             await pg.goto(f"{B}/workflows/{wid}"); await pg.wait_for_timeout(1200)
@@ -68,13 +68,13 @@ async def main():
             found += f"/workflows/{wid}" in pg.url
         # queue: clear everything the runs produced
         await pg.goto(B+"/"); await pg.wait_for_timeout(1000)
-        q1 = int((await pg.locator('nav a[title="Review queue"] span').all_inner_texts() or ["0"])[0])
+        q1 = int(next((x for x in await pg.locator('nav a[title="Review queue"] span').all_inner_texts() if x.strip().isdigit()), "0"))
         rounds=0
         while rounds<10:
             btn=pg.locator("button", has_text="Approve all")
             if await btn.is_disabled(): break
             await btn.click(); await pg.wait_for_timeout(300); rounds+=1
-        q2 = int((await pg.locator('nav a[title="Review queue"] span').all_inner_texts() or ["0"])[0])
+        q2 = int(next((x for x in await pg.locator('nav a[title="Review queue"] span').all_inner_texts() if x.strip().isdigit()), "0"))
         left = await pg.locator("main .space-y-2 > div").all_inner_texts()
         await b.close()
     print(json.dumps({"results":res,"search_found":found,"queue_before":q0,"queue_after_runs":q1,"queue_after_bulk":q2,"left":[l.split("\n")[0] for l in left],"errors":errs}, indent=1))

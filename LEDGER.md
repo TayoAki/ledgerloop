@@ -160,6 +160,8 @@ The OpenBot package has its own check: `node openbot/tools/validate.js` (loader 
 
 ## Change log
 
+- **2026-11-30:** Labelled, collapsible left rail (your work vs your business), one account menu with settings and sign-out, search across everything with "Ask the Assistant", Assistant panel wording per business. One-time account reset on start-up (`scripts/reset-once.mjs`, only when `RESET_ALL_ACCOUNTS_ONCE` is set, once per value, never blocks start-up).
+
 - **2026-11-30:** Fixes found while screenshotting a new home-services business: a review item names the job instead of "Your firm"; the Bot's name is capitalised; the board scrolls to a card when the Assistant reports, and says when there are more columns; the picked template is listed first on sign-up; "By client" and "Waiting on client" only for bookkeeping.
 
 - **2026-11-30:** Mail into records, borrowed from Timmy's projects: find clients in mail, review and keep, new mail files itself, corrections that stick, merge, audit; the client Messages tab now shows real mail, and the Assistant sees a record's mail subjects. New tables `MailThread`, `RecordKey`, `Placement`, `OrganizeScan`, `AuditEvent`.

@@ -9,7 +9,7 @@ def last_prompt():
     lines=[json.loads(l) for l in open("/tmp/mock_anthropic.log") if "ledgerloop-report" in l]
     return lines[-1]["user"] if lines else ""
 async def qcount(pg):
-    t=await pg.locator('nav a[title="Review queue"] span').all_inner_texts(); return int(t[0]) if t else 0
+    t=[x for x in await pg.locator('nav a[title="Review queue"] span').all_inner_texts() if x.strip().isdigit()]; return int(t[0]) if t else 0
 async def main():
     sql('TRUNCATE "User","Firm","VerificationToken","BillingEvent" CASCADE'); open("/tmp/mock_anthropic.log","w").close()
     async with async_playwright() as p:

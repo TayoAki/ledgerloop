@@ -3,83 +3,134 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Home, Workflow, Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Layers, Boxes, Briefcase, ClipboardList, Plus, Database, Users, Bell, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles, Mail } from "lucide-react";
+import { Home, Workflow, Magnet, Handshake, Rocket, RefreshCw, CalendarDays, CalendarClock, Building2, Layers, Boxes, Briefcase, ClipboardList, Plus, Database, Users, FileText, Settings, Search, CircleCheck, CircleAlert, Bot, Sparkles, Mail, Receipt, Wrench, PanelLeftClose, PanelLeftOpen, Plug, CreditCard, LogOut } from "lucide-react";
+import { create } from "zustand";
 import { useAssistant } from "@/components/AssistantPanel";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { useSearch } from "@/components/SearchPalette";
 import FirmSwitcher from "@/components/FirmSwitcher";
-import { useActiveFirm } from "@/lib/firm";
+import { useActiveFirm, useFirms } from "@/lib/firm";
 import { useApps } from "@/components/AppsSettings";
 import { useCategories, useWorkflows, useDefs } from "@/lib/defs";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-// The category links are generated from the firm's categories: add one and it gets a place here.
-const GROUP_ICONS = [Magnet, Handshake, Rocket, RefreshCw, CalendarDays, Building2, Layers, Boxes, Briefcase, ClipboardList];
+// The left rail has two parts:
+//  - "Your work": one link per category, generated from the firm's workflows (its template plus
+//    whatever it built). Nothing here is fixed: add a category and it appears.
+//  - The tools every business has: its records, mail, SOPs and all workflows.
+// Account, settings, team, billing and sign-out live in one menu at the bottom.
 
-const nav = [
-  { href: "/", icon: Home, label: "Review queue" },
-  { href: "/workflows", icon: Workflow, label: "Workflows" },
-  { href: "/clients", icon: Users, label: "Clients" },
-  { href: "/records", icon: Database, label: "Records" },
-  { href: "/mail", icon: Mail, label: "Mail" },
-  { href: "/alerts", icon: Bell, label: "Alerts" },
-  { href: "/docs", icon: FileText, label: "SOPs & docs" },
-  { href: "/settings", icon: Settings, label: "Settings" },
+/** An icon that fits a category's name, so a generated rail still reads at a glance. */
+const CATEGORY_ICONS: [RegExp, typeof Magnet][] = [
+  [/lead|get (jobs|clients|customers)|inquir|market|find|prospect|intake/i, Magnet],
+  [/sale|quote|estimate|bid|proposal|deal|new business|leasing|book(ing)?s?\b/i, Handshake],
+  [/start|onboard|open|setup|kick/i, Rocket],
+  [/schedul|calendar|appointment|dispatch|plan/i, CalendarDays],
+  [/paid|bill|invoice|payment|rent|collect|finance|money/i, Receipt],
+  [/work|shop|deliver|service|maintenance|project|job|clean|repair|matter/i, Wrench],
+  [/recurring|renew|retention|follow|review|recall|relationship|owners?\b/i, RefreshCw],
+  [/year|season|tax|compliance|annual|deadline/i, CalendarClock],
+  [/team|staff|hiring|people|running the|admin|operations|firm/i, Building2],
 ];
+const iconFor = (name: string, i: number) => CATEGORY_ICONS.find(([re]) => re.test(name))?.[1] ?? [Layers, Boxes, Briefcase, ClipboardList][i % 4]!;
+const initialsOf = (s: string) => s.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+
+// Open on the server and on first paint; the saved choice is applied after the page loads.
+export const useRail = create<{ open: boolean; toggle: () => void }>((set) => ({
+  open: true,
+  toggle: () => set((s) => { try { localStorage.setItem("ledgerloop:rail", s.open ? "closed" : "open"); } catch { /* storage may be blocked */ } return { open: !s.open }; }),
+}));
+
+function RailLink({ href, icon: Icon, label, count, tone = "rose", active, open, testTitle }: { href: string; icon: typeof Home; label: string; count?: number; tone?: "rose" | "amber"; active: boolean; open: boolean; testTitle?: string }) {
+  return (
+    <Link href={href} title={testTitle ?? label} className={cn("relative flex h-9 shrink-0 items-center gap-2.5 rounded-lg text-sm transition", open ? "w-full px-2.5" : "w-10 justify-center", active ? "bg-brand-soft font-medium text-brand-deep" : "text-ink-soft hover:bg-paper-sunk hover:text-ink")}>
+      <Icon size={17} className="shrink-0" />
+      {open && <span className="min-w-0 flex-1 truncate">{label}</span>}
+      {!!count && <span className={cn("flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white", tone === "amber" ? "bg-amber" : "bg-rose", !open && "absolute -right-0.5 -top-0.5")}>{count}</span>}
+    </Link>
+  );
+}
 
 export function LeftRail() {
   const path = usePathname();
+  const open = useRail((s) => s.open);
+  const toggle = useRail((s) => s.toggle);
+  useEffect(() => { try { if (localStorage.getItem("ledgerloop:rail") === "closed") useRail.setState({ open: false }); } catch { /* storage may be blocked */ } }, []);
   const pending = useStore((s) => s.queue.filter((q) => q.status === "pending").length);
-  const alerts = useStore((s) => s.queue.filter((q) => q.status === "pending" && (q.urgency === "now" || q.kind === "Fraud flag")).length);
+  const queueAll = useStore((s) => s.queue);
   const groups = useCategories();
   const workflows = useWorkflows();
-  const categoryNav = groups.map((g, i) => ({ href: `/categories/${g.id}`, icon: GROUP_ICONS[i % GROUP_ICONS.length] ?? Workflow, label: `${g.id}. ${g.name}` }));
-  const queueAll = useStore((s) => s.queue);
-  const hasClients = useDefs().recordTypes.some((t) => t.id === "client");
-  const pendingIn = (g: number) => queueAll.filter((q) => q.status === "pending" && workflows.find((w) => w.id === q.workflowId)?.group === g).length;
+  const defs = useDefs();
   const openSearch = useSearch((s) => s.setOpen);
   const assistantOpen = useAssistant((s) => s.open);
   const toggleAssistant = useAssistant((s) => s.toggle);
+  const pendingIn = (g: number) => queueAll.filter((q) => q.status === "pending" && workflows.find((w) => w.id === q.workflowId)?.group === g).length;
+  const recordLinks = defs.recordTypes.slice(0, 4).map((t) => ({ href: t.id === "client" ? "/clients" : `/records/${t.id}`, label: t.plural }));
+  const is = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+  const caption = (t: string) => open ? <div className="px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-ink-faint">{t}</div> : <div className="my-1.5 h-px w-8 bg-paper-line" />;
   return (
-    <nav className="flex w-16 shrink-0 print:hidden flex-col items-center gap-1 overflow-y-auto border-r border-paper-line bg-paper-card py-3">
-      <FirmSwitcher />
-      <button type="button" title="Search (Ctrl/⌘ K)" onClick={() => openSearch(true)} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-sunk">
-        <Search size={19} />
+    <nav aria-label="Main" className={cn("flex shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-paper-line bg-paper-card py-3 print:hidden", open ? "w-56 px-2.5" : "w-16 items-center")}>
+      <FirmSwitcher compact={!open} />
+      <button type="button" title="Search (Ctrl/⌘ K)" onClick={() => openSearch(true)} className={cn("mb-0.5 flex h-9 shrink-0 items-center gap-2.5 rounded-lg border border-paper-line text-sm text-ink-faint hover:border-brand hover:text-ink", open ? "w-full px-2.5" : "w-10 justify-center border-transparent")}>
+        <Search size={16} className="shrink-0" />{open && <><span className="flex-1 text-left">Search</span><kbd className="rounded border border-paper-line px-1 text-[10px]">⌘K</kbd></>}
       </button>
-      <button type="button" title="Assistant (Ctrl/⌘ J)" aria-label="Assistant" onClick={toggleAssistant} className={cn("flex h-10 w-10 items-center justify-center rounded-lg", assistantOpen ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk")}>
-        <Sparkles size={19} />
+      <button type="button" title="Assistant (Ctrl/⌘ J)" aria-label="Assistant" onClick={toggleAssistant} className={cn("flex h-9 shrink-0 items-center gap-2.5 rounded-lg text-sm", open ? "w-full px-2.5" : "w-10 justify-center", assistantOpen ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk hover:text-ink")}>
+        <Sparkles size={17} className="shrink-0" />{open && <><span className="flex-1 text-left">Ask the Assistant</span><kbd className="rounded border border-paper-line px-1 text-[10px] text-ink-faint">⌘J</kbd></>}
       </button>
-      {[nav[0], ...categoryNav.map((c) => ({ ...c, category: true })), ...nav.slice(1).filter((n) => n.href !== "/clients" || hasClients)].map(({ href, icon: Icon, label, ...rest }, i) => {
-        const isCategory = "category" in rest;
-        const active = href === "/" ? path === "/" : path.startsWith(href);
-        const count = href === "/" ? pending : href === "/alerts" ? alerts : isCategory ? pendingIn(Number(href.split("/").pop())) : 0;
-        return (
-          <Link
-            key={href}
-            data-divider={i === 1 || i === categoryNav.length + 1 ? "before" : undefined}
-            href={href}
-            title={label}
-            className={cn(
-              "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition",
-              (i === 1 || i === categoryNav.length + 1) && "mt-2",
-              active ? "bg-brand-soft text-brand-deep" : "text-ink-soft hover:bg-paper-sunk hover:text-ink",
-            )}
-          >
-            <Icon size={19} />
-            {count > 0 && (
-              <span className={cn("absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white", isCategory ? "bg-amber" : "bg-rose")}>
-                {count}
-              </span>
-            )}
-          </Link>
-        );
-      })}
-      <Link href="/build" title="New workflow or category" aria-label="Build" className={cn("mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed", path.startsWith("/build") ? "border-brand text-brand" : "border-paper-line text-ink-soft hover:text-ink")}><Plus size={18} /></Link>
-      <div className="mt-auto flex h-9 w-9 items-center justify-center rounded-full bg-paper-sunk text-xs font-semibold text-ink-soft" title="You">
-        TT
-      </div>
+      <RailLink href="/" icon={Home} label="Review queue" count={pending} active={is("/")} open={open} />
+
+      {caption("Your work")}
+      {groups.map((g, i) => <RailLink key={g.id} href={`/categories/${g.id}`} icon={iconFor(g.name, i)} label={`${g.id}. ${g.name}`} count={pendingIn(g.id)} tone="amber" active={is(`/categories/${g.id}`)} open={open} />)}
+      <Link href="/build" title="New workflow or category" aria-label="Build" className={cn("flex h-9 shrink-0 items-center gap-2.5 rounded-lg border border-dashed text-sm", open ? "w-full px-2.5" : "w-10 justify-center", path.startsWith("/build") ? "border-brand text-brand" : "border-paper-line text-ink-soft hover:text-ink")}><Plus size={16} className="shrink-0" />{open && "New workflow"}</Link>
+
+      {caption("Your business")}
+      {recordLinks.map((r) => <RailLink key={r.href} href={r.href} icon={r.href === "/clients" ? Users : Database} label={r.label} active={is(r.href)} open={open} />)}
+      <RailLink href="/mail" icon={Mail} label="Mail" active={is("/mail")} open={open} />
+      <RailLink href="/docs" icon={FileText} label="SOPs & docs" active={is("/docs")} open={open} />
+      <RailLink href="/workflows" icon={Workflow} label="All workflows" testTitle="Workflows" active={is("/workflows")} open={open} />
+
+      <div className="mt-auto pt-2" />
+      <AccountMenu open={open} />
+      <button type="button" onClick={toggle} title={open ? "Collapse the menu" : "Expand the menu"} aria-label={open ? "Collapse the menu" : "Expand the menu"} className={cn("mt-1 flex h-8 items-center gap-2 rounded-lg text-xs text-ink-faint hover:bg-paper-sunk hover:text-ink", open ? "w-full px-2.5" : "w-10 justify-center")}>
+        {open ? <><PanelLeftClose size={15} /> Collapse</> : <PanelLeftOpen size={15} />}
+      </button>
     </nav>
+  );
+}
+
+/** You: settings, team, connections, billing and sign out, in one place. */
+function AccountMenu({ open }: { open: boolean }) {
+  const me = useFirms((s) => s.me);
+  const firm = useActiveFirm();
+  const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null);
+  const path = usePathname();
+  useEffect(() => setMenu(null), [path, open]);
+  const who = me?.name || me?.email || "You";
+  const item = "flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-paper-sunk";
+  async function signOut() {
+    const { csrfToken } = await fetch("/api/auth/csrf").then((r) => r.json());
+    await fetch("/api/auth/signout", { method: "POST", body: new URLSearchParams({ csrfToken, callbackUrl: "/login" }), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+    window.location.href = "/login";
+  }
+  return (
+    <div className="relative">
+      <button type="button" aria-label="Account" title={`${who}: settings and sign out`} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu((v) => (v ? null : { left: r.right + 8, bottom: window.innerHeight - r.bottom })); }} className={cn("flex h-10 items-center gap-2.5 rounded-lg text-left hover:bg-paper-sunk", open ? "w-full px-1.5" : "w-10 justify-center")}>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper-sunk text-[11px] font-semibold text-ink-soft">{initialsOf(me?.name || me?.email || "")}</span>
+        {open && <span className="min-w-0 flex-1"><span className="block truncate text-sm">{me?.name || "Account"}</span><span className="block truncate text-[11px] text-ink-faint">{me?.email}</span></span>}
+      </button>
+      {menu && (
+        <div role="menu" style={{ left: menu.left, bottom: menu.bottom }} className="fixed z-50 w-60 rounded-lg border border-paper-line bg-paper-card p-1 shadow-lg" onMouseLeave={() => setMenu(null)}>
+          <div className="truncate px-2 py-1 text-[11px] text-ink-soft">{me?.email}</div>
+          <Link role="menuitem" href="/settings?section=Firm" className={item}><Settings size={14} /> Settings</Link>
+          <Link role="menuitem" href="/settings?section=Team" className={item}><Users size={14} /> Team</Link>
+          <Link role="menuitem" href="/settings?section=Connections" className={item}><Plug size={14} /> Connections</Link>
+          {firm.role === "owner" && <Link role="menuitem" href="/billing" className={item}><CreditCard size={14} /> Billing</Link>}
+          <div className="my-1 border-t border-paper-line" />
+          <button role="menuitem" type="button" className={item} onClick={signOut}><LogOut size={14} /> Sign out</button>
+        </div>
+      )}
+    </div>
   );
 }
 

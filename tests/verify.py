@@ -7,7 +7,7 @@ B="http://localhost:3100"
 R={}
 def ok(k,v): R[k]=v; print(("PASS " if v else "FAIL ")+k)
 async def badge(pg):
-    t = await pg.locator('nav a[title="Review queue"] span').all_inner_texts()
+    t = [x for x in await pg.locator('nav a[title="Review queue"] span').all_inner_texts() if x.strip().isdigit()]
     return int(t[0]) if t else 0
 async def main():
     async with async_playwright() as p:

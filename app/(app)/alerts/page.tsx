@@ -16,7 +16,6 @@ export default function AlertsPage() {
       title: `${q.kind === "Fraud flag" ? "Possible payment fraud" : q.due} — ${clients.find((c) => c.id === q.clientId)?.name}`,
       body: q.title, href: `/?item=${q.id}`, when: q.urgency === "now" ? "Now" : "Today",
     })),
-    { icon: Plug, tone: "amber" as const, title: "Dext connection needs re-authorization", body: "Receipt capture paused for 2 clients until reconnected.", href: "/settings", when: "Yesterday" },
   ];
   return (
     <Frame
